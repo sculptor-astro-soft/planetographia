@@ -2,7 +2,7 @@
 
 *Planetary video stacking, wavelet sharpening and colour processing*
 
-**Planetographia** es la app de imagen planetaria de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft)
+**Planetographia** (Sculptor Planetographia, de la suite Sculptor Observatorium) es la app de imagen planetaria de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft)
 para el escritorio Unix: lee un video de miles de cuadros, mide la nitidez de cada uno, descarta los malos, alinea
 y apila los mejores, y guarda cada resultado en una ficha por noche, planeta, instrumento y etiquetas.
 
@@ -52,7 +52,7 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado (0.2), wavelets, deconvolución, color,
-rotación e histograma (0.3), `ffmpeg` para videos comprimidos (0.4), seeing y star test (0.5).
+rotación e histograma (0.3), `ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium.
 
 ## Línea de comandos
 
@@ -93,7 +93,7 @@ make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: 
 ```
 
 Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/`.
+Hay un SlackBuild en `slackware/` (paquete `sculptor-planetographia`).
 
 `tests/mkvideo SALIDA.ser [cuadros]` (se compila con `make tests/mkvideo`) genera un video SER de prueba: un
 Júpiter sintético con bandas y la Gran Mancha Roja, movido y borroneado por el seeing, con ruido, grabado como

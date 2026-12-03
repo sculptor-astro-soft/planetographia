@@ -187,7 +187,7 @@ T = [
      "Salvar o resultado com sua ficha (F)"),
     ("_Borrar la ficha…", "_Delete the card…", "_Supprimer la fiche…", "_Apagar a ficha…"),
     ("Observador, tema, idioma", "Observer, theme, language", "Observateur, thème, langue", "Observador, tema, idioma"),
-    ("_Acerca de Planetographia", "_About Planetographia", "À _propos de Planetographia", "_Sobre o Planetographia"),
+    ("_Acerca de Sculptor Planetographia", "_About Sculptor Planetographia", "À _propos de Sculptor Planetographia", "_Sobre o Sculptor Planetographia"),
     ("_Video", "_Video", "_Vidéo", "_Vídeo"),
     ("El video, cuadro a cuadro (1)", "The video, frame by frame (1)", "La vidéo, image par image (1)", "O vídeo, quadro a quadro (1)"),
     ("_Resultado", "_Result", "_Résultat", "_Resultado"),
@@ -410,18 +410,18 @@ T = [
     ("ir a ese cuadro", "go to that frame", "aller à cette image", "ir a esse quadro"),
     ("cancelar lo que se está calculando, o salir de la pantalla completa", "cancel the calculation, or leave full screen",
      "annuler le calcul en cours, ou quitter le plein écran", "cancelar o que está sendo calculado, ou sair da tela cheia"),
-    ("Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
+    ("Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
      "Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado y fichas de los resultados.\n\n"
-     "Sculptor Astro Soft · software libre, GPL v3 o posterior.\nNúcleo FITS y FFT de Photometria.",
-     "Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
+     "Sculptor Astro Soft · suite Sculptor Observatorium · software libre, GPL v3 o posterior.\nNúcleo FITS y FFT de Photometria.",
+     "Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
      "Stacking of planetary videos: quality of each frame, rejection of the bad ones, alignment, stacking and cards for the results.\n\n"
-     "Sculptor Astro Soft · free software, GPL v3 or later.\nFITS and FFT core from Photometria.",
-     "Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
+     "Sculptor Astro Soft · Sculptor Observatorium suite · free software, GPL v3 or later.\nFITS and FFT core from Photometria.",
+     "Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
      "Empilement de vidéos planétaires : qualité de chaque image, rejet des mauvaises, alignement, empilement et fiches des résultats.\n\n"
-     "Sculptor Astro Soft · logiciel libre, GPL v3 ou ultérieure.\nNoyau FITS et FFT de Photometria.",
-     "Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
+     "Sculptor Astro Soft · suite Sculptor Observatorium · logiciel libre, GPL v3 ou ultérieure.\nNoyau FITS et FFT de Photometria.",
+     "Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
      "Empilhamento de vídeos planetários: qualidade de cada quadro, descarte dos ruins, alinhamento, empilhamento e fichas dos resultados.\n\n"
-     "Sculptor Astro Soft · software livre, GPL v3 ou posterior.\nNúcleo FITS e FFT do Photometria."),
+     "Sculptor Astro Soft · suíte Sculptor Observatorium · software livre, GPL v3 ou posterior.\nNúcleo FITS e FFT do Photometria."),
     ("no se pudo leer %s: %s", "could not read %s: %s", "impossible de lire %s : %s", "não foi possível ler %s: %s"),
     ("no se pudo guardar %s: %s", "could not save %s: %s", "impossible d’enregistrer %s : %s", "não foi possível salvar %s: %s"),
 ]

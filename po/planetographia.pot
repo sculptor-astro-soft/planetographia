@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Planetographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/planetographia/"
 "issues\n"
-"POT-Creation-Date: 2026-12-03 11:58-0300\n"
+"POT-Creation-Date: 2026-12-03 12:04-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -910,7 +910,7 @@ msgid "_Teclas"
 msgstr ""
 
 #: src/app.c:1462
-msgid "_Acerca de Planetographia"
+msgid "_Acerca de Sculptor Planetographia"
 msgstr ""
 
 #: src/app.c:1466
@@ -1489,13 +1489,14 @@ msgstr ""
 #: src/dialogs.c:120
 #, c-format
 msgid ""
-"Planetographia %s\n"
+"Sculptor Planetographia %s\n"
 "Planetary video stacking, wavelet sharpening and colour processing\n"
 "\n"
 "Apilado de videos planetarios: calidad de cada cuadro, descarte de los "
 "malos, alineado, apilado y fichas de los resultados.\n"
 "\n"
-"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+"Sculptor Astro Soft · suite Sculptor Observatorium · software libre, GPL v3 "
+"o posterior.\n"
 "Núcleo FITS y FFT de Photometria."
 msgstr ""
 

@@ -938,7 +938,7 @@ static void open_video(App *a, const char *path)
     char t[256];
     pg_video_describe(v, t, sizeof t);
     status(a, _("%s: %s. Medir la calidad con A."), base_name(path), t);
-    char *title = g_strdup_printf("Planetographia — %s", base_name(path));
+    char *title = g_strdup_printf("Sculptor Planetographia — %s", base_name(path));
     gtk_window_set_title(GTK_WINDOW(a->win), title);
     g_free(title);
 }
@@ -1459,7 +1459,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Observador, tema, idioma"), G_CALLBACK(act_prefs) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
-    { "About", NULL, N_("_Acerca de Planetographia"), NULL, NULL, G_CALLBACK(act_about) },
+    { "About", NULL, N_("_Acerca de Sculptor Planetographia"), NULL, NULL, G_CALLBACK(act_about) },
 };
 
 static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
@@ -1784,7 +1784,7 @@ static void on_display_changed(GtkWidget *w, App *a) { (void)w; a->shown_dirty =
 static void build(App *a)
 {
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(a->win), "Planetographia");
+    gtk_window_set_title(GTK_WINDOW(a->win), "Sculptor Planetographia");
     gtk_window_set_default_size(GTK_WINDOW(a->win), 1380, 880);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(on_key), a);

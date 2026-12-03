@@ -117,10 +117,10 @@ void pg_keys_dialog(App *a)
 void pg_about_dialog(App *a)
 {
     pg_message(a, GTK_MESSAGE_INFO,
-               _("Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
+               _("Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
                  "Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado "
                  "y fichas de los resultados.\n\n"
-                 "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+                 "Sculptor Astro Soft · suite Sculptor Observatorium · software libre, GPL v3 o posterior.\n"
                  "Núcleo FITS y FFT de Photometria."),
                PG_VERSION);
 }

@@ -6,7 +6,9 @@ Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escrit
 
 ## 1. Decisiones
 
-- **Nombre**: Planetographia. Debajo del título, en la presentación: *Planetary video stacking, wavelet sharpening
+- **Nombre**: Planetographia; de producto, **Sculptor Planetographia** (título de la ventana, menú del escritorio,
+  «Acerca de» y paquete `sculptor-planetographia`), de la suite Sculptor Observatorium. El comando, el repo y las
+  carpetas siguen siendo `planetographia`. Debajo del título, en la presentación: *Planetary video stacking, wavelet sharpening
   and colour processing* (dos renglones, como las demás). Resumen del sitio: «Apilado de videos planetarios,
   selección de los mejores cuadros, realce con wavelets y procesamiento de color».
 - **Medallón**: Júpiter adelante (bandas, festones, óvalos blancos, Gran Mancha Roja, Ío) y Saturno con anillos
@@ -91,7 +93,9 @@ Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escrit
   color: alinear R, G y B (dispersión atmosférica) automático o con la grilla de miniaturas, balance de blancos,
   saturación, LRGB; rotación, espejo, brillo, contraste, gamma, niveles e histograma con curva; presets por equipo.
 - **0.4** — `ffmpeg` externo para videos comprimidos (celular al ocular); lotes; derotación de Júpiter; drizzle.
-- **0.5** — seeing con videos cortos de estrella; star test intra/extrafocal.
+
+El seeing con videos de estrella y el star test van en **Telescopium** (app aparte, que reutiliza el lector de
+SER y AVI de `core/video.c`).
 
 ## 7. Comparación con AutoStakkert y RegiStax
 
