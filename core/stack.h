@@ -1,0 +1,111 @@
+/* Planetographia — calidad de cada cuadro, alineado y apilado.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior.
+ *
+ * Dos pasadas sobre el video, sin cargarlo entero:
+ *   1. pg_analyze: cada cuadro se lee, se ubica el planeta (centroide del brillo sobre un umbral),
+ *      se recorta una ventana alrededor y se mide su nitidez. Solo quedan números por cuadro.
+ *   2. pg_stack: se elige el cuadro (o el promedio) de referencia, y los cuadros elegidos se leen
+ *      otra vez, se alinean contra la referencia y se suman en un acumulador, pesados por calidad.
+ *
+ * Coordenadas: x hacia la derecha, y hacia abajo, como en el video (fila 0 arriba).
+ */
+#ifndef PG_STACK_H
+#define PG_STACK_H
+
+#include "image.h"
+#include "video.h"
+
+typedef enum { PG_Q_LAPLACE = 0, PG_Q_GRADIENT, PG_Q_BRENNER, PG_Q_COUNT } PgQuality;
+typedef enum { PG_ALIGN_CENTROID = 0, PG_ALIGN_PHASE, PG_ALIGN_COUNT } PgAlign;
+typedef enum { PG_REF_BEST = 0, PG_REF_BEST_N, PG_REF_FRAME, PG_REF_COUNT } PgRef;
+
+/* Marcas de cada cuadro. */
+enum {
+    PG_F_USER   = 1,   /* descartado a mano */
+    PG_F_EMPTY  = 2,   /* sin planeta (nube, cuadro negro) */
+    PG_F_EDGE   = 4,   /* el planeta toca el borde del cuadro */
+    PG_F_USED   = 8,   /* entró en el apilado */
+    PG_F_BADALIGN = 16 /* el alineado no encontró un pico claro */
+};
+
+typedef struct {
+    int    roi;          /* lado de la ventana cuadrada (px); 0: automático, 1.6 × el diámetro del planeta */
+    int    track;        /* 1: la ventana sigue al planeta en cada cuadro; 0: fija en (roi_x, roi_y) */
+    int    roi_x, roi_y; /* centro de la ventana fija */
+    double thresh;       /* umbral del centroide: fondo + thresh·(máximo − fondo) */
+    PgQuality quality;
+    double blur;         /* suavizado antes de medir la nitidez (σ en px), contra el ruido */
+    PgAlign align;
+    PgRef  ref;
+    int    ref_n;        /* PG_REF_BEST_N: cuántos de los mejores se promedian */
+    int    ref_frame;    /* PG_REF_FRAME: el cuadro elegido a mano */
+    int    by_count;     /* 0: quedarse con keep_pct %; 1: con keep_n cuadros */
+    double keep_pct;
+    int    keep_n;
+    double min_q;        /* además, descartar los de calidad relativa menor (0–1; 0 nada) */
+    int    weight;       /* pesar por calidad */
+    int    first, last;  /* rango de cuadros (last < 0: hasta el final) */
+} PgParams;
+
+typedef struct {
+    float q;             /* nitidez medida */
+    float qn;            /* relativa al mejor (0–1) */
+    float cx, cy;        /* centroide del planeta en el cuadro */
+    float diam;          /* diámetro aproximado (px) */
+    float bright;        /* brillo medio del planeta */
+    float dx, dy;        /* corrección del alineado fino respecto del centroide */
+    float peak;          /* relación pico/lóbulo de la correlación (PSR): confianza del alineado; 0 sin correlación */
+    unsigned char flags;
+} PgFrameInfo;
+
+/* Avance: k de n; devolver distinto de 0 para cancelar. */
+typedef int (*PgProgress)(int k, int n, const char *what, void *data);
+
+void pg_params_default(PgParams *p);
+const char *pg_quality_name(PgQuality q);
+const char *pg_align_name(PgAlign a);
+const char *pg_ref_name(PgRef r);
+
+/* Luminancia de un cuadro (1 o 3 planos) en lum (w·h). */
+void pg_luminance(const float *frame, int w, int h, int nch, float *lum);
+
+/* Planeta en la luminancia: centroide, diámetro aproximado y si toca el borde.
+ * Devuelve 0 si lo encontró, −1 si el cuadro está vacío. */
+int pg_find_planet(const float *lum, int w, int h, double thresh, double *cx, double *cy, double *diam,
+                   double *bright, int *edge);
+
+/* Nitidez de una ventana (luminancia), normalizada por su brillo. */
+double pg_sharpness(const float *win, int n, PgQuality q, double blur);
+
+/* Desplazamiento de img respecto de ref (ventanas n×n de luminancia) por correlación de fase,
+ * con precisión de subpíxel: img(x) ≈ ref(x − d). peak: relación pico/lóbulo (más de ~8, confiable). 0 o −1. */
+int pg_phase_shift(const float *ref, const float *img, int n, double *dx, double *dy, double *peak);
+
+/* Primera pasada. fi: un elemento por cuadro del video. Devuelve el lado de la ventana usado
+ * (> 0) o −1 si se canceló o falló (msg). */
+int pg_analyze(PgVideo *v, const PgParams *p, PgFrameInfo *fi, PgProgress cb, void *cbd, char *msg, size_t msglen);
+
+/* Marca PG_F_USED en los cuadros que entran según los parámetros (y los descartes); devuelve
+ * cuántos. Recalcula qn. */
+int pg_select(const PgParams *p, PgFrameInfo *fi, int n);
+
+/* El cuadro de referencia: el mejor de los que entran (o el elegido). −1 si no hay. */
+int pg_reference(const PgParams *p, const PgFrameInfo *fi, int n);
+
+/* Segunda pasada: el apilado (roi × roi, con los canales del video) en *out. Llena dx, dy y peak
+ * de los cuadros usados. 0, o −1 si se canceló o falló. */
+int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **out, PgProgress cb, void *cbd,
+             char *msg, size_t msglen);
+
+/* Recorta la ventana roi × roi del cuadro (nch planos) centrada en (cx, cy), con interpolación
+ * bilineal; los píxeles fuera del cuadro quedan en NaN. */
+void pg_crop(const float *frame, int w, int h, int nch, double cx, double cy, int roi, float *out);
+
+/* Escala de placa teórica (″/px) con el tamaño del píxel (µm) y la focal efectiva (mm). */
+double pg_plate_scale(double pixel_um, double focal_mm);
+
+/* El disco del planeta en una imagen: centro, ejes mayor y menor (px, de los momentos del disco
+ * sobre la mitad del brillo) y ángulo del eje mayor (grados desde x, hacia y). 0 o −1. */
+int pg_disc_measure(const PmImage *img, double *cx, double *cy, double *major, double *minor, double *angle);
+
+#endif

@@ -1,0 +1,391 @@
+/* Planetographia — pruebas del núcleo (sin GTK).
+ * Arma videos sintéticos de un planeta con bandas, movido por el seeing, borroneado en algunos
+ * cuadros y con ruido, y comprueba la lectura, la calidad, el alineado y el apilado.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "../core/video.h"
+#include "../core/stack.h"
+#include "../core/output.h"
+#include "../core/fits.h"
+#include "../core/load.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static int fails, checks;
+#define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FALLA %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
+
+static unsigned long long rs = 88172645463325252ULL;
+static double urand(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (rs >> 11) * (1.0 / 9007199254740992.0); }
+static double grand(void) { double u = urand() + 1e-12, v = urand(); return sqrt(-2 * log(u)) * cos(2 * M_PI * v); }
+
+/* Brillo del planeta en (x, y) con centro (cx, cy) y radio r: disco con oscurecimiento al borde y bandas. */
+static double planet(double x, double y, double cx, double cy, double r)
+{
+    double dx = (x - cx) / r, dy = (y - cy) / (r * 0.94), d2 = dx * dx + dy * dy;
+    if (d2 >= 1) return 0;
+    double mu = sqrt(1 - d2);
+    double band = 1 - 0.35 * exp(-pow((dy - 0.25) / 0.08, 2)) - 0.3 * exp(-pow((dy + 0.2) / 0.07, 2))
+                    - 0.25 * exp(-(pow((dx - 0.3) / 0.12, 2) + pow((dy - 0.45) / 0.06, 2)));
+    return (0.45 + 0.55 * mu) * band;
+}
+
+/* Imagen n×n del planeta, supermuestreada 2×2, más un desenfoque gaussiano de σ blur. */
+static void render(float *out, int w, int h, double cx, double cy, double r, double blur, double amp, double bg,
+                   double noise)
+{
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double s = 0;
+            for (int a = 0; a < 2; a++)
+                for (int b = 0; b < 2; b++) s += planet(x + 0.25 + 0.5 * a, y + 0.25 + 0.5 * b, cx, cy, r);
+            out[(size_t)y * w + x] = (float)(s / 4);
+        }
+    if (blur > 0.05) {
+        int R = (int)ceil(3 * blur);
+        float *t = malloc(sizeof(float) * (size_t)w * h);
+        double k[64], ks = 0;
+        for (int i = -R; i <= R; i++) { k[i + R] = exp(-0.5 * i * i / (blur * blur)); ks += k[i + R]; }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double a = 0;
+                for (int i = -R; i <= R; i++) { int xx = x + i < 0 ? 0 : x + i >= w ? w - 1 : x + i; a += k[i + R] * out[(size_t)y * w + xx]; }
+                t[(size_t)y * w + x] = (float)(a / ks);
+            }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double a = 0;
+                for (int i = -R; i <= R; i++) { int yy = y + i < 0 ? 0 : y + i >= h ? h - 1 : y + i; a += k[i + R] * t[(size_t)yy * w + x]; }
+                out[(size_t)y * w + x] = (float)(a / ks);
+            }
+        free(t);
+    }
+    for (size_t i = 0; i < (size_t)w * h; i++) out[i] = (float)(bg + amp * out[i] + noise * grand());
+}
+
+static void test_ser_roundtrip(const char *dir)
+{
+    char p[512];
+    snprintf(p, sizeof p, "%s/rt16.ser", dir);
+    int w = 40, h = 30, n = 5;
+    PgSerWriter *s = pg_ser_create(p, w, h, PG_CFA_MONO, 12, "Obs", "SV205", "80/1200", NULL, 0);
+    CHECK(s != NULL, "crear SER");
+    float *fr = malloc(sizeof(float) * w * h);
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < w * h; i++) fr[i] = (float)((i * 7 + k * 100) % 4000);
+        pg_ser_add(s, fr, 2461000.5 + k / 86400.0);
+    }
+    CHECK(pg_ser_finish(s) == 0, "cerrar SER");
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir SER: %s", msg);
+    if (!v) { free(fr); return; }
+    CHECK(pg_video_frames(v) == n && pg_video_width(v) == w && pg_video_height(v) == h, "dimensiones del SER");
+    CHECK(pg_video_bits(v) == 12 && pg_video_max(v) == 4095, "bits del SER");
+    CHECK(!strcmp(pg_video_instrument(v), "SV205"), "instrumento del SER: «%s»", pg_video_instrument(v));
+    CHECK(fabs(pg_video_frame_jd(v, 3) - (2461000.5 + 3 / 86400.0)) < 1e-8, "tiempo del cuadro 3");
+    CHECK(fabs(pg_video_fps(v) - 1.0) < 1e-3, "fps %.4f", pg_video_fps(v));
+    pg_video_read(v, 3, fr, msg, sizeof msg);
+    int ok = 1;
+    for (int i = 0; i < w * h; i++) if (fr[i] != (float)((i * 7 + 300) % 4000)) ok = 0;
+    CHECK(ok, "valores del cuadro 3 (orden de bytes detectado)");
+    pg_video_close(v);
+    free(fr);
+}
+
+static void test_debayer(void)
+{
+    /* Un campo gris uniforme pasado por el mosaico tiene que volver gris. */
+    int w = 8, h = 6;
+    float raw[48], out[3 * 48];
+    for (int i = 0; i < 48; i++) raw[i] = 100;
+    for (int c = PG_CFA_RGGB; c <= PG_CFA_BGGR; c++) {
+        pg_debayer_bilinear(raw, w, h, (PgCfa)c, out);
+        int ok = 1;
+        for (int i = 0; i < 3 * 48; i++) if (fabsf(out[i] - 100) > 1e-4) ok = 0;
+        CHECK(ok, "debayer %s de un campo uniforme", pg_cfa_name((PgCfa)c));
+    }
+    /* Un rojo puro en RGGB: solo los R valen 200. */
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) raw[y * w + x] = (y % 2 == 0 && x % 2 == 0) ? 200 : 0;
+    pg_debayer_bilinear(raw, w, h, PG_CFA_RGGB, out);
+    CHECK(fabsf(out[3 * w + 3] - 200) < 1e-3 && fabsf(out[48 + 3 * w + 3]) < 1e-3 && fabsf(out[96 + 3 * w + 3]) < 1e-3,
+          "rojo puro en RGGB: R=%.1f G=%.1f B=%.1f", out[3 * w + 3], out[48 + 3 * w + 3], out[96 + 3 * w + 3]);
+}
+
+/* AVI de 8 bits con paleta gris, de abajo arriba, a mano. */
+static void put32(FILE *f, unsigned v) { for (int i = 0; i < 4; i++) fputc(v >> 8 * i & 255, f); }
+static void put16(FILE *f, unsigned v) { fputc(v & 255, f); fputc(v >> 8 & 255, f); }
+
+static void test_avi(const char *dir)
+{
+    char p[512];
+    snprintf(p, sizeof p, "%s/t8.avi", dir);
+    int w = 10, h = 7, n = 4, stride = 12;
+    FILE *f = fopen(p, "wb");
+    unsigned strf = 40 + 1024, strh = 56, avih = 56;
+    unsigned strl = 4 + 8 + strh + 8 + strf, hdrl = 4 + 8 + avih + 8 + strl;
+    unsigned frame = (unsigned)(stride * h), movi = 4 + n * (8 + frame);
+    fputs("RIFF", f); put32(f, 4 + 8 + hdrl + 8 + movi); fputs("AVI ", f);
+    fputs("LIST", f); put32(f, hdrl); fputs("hdrl", f);
+    fputs("avih", f); put32(f, avih); put32(f, 33333); for (int i = 0; i < 3; i++) put32(f, 0); put32(f, (unsigned)n);
+    put32(f, 0); put32(f, 1); put32(f, 0); put32(f, (unsigned)w); put32(f, (unsigned)h); for (int i = 0; i < 4; i++) put32(f, 0);
+    fputs("LIST", f); put32(f, strl); fputs("strl", f);
+    fputs("strh", f); put32(f, strh); fputs("vids", f); fputs("DIB ", f); for (int i = 0; i < 12; i++) put32(f, 0);
+    fputs("strf", f); put32(f, strf); put32(f, 40); put32(f, (unsigned)w); put32(f, (unsigned)h); put16(f, 1); put16(f, 8);
+    put32(f, 0); put32(f, frame); put32(f, 0); put32(f, 0); put32(f, 256); put32(f, 0);
+    for (int i = 0; i < 256; i++) { fputc(i, f); fputc(i, f); fputc(i, f); fputc(0, f); }
+    fputs("LIST", f); put32(f, movi); fputs("movi", f);
+    for (int k = 0; k < n; k++) {
+        fputs("00db", f); put32(f, frame);
+        for (int row = 0; row < h; row++) {
+            int y = h - 1 - row;   /* de abajo arriba */
+            for (int x = 0; x < stride; x++) fputc(x < w ? (y * 20 + x + k) & 255 : 0, f);
+        }
+    }
+    fclose(f);
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir AVI: %s", msg);
+    if (!v) return;
+    CHECK(pg_video_frames(v) == n && pg_video_width(v) == w && pg_video_height(v) == h && pg_video_channels(v) == 1,
+          "AVI: %d cuadros %d×%d", pg_video_frames(v), pg_video_width(v), pg_video_height(v));
+    CHECK(fabs(pg_video_fps(v) - 30.0) < 0.01, "AVI fps %.3f", pg_video_fps(v));
+    float fr[70];
+    pg_video_read(v, 2, fr, msg, sizeof msg);
+    CHECK(fr[0] == 2 && fr[3 * w + 5] == 60 + 5 + 2, "AVI: fila de arriba primero (%.0f, %.0f)", fr[0], fr[3 * w + 5]);
+    pg_video_close(v);
+}
+
+static void test_sequence(const char *dir)
+{
+    char p[512];
+    float d[12 * 9];
+    for (int k = 0; k < 3; k++) {
+        PmImage *img = pm_image_new(12, 9, 1);
+        for (int i = 0; i < 12 * 9; i++) img->data[i] = (float)(i + 1000 * k);
+        snprintf(p, sizeof p, "%s/seq_%03d.fits", dir, k + 1);
+        pm_fits_write(p, img, -32, NULL, 0);
+        pm_image_free(img);
+    }
+    snprintf(p, sizeof p, "%s/seq_002.fits", dir);
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v && pg_video_frames(v) == 3, "secuencia numerada: %d cuadros (%s)", v ? pg_video_frames(v) : -1, msg);
+    if (!v) return;
+    pg_video_read(v, 2, d, msg, sizeof msg);
+    /* El FITS se dibuja con la fila 1 abajo; lo que importa aquí es que es el tercer archivo. */
+    double s = 0;
+    for (int i = 0; i < 12 * 9; i++) s += d[i];
+    CHECK(fabs(s - (2000.0 * 108 + 107 * 108 / 2.0)) < 1, "tercer cuadro de la secuencia (suma %.0f)", s);
+    pg_video_close(v);
+}
+
+static void test_phase(void)
+{
+    int n = 128;
+    float *a = malloc(sizeof(float) * n * n), *b = malloc(sizeof(float) * n * n);
+    double sx[] = { 3.3, -7.6, 0.25, 12.0 }, sy[] = { -2.7, 4.4, -0.4, -9.5 };
+    for (int k = 0; k < 4; k++) {
+        render(a, n, n, 64, 64, 40, 0.8, 200, 10, 0);
+        render(b, n, n, 64 + sx[k], 64 + sy[k], 40, 0.8, 200, 10, 0);
+        double dx, dy, pk;
+        pg_phase_shift(a, b, n, &dx, &dy, &pk);
+        CHECK(fabs(dx - sx[k]) < 0.15 && fabs(dy - sy[k]) < 0.15, "correlación de fase: (%.2f, %.2f) en vez de (%.2f, %.2f)",
+              dx, dy, sx[k], sy[k]);
+    }
+    free(a);
+    free(b);
+}
+
+static void test_sharpness(void)
+{
+    int n = 96;
+    float *a = malloc(sizeof(float) * n * n);
+    double prev = 1e30;
+    int mono = 1;
+    for (double blur = 0.5; blur <= 3.01; blur += 0.5) {
+        render(a, n, n, 48, 48, 30, blur, 200, 5, 1.0);
+        for (int q = 0; q < PG_Q_COUNT; q++) {
+            double s = pg_sharpness(a, n, (PgQuality)q, 1.0);
+            (void)s;
+        }
+        double s = pg_sharpness(a, n, PG_Q_LAPLACE, 1.0);
+        if (s >= prev) mono = 0;
+        prev = s;
+    }
+    CHECK(mono, "la nitidez baja con el desenfoque");
+    /* Brillo distinto, misma nitidez. */
+    render(a, n, n, 48, 48, 30, 1.0, 200, 0, 0);
+    double s1 = pg_sharpness(a, n, PG_Q_LAPLACE, 1.0);
+    render(a, n, n, 48, 48, 30, 1.0, 120, 0, 0);
+    double s2 = pg_sharpness(a, n, PG_Q_LAPLACE, 1.0);
+    CHECK(fabs(s1 / s2 - 1) < 0.01, "la nitidez no depende del brillo (%.4f vs %.4f)", s1, s2);
+    free(a);
+}
+
+/* El video del seeing: 300 cuadros con saltos de hasta ±12 px, desenfoque variable y ruido. */
+static double rms_error(const PmImage *img, double cx, double cy, double r)
+{
+    float *ref = malloc(sizeof(float) * (size_t)img->w * img->h);
+    render(ref, img->w, img->h, cx, cy, r, 0.8, 180, 12, 0);
+    double s = 0;
+    size_t m = 0;
+    for (int y = 0; y < img->h; y++)
+        for (int x = 0; x < img->w; x++) {
+            double dx = x - cx, dy = y - cy;
+            if (dx * dx + dy * dy > (r - 3) * (r - 3)) continue;
+            double e = img->data[(size_t)y * img->w + x] - ref[(size_t)y * img->w + x];
+            s += e * e;
+            m++;
+        }
+    free(ref);
+    return sqrt(s / m);
+}
+
+static void test_pipeline(const char *dir)
+{
+    char p[512];
+    snprintf(p, sizeof p, "%s/seeing.ser", dir);
+    int w = 200, h = 160, n = 300;
+    double R = 40;
+    PgSerWriter *s = pg_ser_create(p, w, h, PG_CFA_MONO, 16, "", "", "", NULL, 0);
+    float *fr = malloc(sizeof(float) * w * h);
+    double *blur = malloc(sizeof(double) * n);
+    for (int k = 0; k < n; k++) {
+        double cx = 100 + 12 * (urand() - 0.5) * 2, cy = 80 + 10 * (urand() - 0.5) * 2;
+        blur[k] = 0.8 + 3.0 * urand() * urand();
+        if (k == 50) cx = 15;   /* uno que toca el borde */
+        render(fr, w, h, cx, cy, R, blur[k], 180, 12, 6.0);
+        if (k == 77) for (int i = 0; i < w * h; i++) fr[i] = (float)(12 + 6 * grand());   /* una nube */
+        pg_ser_add(s, fr, 2461000.5 + k / 30.0 / 86400.0);
+    }
+    pg_ser_finish(s);
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir el video sintético: %s", msg);
+    if (!v) return;
+    PgParams pr;
+    pg_params_default(&pr);
+    PgFrameInfo *fi = calloc((size_t)n, sizeof *fi);
+    int roi = pg_analyze(v, &pr, fi, NULL, NULL, msg, sizeof msg);
+    CHECK(roi >= 64 && roi <= 160, "ventana automática %d px (diámetro 80)", roi);
+    CHECK(fi[77].flags & PG_F_EMPTY, "el cuadro nublado sale vacío");
+    CHECK(fi[50].flags & PG_F_EDGE, "el cuadro del borde sale marcado (cx %.1f, flags %d)", fi[50].cx, fi[50].flags);
+    CHECK(fabs(fi[10].diam - 2 * R * sqrt(0.94)) < 12, "diámetro estimado %.1f", fi[10].diam);
+    /* La calidad sigue al desenfoque: correlación negativa entre q y blur. */
+    double mq = 0, mb = 0, sqb = 0, sqq = 0, sbb = 0;
+    int m = 0;
+    for (int k = 0; k < n; k++) {
+        if (fi[k].flags & (PG_F_EMPTY | PG_F_EDGE)) continue;
+        mq += fi[k].q; mb += blur[k]; m++;
+    }
+    mq /= m; mb /= m;
+    for (int k = 0; k < n; k++) {
+        if (fi[k].flags & (PG_F_EMPTY | PG_F_EDGE)) continue;
+        sqb += (fi[k].q - mq) * (blur[k] - mb); sqq += (fi[k].q - mq) * (fi[k].q - mq); sbb += (blur[k] - mb) * (blur[k] - mb);
+    }
+    double corr = sqb / sqrt(sqq * sbb);
+    CHECK(corr < -0.8, "la calidad sigue al desenfoque (correlación %.2f)", corr);
+    pr.keep_pct = 20;
+    int used = pg_select(&pr, fi, n);
+    CHECK(used == (int)ceil((n - 2) * 0.20), "se usan %d cuadros", used);
+    CHECK(!(fi[77].flags & PG_F_USED) && !(fi[50].flags & PG_F_USED), "los malos no entran");
+    double mblur = 0;
+    for (int k = 0; k < n; k++) if (fi[k].flags & PG_F_USED) mblur += blur[k];
+    mblur /= used;
+    CHECK(mblur < mb, "los elegidos son más nítidos (σ %.2f contra %.2f)", mblur, mb);
+    PmImage *st = NULL;
+    CHECK(pg_stack(v, &pr, roi, fi, &st, NULL, NULL, msg, sizeof msg) == 0 && st, "apilar: %s", msg);
+    if (st) {
+        double cx, cy, ma, mi, ang;
+        CHECK(pg_disc_measure(st, &cx, &cy, &ma, &mi, &ang) == 0, "medir el disco");
+        CHECK(fabs(ma - 2 * R) < 3 && fabs(mi - 2 * R * 0.94) < 3, "ejes del disco %.1f y %.1f (80 y 75.2)", ma, mi);
+        CHECK(fabs(ang) < 5 || fabs(fabs(ang) - 180) < 5, "eje mayor horizontal (%.1f°)", ang);
+        double e = rms_error(st, cx, cy, R);
+        /* Un cuadro solo tiene ruido 6 y además está borroso; el apilado tiene que quedar bastante cerca del modelo nítido. */
+        CHECK(e < 6.0, "error del apilado contra el modelo: %.2f", e);
+        PgParams pc = pr;
+        pc.align = PG_ALIGN_CENTROID;
+        PmImage *s2 = NULL;
+        pg_stack(v, &pc, roi, fi, &s2, NULL, NULL, msg, sizeof msg);
+        if (s2) {
+            double c2x, c2y, a2, b2, g2;
+            pg_disc_measure(s2, &c2x, &c2y, &a2, &b2, &g2);
+            double e2 = rms_error(s2, c2x, c2y, R);
+            printf("  error del apilado: centroide %.2f, con correlación de fase %.2f\n", e2, e);
+            pm_image_free(s2);
+        }
+        /* Guardar: ficha, FITS y TIFF. */
+        pg_set_data_dir(dir);
+        PgCard c;
+        pg_card_init(&c);
+        snprintf(c.planet, sizeof c.planet, "Júpiter");
+        c.jd = 2461000.5;
+        snprintf(c.instrument, sizeof c.instrument, "Refractor 80/1200");
+        pg_card_set_tags(&c, "prueba, GRS ,  prueba");
+        CHECK(c.ntags == 2, "etiquetas sin repetir (%d)", c.ntags);
+        c.frames_total = n;
+        c.frames_used = used;
+        c.roi = roi;
+        CHECK(pg_card_create(&c, st, msg, sizeof msg) == 0, "crear la ficha: %s", msg);
+        CHECK(strstr(c.id, "20251121-000000-jupiter") != NULL, "id de la ficha: %s", c.id);
+        PgCard d;
+        CHECK(pg_card_load(c.dir, &d, msg, sizeof msg) == 0, "leer la ficha: %s", msg);
+        CHECK(!strcmp(d.planet, "Júpiter") && d.ntags == 2 && !strcmp(d.tags[1], "GRS") && fabs(d.jd - c.jd) < 1e-5,
+              "ficha leída: %s %d %s", d.planet, d.ntags, d.tags[1]);
+        int nl;
+        char **lst = pg_card_list(&nl);
+        CHECK(nl == 1, "una ficha en la lista (%d)", nl);
+        pg_strv_free(lst, nl);
+        char fp[1200];
+        pg_card_path(&c, "stack.fits", fp, sizeof fp);
+        PmImage *back = NULL;
+        CHECK(pm_load(fp, &back, msg, sizeof msg) == 0 && back && back->w == roi, "releer el FITS");
+        pm_image_free(back);
+        snprintf(fp, sizeof fp, "%s/stack.tif", dir);
+        CHECK(pg_write_tiff16(fp, st, 0, msg, sizeof msg) == 0, "TIFF de 16 bits");
+        FILE *tf = fopen(fp, "rb");
+        fseek(tf, 0, SEEK_END);
+        long size = ftell(tf);
+        fclose(tf);
+        CHECK(size > (long)roi * roi * 2, "tamaño del TIFF %ld", size);
+        pm_image_free(st);
+    }
+    pg_video_close(v);
+    free(fi);
+    free(fr);
+    free(blur);
+}
+
+static void test_scale(void)
+{
+    CHECK(fabs(pg_plate_scale(1.45, 1200) - 0.2492) < 0.0005, "escala del 80/1200 con la SV205: %.4f", pg_plate_scale(1.45, 1200));
+    char iso[40];
+    pg_jd_iso(2451545.0, iso, sizeof iso);
+    CHECK(!strcmp(iso, "2000-01-01T12:00:00"), "J2000: %s", iso);
+    double jd;
+    CHECK(pg_iso_jd("2026-12-03T23:15:30", &jd) && (pg_jd_iso(jd, iso, sizeof iso), !strcmp(iso, "2026-12-03T23:15:30")),
+          "ida y vuelta de la fecha: %s", iso);
+}
+
+int main(void)
+{
+    char dir[] = "/tmp/pgtestXXXXXX";
+    if (!mkdtemp(dir)) return 1;
+    test_debayer();
+    test_ser_roundtrip(dir);
+    test_avi(dir);
+    test_sequence(dir);
+    test_phase();
+    test_sharpness();
+    test_scale();
+    test_pipeline(dir);
+    printf("%d comprobaciones, %d fallas\n", checks, fails);
+    char cmd[600];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
+    if (system(cmd)) {}
+    return fails ? 1 : 0;
+}

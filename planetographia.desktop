@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Planetographia
+GenericName=Planetary stacking
+GenericName[es]=Apilado planetario
+GenericName[fr]=Empilement planétaire
+GenericName[pt]=Empilhamento planetário
+Comment=Planetary video stacking, wavelet sharpening and colour processing
+Comment[es]=Apilado de videos planetarios, selección de los mejores cuadros, realce con wavelets y procesamiento de color
+Comment[fr]=Empilement de vidéos planétaires, sélection des meilleures images, ondelettes et traitement des couleurs
+Comment[pt]=Empilhamento de vídeos planetários, seleção dos melhores quadros, wavelets e processamento de cor
+Exec=planetographia %f
+Icon=planetographia
+Terminal=false
+MimeType=video/x-msvideo;image/bmp;image/fits;
+Categories=Education;Science;Astronomy;Graphics;

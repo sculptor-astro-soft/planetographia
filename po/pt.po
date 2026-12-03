@@ -1,0 +1,1639 @@
+# Portuguese translation of Planetographia.
+# The text in the sources is Spanish; this file translates it.
+msgid ""
+msgstr ""
+"Project-Id-Version: Planetographia\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/planetographia/issues\n"
+"POT-Creation-Date: 2026-12-03 11:58-0300\n"
+"PO-Revision-Date: 2026-12-03\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"Language-Team: Portuguese\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: core/bmp.c:38 core/fits.c:241
+#, c-format
+msgid "no se pudo abrir: %s"
+msgstr "não foi possível abrir: %s"
+
+#: core/bmp.c:44
+msgid "BMP vacío o demasiado grande"
+msgstr "BMP vazio ou grande demais"
+
+#: core/bmp.c:48 core/bmp.c:95 core/output.c:318 core/output.c:401
+#: core/stack.c:325 core/stack.c:346 core/stack.c:455 core/stack.c:527
+#: core/video.c:224 core/video.c:395 core/video.c:681 src/imgio.c:33
+#: src/imgio.c:110
+#, c-format
+msgid "sin memoria"
+msgstr "sem memória"
+
+#: core/bmp.c:51
+msgid "no se pudo leer el archivo"
+msgstr "não foi possível ler o arquivo"
+
+#: core/bmp.c:52
+msgid "no es un BMP"
+msgstr "não é um BMP"
+
+#: core/bmp.c:64
+msgid "cabecera BMP desconocida"
+msgstr "cabeçalho BMP desconhecido"
+
+#: core/bmp.c:68
+msgid "dimensiones BMP inválidas"
+msgstr "dimensões BMP inválidas"
+
+#: core/bmp.c:69
+msgid "BMP de esta profundidad todavía no soportado (se leen 8, 24 y 32 bits)"
+msgstr "BMP desta profundidade ainda não suportado (lê-se 8, 24 e 32 bits)"
+
+#: core/bmp.c:70
+msgid "BMP comprimido no soportado"
+msgstr "BMP comprimido não suportado"
+
+#: core/bmp.c:73
+msgid "BMP truncado"
+msgstr "BMP truncado"
+
+#: core/bmp.c:115
+msgid "imagen leída de un BMP de 8 bits por canal"
+msgstr "imagem lida de um BMP de 8 bits por canal"
+
+#: core/fits.c:80
+#, c-format
+msgid "cabecera demasiado larga%s"
+msgstr "cabeçalho longo demais%s"
+
+#: core/fits.c:96
+#, c-format
+msgid "no es un archivo FITS%s"
+msgstr "não é um arquivo FITS%s"
+
+#: core/fits.c:130
+msgid "cabecera sin END"
+msgstr "cabeçalho sem END"
+
+#: core/fits.c:137
+#, c-format
+msgid "BITPIX inválido%s"
+msgstr "BITPIX inválido%s"
+
+#: core/fits.c:141
+#, c-format
+msgid "NAXIS inválido%s"
+msgstr "NAXIS inválido%s"
+
+#: core/fits.c:145
+#, c-format
+msgid "PCOUNT o GCOUNT inválidos%s"
+msgstr "PCOUNT ou GCOUNT inválidos%s"
+
+#: core/fits.c:156
+#, c-format
+msgid "NAXISn negativo%s"
+msgstr "NAXISn negativo%s"
+
+#: core/fits.c:158 core/fits.c:162
+#, c-format
+msgid "tamaño desbordado%s"
+msgstr "tamanho estourado%s"
+
+#: core/fits.c:196 core/fits.c:208
+#, c-format
+msgid "imagen comprimida (fpack): todavía no soportada%s"
+msgstr "imagem comprimida (fpack): ainda não suportada%s"
+
+#: core/fits.c:197
+#, c-format
+msgid "la HDU pedida no es una imagen%s"
+msgstr "a HDU pedida não é uma imagem%s"
+
+#: core/fits.c:211
+#, c-format
+msgid "el archivo no tiene una imagen de 2 ejes%s"
+msgstr "o arquivo não tem uma imagem de 2 eixos%s"
+
+#: core/fits.c:223
+msgid "cubo de datos: se lee solo el primer plano"
+msgstr "cubo de dados: só o primeiro plano é lido"
+
+#: core/fits.c:244
+#, c-format
+msgid "no es un archivo común%s"
+msgstr "não é um arquivo comum%s"
+
+#: core/fits.c:298
+#, c-format
+msgid "imagen demasiado grande o sin memoria%s"
+msgstr "imagem grande demais ou sem memória%s"
+
+#: core/fits.c:310
+msgid "archivo truncado: faltan datos, completados con NaN"
+msgstr "arquivo truncado: faltam dados, completados com NaN"
+
+#: core/fits.c:315
+#, c-format
+msgid "sin memoria%s"
+msgstr "sem memória%s"
+
+#: core/fits.c:368
+#, c-format
+msgid "imagen demasiado grande%s"
+msgstr "imagem grande demais%s"
+
+#: core/fits.c:475
+#, c-format
+msgid "no se pudo escribir: %s"
+msgstr "não foi possível gravar: %s"
+
+#: core/fits.c:549
+#, c-format
+msgid "error al escribir: %s"
+msgstr "erro ao gravar: %s"
+
+#: core/header.c:15
+#, c-format
+msgid "planetographia: sin memoria\n"
+msgstr "planetographia: sem memória\n"
+
+#: core/image.c:65
+msgid "(sin nombre)"
+msgstr "(sem nome)"
+
+#: core/load.c:24
+#, c-format
+msgid "formato no reconocido (se leen FITS y BMP)"
+msgstr "formato não reconhecido (lê-se FITS e BMP)"
+
+#: core/output.c:22
+msgid "Júpiter"
+msgstr "Júpiter"
+
+#: core/output.c:22
+msgid "Saturno"
+msgstr "Saturno"
+
+#: core/output.c:22
+msgid "Marte"
+msgstr "Marte"
+
+#: core/output.c:22
+msgid "Venus"
+msgstr "Vênus"
+
+#: core/output.c:22
+msgid "Mercurio"
+msgstr "Mercúrio"
+
+#: core/output.c:22
+msgid "Urano"
+msgstr "Urano"
+
+#: core/output.c:23
+msgid "Neptuno"
+msgstr "Netuno"
+
+#: core/output.c:23 core/stretch.c:19
+msgid "Luna"
+msgstr "Lua"
+
+#: core/output.c:23
+msgid "Sol"
+msgstr "Sol"
+
+#: core/output.c:23
+msgid "Otro"
+msgstr "Outro"
+
+#: core/output.c:141 core/output.c:160 core/output.c:413
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr "não foi possível gravar %s"
+
+#: core/output.c:178
+#, c-format
+msgid "ficha ilegible: %s"
+msgstr "ficha ilegível: %s"
+
+#: core/output.c:228
+#, c-format
+msgid "no se pudo crear la carpeta %s"
+msgstr "não foi possível criar a pasta %s"
+
+#: core/output.c:378 core/video.c:703
+#, c-format
+msgid "no se pudo crear %s"
+msgstr "não foi possível criar %s"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "laplaciano"
+msgstr "laplaciano"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "gradiente"
+msgstr "gradiente"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "Brenner"
+msgstr "Brenner"
+
+#: core/stack.c:39 src/app.c:1691
+msgid "centroide"
+msgstr "centroide"
+
+#: core/stack.c:39
+msgid "centroide + correlación de fase"
+msgstr "centroide + correlação de fase"
+
+#: core/stack.c:45 src/app.c:1693
+msgid "el mejor cuadro"
+msgstr "o melhor quadro"
+
+#: core/stack.c:45
+msgid "promedio de los mejores"
+msgstr "média dos melhores"
+
+#: core/stack.c:45
+msgid "un cuadro elegido"
+msgstr "um quadro escolhido"
+
+#: core/stack.c:349 core/stack.c:369
+msgid "Midiendo la calidad"
+msgstr "Medindo a qualidade"
+
+#: core/stack.c:349 core/stack.c:491
+#, c-format
+msgid "cancelado"
+msgstr "cancelado"
+
+#: core/stack.c:449
+#, c-format
+msgid "no hay cuadros elegidos para apilar"
+msgstr "não há quadros escolhidos para empilhar"
+
+#: core/stack.c:491 core/stack.c:524
+msgid "Alineando y apilando"
+msgstr "Alinhando e empilhando"
+
+#: core/stretch.c:13
+msgid "Lineal"
+msgstr "Linear"
+
+#: core/stretch.c:13
+msgid "Raíz"
+msgstr "Raiz"
+
+#: core/stretch.c:13
+msgid "Logarítmica"
+msgstr "Logarítmica"
+
+#: core/stretch.c:13
+msgid "Asinh"
+msgstr "Asinh"
+
+#: core/stretch.c:13
+msgid "Ecualización"
+msgstr "Equalização"
+
+#: core/stretch.c:19
+msgid "Mín/Máx"
+msgstr "Mín/Máx"
+
+#: core/stretch.c:19
+msgid "Auto"
+msgstr "Auto"
+
+#: core/stretch.c:19
+msgid "Débil"
+msgstr "Fraco"
+
+#: core/stretch.c:19
+msgid "Brillante"
+msgstr "Brilhante"
+
+#: core/stretch.c:19
+msgid "Planetario"
+msgstr "Planetário"
+
+#: core/video.c:151
+msgid "no es un SER (falta «LUCAM-RECORDER»)"
+msgstr "não é um SER (falta «LUCAM-RECORDER»)"
+
+#: core/video.c:158
+msgid "cabecera del SER inservible"
+msgstr "cabeçalho do SER inutilizável"
+
+#: core/video.c:225
+msgid "el SER no tiene cuadros"
+msgstr "o SER não tem quadros"
+
+#: core/video.c:257 core/video.c:403
+msgid "no se pudo leer el cuadro"
+msgstr "não foi possível ler o quadro"
+
+#: core/video.c:366
+msgid ""
+"el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos "
+"hace falta ffmpeg)"
+msgstr ""
+"o AVI está comprimido: só se leem AVI sem compressão (os comprimidos "
+"precisam do ffmpeg)"
+
+#: core/video.c:372
+msgid ""
+"AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin "
+"comprimir)"
+msgstr ""
+"AVI não suportado (lêem-se cinza de 8 bits, cinza de 16 bits e cor de 24 ou "
+"32 bits sem compressão)"
+
+#: core/video.c:396
+msgid "no se encontraron cuadros en el AVI"
+msgstr "não foram encontrados quadros no AVI"
+
+#: core/video.c:437
+msgid "no hay imágenes"
+msgstr "não há imagens"
+
+#: core/video.c:473
+#, c-format
+msgid "%s tiene otro tamaño que la primera imagen"
+msgstr "%s tem outro tamanho que a primeira imagem"
+
+#: core/video.c:586
+#, c-format
+msgid "no se pudo abrir %s"
+msgstr "não foi possível abrir %s"
+
+#: core/video.c:659
+msgid "secuencia"
+msgstr "sequência"
+
+#: core/video.c:660
+#, c-format
+msgid "%s %d×%d %s %d bits, %d cuadros"
+msgstr "%s %d×%d %s %d bits, %d quadros"
+
+#: core/video.c:666
+msgid "cuadro fuera del video"
+msgstr "quadro fora do vídeo"
+
+#: src/app.c:34
+msgid "ene"
+msgstr "jan"
+
+#: src/app.c:34
+msgid "feb"
+msgstr "fev"
+
+#: src/app.c:34
+msgid "mar"
+msgstr "mar"
+
+#: src/app.c:34
+msgid "abr"
+msgstr "abr"
+
+#: src/app.c:34
+msgid "may"
+msgstr "mai"
+
+#: src/app.c:34
+msgid "jun"
+msgstr "jun"
+
+#: src/app.c:35
+msgid "jul"
+msgstr "jul"
+
+#: src/app.c:35
+msgid "ago"
+msgstr "ago"
+
+#: src/app.c:35
+msgid "sep"
+msgstr "set"
+
+#: src/app.c:35
+msgid "oct"
+msgstr "out"
+
+#: src/app.c:35
+msgid "nov"
+msgstr "nov"
+
+#: src/app.c:35
+msgid "dic"
+msgstr "dez"
+
+#: src/app.c:76
+msgid "sin fecha"
+msgstr "sem data"
+
+#: src/app.c:195
+msgid "Los parámetros de la calidad cambiaron: hay que volver a medir (A)."
+msgstr "Os parâmetros da qualidade mudaram: é preciso medir de novo (A)."
+
+#: src/app.c:237
+#, c-format
+msgid ""
+"\n"
+"%.1f cuadros/s, %.1f s"
+msgstr ""
+"\n"
+"%.1f quadros/s, %.1f s"
+
+#: src/app.c:239
+#, c-format
+msgid ""
+"\n"
+"inicio %s UTC"
+msgstr ""
+"\n"
+"início %s UTC"
+
+#: src/app.c:248
+msgid "<i>Sin video. Abrir con Ctrl+O.</i>"
+msgstr "<i>Sem vídeo. Abrir com Ctrl+O.</i>"
+
+#: src/app.c:257
+#, c-format
+msgid ""
+"Medidos %d cuadros con ventana de %d px.\n"
+"Sin planeta: %d · en el borde: %d · descartados a mano: %d"
+msgstr ""
+"Medidos %d quadros com janela de %d px.\n"
+"Sem planeta: %d · na borda: %d · descartados à mão: %d"
+
+#: src/app.c:259
+msgid "Sin medir todavía (A)."
+msgstr "Ainda sem medir (A)."
+
+#: src/app.c:272
+#, c-format
+msgid "Entran %d cuadros (calidad ≥ %.2f)."
+msgstr "Entram %d quadros (qualidade ≥ %.2f)."
+
+#: src/app.c:273
+#, c-format
+msgid ""
+"\n"
+"Referencia: el cuadro %d."
+msgstr ""
+"\n"
+"Referência: o quadro %d."
+
+#: src/app.c:275
+#, c-format
+msgid ""
+"\n"
+"Alineado: pico/lóbulo medio %.0f (más de 8 es firme); %d dudosos."
+msgstr ""
+"\n"
+"Alinhamento: pico/lóbulo médio %.0f (acima de 8 é firme); %d duvidosos."
+
+#: src/app.c:280
+#, c-format
+msgid "Teórica: %.3f″/px (focal efectiva %.0f mm)"
+msgstr "Teórica: %.3f″/px (focal efetiva %.0f mm)"
+
+#: src/app.c:281
+#, c-format
+msgid ""
+"\n"
+"Muestreo: %.1f px por segundo de arco"
+msgstr ""
+"\n"
+"Amostragem: %.1f px por segundo de arco"
+
+#: src/app.c:313
+msgid "descartado"
+msgstr "descartado"
+
+#: src/app.c:313
+msgid "sin planeta"
+msgstr "sem planeta"
+
+#: src/app.c:314
+msgid "en el borde"
+msgstr "na borda"
+
+#: src/app.c:355
+#, c-format
+msgid "Cuadro %d: %s"
+msgstr "Quadro %d: %s"
+
+#: src/app.c:372
+#, c-format
+msgid "Cuadro %d · %s UTC"
+msgstr "Quadro %d · %s UTC"
+
+#: src/app.c:373
+#, c-format
+msgid "Cuadro %d"
+msgstr "Quadro %d"
+
+#: src/app.c:376
+msgid " · sin planeta"
+msgstr " · sem planeta"
+
+#: src/app.c:378
+#, c-format
+msgid " · calidad %.3f · centro (%.1f, %.1f) · diámetro %.0f px"
+msgstr " · qualidade %.3f · centro (%.1f, %.1f) · diâmetro %.0f px"
+
+#: src/app.c:379
+msgid " · entra"
+msgstr " · entra"
+
+#: src/app.c:380
+msgid " · toca el borde"
+msgstr " · toca a borda"
+
+#: src/app.c:381
+msgid " · descartado a mano"
+msgstr " · descartado à mão"
+
+#: src/app.c:382
+#, c-format
+msgid " · alineado %+.2f %+.2f px"
+msgstr " · alinhado %+.2f %+.2f px"
+
+#: src/app.c:385
+msgid " · referencia"
+msgstr " · referência"
+
+#: src/app.c:457
+msgid ""
+"Todavía no hay resultado: medir la calidad (A) y apilar (Intro), o abrir una "
+"ficha."
+msgstr ""
+"Ainda não há resultado: medir a qualidade (A) e empilhar (Enter), ou abrir "
+"uma ficha."
+
+#: src/app.c:458
+msgid "Abrir un video SER o AVI, o una secuencia de imágenes (Ctrl+O)."
+msgstr "Abrir um vídeo SER ou AVI, ou uma sequência de imagens (Ctrl+O)."
+
+#: src/app.c:499
+msgid "DESCARTADO"
+msgstr "DESCARTADO"
+
+#: src/app.c:503
+msgid "REFERENCIA"
+msgstr "REFERÊNCIA"
+
+#: src/app.c:505
+#, c-format
+msgid "cuadro %d de %d"
+msgstr "quadro %d de %d"
+
+#: src/app.c:508
+#, c-format
+msgid "resultado: %d de %d cuadros"
+msgstr "resultado: %d de %d quadros"
+
+#: src/app.c:641
+msgid "Medir la calidad (A) para ver el gráfico."
+msgstr "Medir a qualidade (A) para ver o gráfico."
+
+#: src/app.c:661
+msgid "px"
+msgstr "px"
+
+#: src/app.c:704
+#, c-format
+msgid "entran %d"
+msgstr "entram %d"
+
+#: src/app.c:870
+#, c-format
+msgid ""
+"Ficha guardada: <b>%s</b>\n"
+"%d de %d cuadros, %d×%d px%s"
+msgstr ""
+"Ficha salva: <b>%s</b>\n"
+"%d de %d quadros, %d×%d px%s"
+
+#: src/app.c:873
+msgid "El resultado todavía no está guardado como ficha (F)."
+msgstr "O resultado ainda não está salvo como ficha (F)."
+
+#: src/app.c:905
+#, c-format
+msgid ""
+"No se pudo abrir %s:\n"
+"%s"
+msgstr ""
+"Não foi possível abrir %s:\n"
+"%s"
+
+#: src/app.c:940
+#, c-format
+msgid "%s: %s. Medir la calidad con A."
+msgstr "%s: %s. Medir a qualidade com A."
+
+#: src/app.c:949
+msgid "Abrir un video o una secuencia"
+msgstr "Abrir um vídeo ou uma sequência"
+
+#: src/app.c:953
+msgid "Videos y secuencias (SER, AVI, BMP, PNG, TIFF, FITS, lista .txt)"
+msgstr "Vídeos e sequências (SER, AVI, BMP, PNG, TIFF, FITS, lista .txt)"
+
+#: src/app.c:959
+msgid "Todos los archivos"
+msgstr "Todos os arquivos"
+
+#: src/app.c:962
+msgid ""
+"Una imagen de una secuencia numerada (jup_0001.bmp…) abre toda la secuencia."
+msgstr ""
+"Uma imagem de uma sequência numerada (jup_0001.bmp…) abre toda a sequência."
+
+#: src/app.c:996
+#, c-format
+msgid "Medición: %s"
+msgstr "Medição: %s"
+
+#: src/app.c:1003
+#, c-format
+msgid "Calidad medida en %d cuadros; el mejor es el %d. Intro apila."
+msgstr "Qualidade medida em %d quadros; o melhor é o %d. Enter empilha."
+
+#: src/app.c:1021
+#, c-format
+msgid "Apilado: %s"
+msgstr "Empilhamento: %s"
+
+#: src/app.c:1056
+#, c-format
+msgid ""
+"Apilados %d cuadros en %.1f s. F guarda la ficha; Archivo → Exportar guarda "
+"FITS, TIFF o PNG."
+msgstr ""
+"Empilhados %d quadros em %.1f s. F salva a ficha; Arquivo → Exportar salva "
+"FITS, TIFF ou PNG."
+
+#: src/app.c:1071
+#, c-format
+msgid "Cuadro %d descartado."
+msgstr "Quadro %d descartado."
+
+#: src/app.c:1071
+#, c-format
+msgid "Cuadro %d recuperado."
+msgstr "Quadro %d recuperado."
+
+#: src/app.c:1079
+#, c-format
+msgid "Sin cuadro de referencia elegido: se usa %s."
+msgstr "Sem quadro de referência escolhido: usa-se %s."
+
+#: src/app.c:1083
+#, c-format
+msgid "El cuadro %d es la referencia del alineado."
+msgstr "O quadro %d é a referência do alinhamento."
+
+#: src/app.c:1108
+msgid "Primero hace falta un resultado."
+msgstr "Primeiro é preciso um resultado."
+
+#: src/app.c:1111
+msgid "No se encontró el disco del planeta."
+msgstr "O disco do planeta não foi encontrado."
+
+#: src/app.c:1116
+#, c-format
+msgid "Disco: %.1f × %.1f px (eje mayor a %.0f°)"
+msgstr "Disco: %.1f × %.1f px (eixo maior a %.0f°)"
+
+#: src/app.c:1120
+#, c-format
+msgid ""
+"\n"
+"Escala medida: %.4f″/px\n"
+"Focal efectiva %.0f mm (barlow real ×%.2f)"
+msgstr ""
+"\n"
+"Escala medida: %.4f″/px\n"
+"Focal efetiva %.0f mm (barlow real ×%.2f)"
+
+#: src/app.c:1123
+msgid ""
+"\n"
+"Para la escala, poner el diámetro ecuatorial aparente del planeta."
+msgstr ""
+"\n"
+"Para a escala, informar o diâmetro equatorial aparente do planeta."
+
+#: src/app.c:1173
+msgid "(sin instrumento)"
+msgstr "(sem instrumento)"
+
+#: src/app.c:1174
+msgid "(sin etiquetas)"
+msgstr "(sem etiquetas)"
+
+#: src/app.c:1183
+#, c-format
+msgid "%.5s UT"
+msgstr "%.5s TU"
+
+#: src/app.c:1191
+#, c-format
+msgid ""
+"<b>%s</b> · %s\n"
+"%s\n"
+"<small>%d de %d cuadros%s%s</small>"
+msgstr ""
+"<b>%s</b> · %s\n"
+"%s\n"
+"<small>%d de %d quadros%s%s</small>"
+
+#: src/app.c:1211
+#, c-format
+msgid "<b>Noche del %d %s %d</b>"
+msgstr "<b>Noite de %d %s %d</b>"
+
+#: src/app.c:1212
+msgid "<b>Sin fecha</b>"
+msgstr "<b>Sem data</b>"
+
+#: src/app.c:1264
+#, c-format
+msgid "Ficha %s: %s"
+msgstr "Ficha %s: %s"
+
+#: src/app.c:1278
+#, c-format
+msgid "Ficha %s: %s, %s."
+msgstr "Ficha %s: %s, %s."
+
+#: src/app.c:1305
+msgid "No hay resultado para guardar."
+msgstr "Não há resultado para salvar."
+
+#: src/app.c:1310
+#, c-format
+msgid "Ficha %s actualizada."
+msgstr "Ficha %s atualizada."
+
+#: src/app.c:1316
+#, c-format
+msgid "Guardada la ficha %s."
+msgstr "Ficha %s salva."
+
+#: src/app.c:1329
+msgid "No hay una ficha abierta."
+msgstr "Não há uma ficha aberta."
+
+#: src/app.c:1330
+#, c-format
+msgid ""
+"¿Borrar la ficha %s y su apilado?\n"
+"(El video original no se toca.)"
+msgstr ""
+"Apagar a ficha %s e seu empilhamento?\n"
+"(O vídeo original não é tocado.)"
+
+#: src/app.c:1346
+msgid "No hay resultado para exportar."
+msgstr "Não há resultado para exportar."
+
+#: src/app.c:1347
+msgid "Exportar el resultado"
+msgstr "Exportar o resultado"
+
+#: src/app.c:1357
+msgid ""
+"La extensión elige el formato: .tif (16 bits), .fits (32 bits flotante) o ."
+"png (8 bits, como se ve)."
+msgstr ""
+"A extensão escolhe o formato: .tif (16 bits), .fits (32 bits flutuante) ou ."
+"png (8 bits, como se vê)."
+
+#: src/app.c:1372
+#, c-format
+msgid "Exportado %s."
+msgstr "Exportado %s."
+
+#: src/app.c:1441
+msgid "_Archivo"
+msgstr "_Arquivo"
+
+#: src/app.c:1442
+msgid "_Procesar"
+msgstr "_Processar"
+
+#: src/app.c:1443
+msgid "_Ficha"
+msgstr "_Ficha"
+
+#: src/app.c:1444
+msgid "_Ver"
+msgstr "_Ver"
+
+#: src/app.c:1445
+msgid "P_referencias"
+msgstr "P_referências"
+
+#: src/app.c:1446
+msgid "Ay_uda"
+msgstr "Aj_uda"
+
+#: src/app.c:1447
+msgid "_Abrir video…"
+msgstr "_Abrir vídeo…"
+
+#: src/app.c:1447
+msgid "Video SER o AVI, o una secuencia de imágenes (Ctrl+O)"
+msgstr "Vídeo SER ou AVI, ou uma sequência de imagens (Ctrl+O)"
+
+#: src/app.c:1448
+msgid "_Exportar el resultado…"
+msgstr "_Exportar o resultado…"
+
+#: src/app.c:1448
+msgid "TIFF de 16 bits, FITS o PNG (Ctrl+E)"
+msgstr "TIFF de 16 bits, FITS ou PNG (Ctrl+E)"
+
+#: src/app.c:1449
+msgid "_Salir"
+msgstr "_Sair"
+
+#: src/app.c:1450
+msgid "_Medir la calidad"
+msgstr "_Medir a qualidade"
+
+#: src/app.c:1450
+msgid "Nitidez de todos los cuadros (A)"
+msgstr "Nitidez de todos os quadros (A)"
+
+#: src/app.c:1451
+msgid "A_pilar"
+msgstr "_Empilhar"
+
+#: src/app.c:1451
+msgid "Alinear y apilar los cuadros elegidos (Intro)"
+msgstr "Alinhar e empilhar os quadros escolhidos (Enter)"
+
+#: src/app.c:1452
+msgid "_Descartar el cuadro"
+msgstr "_Descartar o quadro"
+
+#: src/app.c:1452
+msgid "Descartar o recuperar el cuadro actual (X)"
+msgstr "Descartar ou recuperar o quadro atual (X)"
+
+#: src/app.c:1453
+msgid "Cuadro de _referencia"
+msgstr "Quadro de _referência"
+
+#: src/app.c:1453
+msgid "Usar el cuadro actual como referencia del alineado (R)"
+msgstr "Usar o quadro atual como referência do alinhamento (R)"
+
+#: src/app.c:1454
+msgid "_Guardar como ficha"
+msgstr "_Salvar como ficha"
+
+#: src/app.c:1454
+msgid "Guardar el resultado con su ficha (F)"
+msgstr "Salvar o resultado com sua ficha (F)"
+
+#: src/app.c:1455
+msgid "_Borrar la ficha…"
+msgstr "_Apagar a ficha…"
+
+#: src/app.c:1456
+msgid "_Acercar"
+msgstr "_Aproximar"
+
+#: src/app.c:1457
+msgid "A_lejar"
+msgstr "A_fastar"
+
+#: src/app.c:1458
+msgid "_Todo"
+msgstr "_Tudo"
+
+#: src/app.c:1459
+msgid "_Pantalla completa"
+msgstr "_Tela cheia"
+
+#: src/app.c:1459
+msgid "P o F11; Esc para salir"
+msgstr "P ou F11; Esc para sair"
+
+#: src/app.c:1460
+msgid "_Preferencias…"
+msgstr "_Preferências…"
+
+#: src/app.c:1460
+msgid "Observador, tema, idioma"
+msgstr "Observador, tema, idioma"
+
+#: src/app.c:1461
+msgid "_Teclas"
+msgstr "_Teclas"
+
+#: src/app.c:1462
+msgid "_Acerca de Planetographia"
+msgstr "_Sobre o Planetographia"
+
+#: src/app.c:1466
+msgid "Visión _nocturna"
+msgstr "Visão _noturna"
+
+#: src/app.c:1466
+msgid "Rojo sobre negro (V o F12)"
+msgstr "Vermelho sobre preto (V ou F12)"
+
+#: src/app.c:1470
+msgid "_Video"
+msgstr "_Vídeo"
+
+#: src/app.c:1470
+msgid "El video, cuadro a cuadro (1)"
+msgstr "O vídeo, quadro a quadro (1)"
+
+#: src/app.c:1471
+msgid "_Resultado"
+msgstr "_Resultado"
+
+#: src/app.c:1471
+msgid "El apilado o la ficha abierta (2)"
+msgstr "O empilhamento ou a ficha aberta (2)"
+
+#: src/app.c:1625 src/app.c:1804
+msgid "Video"
+msgstr "Vídeo"
+
+#: src/app.c:1627
+msgid "Archivo"
+msgstr "Arquivo"
+
+#: src/app.c:1630
+msgid "Mosaico:"
+msgstr "Mosaico:"
+
+#: src/app.c:1631
+msgid "Pasar a color (debayer bilineal)"
+msgstr "Passar para cor (debayer bilinear)"
+
+#: src/app.c:1634
+msgid "Desde el cuadro:"
+msgstr "Do quadro:"
+
+#: src/app.c:1635
+msgid "Hasta el cuadro:"
+msgstr "Até o quadro:"
+
+#: src/app.c:1636
+msgid "Color y rango"
+msgstr "Cor e intervalo"
+
+#: src/app.c:1637
+msgid ""
+"<small>Algunas cámaras graban mal el mosaico: si los colores salen "
+"cambiados, probar otro. Un video en blanco y negro de una cámara color "
+"muestra una trama fina: elegir su mosaico.</small>"
+msgstr ""
+"<small>Algumas câmeras gravam o mosaico errado: se as cores saem trocadas, "
+"experimentar outro. Um vídeo em preto e branco de uma câmera colorida mostra "
+"uma trama fina: escolher seu mosaico.</small>"
+
+#: src/app.c:1641
+msgid "Gamma:"
+msgstr "Gama:"
+
+#: src/app.c:1643
+msgid "Estirar el brillo de cada cuadro"
+msgstr "Esticar o brilho de cada quadro"
+
+#: src/app.c:1646
+msgid "Presentación"
+msgstr "Apresentação"
+
+#: src/app.c:1649
+msgid "Calidad"
+msgstr "Qualidade"
+
+#: src/app.c:1651
+msgid "Ventana (px, 0 auto):"
+msgstr "Janela (px, 0 auto):"
+
+#: src/app.c:1652
+msgid "Seguir al planeta en cada cuadro"
+msgstr "Seguir o planeta em cada quadro"
+
+#: src/app.c:1655
+msgid "Umbral del disco (%):"
+msgstr "Limiar do disco (%):"
+
+#: src/app.c:1657
+msgid "Nitidez por:"
+msgstr "Nitidez por:"
+
+#: src/app.c:1658
+msgid "Suavizado contra ruido (σ px):"
+msgstr "Suavização contra ruído (σ px):"
+
+#: src/app.c:1659
+msgid "Recorte y medida"
+msgstr "Recorte e medida"
+
+#: src/app.c:1663
+msgid ""
+"<small>La ventana es el recorte alrededor del planeta que se mide y se apila "
+"(automática: 1,6 veces el disco). Sin seguir al planeta queda fija: "
+"Mayús+clic en el video pone su centro. Con video ruidoso, subir el suavizado "
+"para que la nota no premie el ruido.</small>"
+msgstr ""
+"<small>A janela é o recorte em volta do planeta que se mede e se empilha "
+"(automática: 1,6 vezes o disco). Sem seguir o planeta fica fixa: "
+"Shift+clique no vídeo põe seu centro. Com vídeo ruidoso, aumentar a "
+"suavização para que a nota não premie o ruído.</small>"
+
+#: src/app.c:1670
+msgid "El cuadro actual"
+msgstr "O quadro atual"
+
+#: src/app.c:1673
+msgid "Apilado"
+msgstr "Empilhamento"
+
+#: src/app.c:1675
+msgid "Mejores (%):"
+msgstr "Melhores (%):"
+
+#: src/app.c:1676
+msgid "Mejores (cuadros):"
+msgstr "Melhores (quadros):"
+
+#: src/app.c:1685
+msgid "Y con calidad ≥ (%):"
+msgstr "E com qualidade ≥ (%):"
+
+#: src/app.c:1686
+msgid "Pesar por calidad"
+msgstr "Ponderar pela qualidade"
+
+#: src/app.c:1689
+msgid "Cuadros que entran"
+msgstr "Quadros que entram"
+
+#: src/app.c:1691
+msgid "+ correlación de fase"
+msgstr "+ correlação de fase"
+
+#: src/app.c:1692
+msgid "Alineado:"
+msgstr "Alinhamento:"
+
+#: src/app.c:1693
+msgid "promedio de mejores"
+msgstr "média dos melhores"
+
+#: src/app.c:1694
+msgid "Referencia:"
+msgstr "Referência:"
+
+#: src/app.c:1695
+msgid "Cuántos promediar:"
+msgstr "Quantos promediar:"
+
+#: src/app.c:1696
+msgid "Alineado"
+msgstr "Alinhamento"
+
+#: src/app.c:1700
+msgid ""
+"<small>El centroide alinea el disco entero; la correlación de fase afina con "
+"el detalle (bandas, manchas) hasta una fracción de píxel. Un cuadro elegido "
+"con R pasa a ser la referencia. El gráfico de abajo, en «deriva», muestra "
+"cuánto se movió el planeta.</small>"
+msgstr ""
+"<small>O centroide alinha o disco inteiro; a correlação de fase refina com o "
+"detalhe (faixas, manchas) até uma fração de pixel. Um quadro escolhido com R "
+"passa a ser a referência. O gráfico de baixo, em «deriva», mostra quanto o "
+"planeta se moveu.</small>"
+
+#: src/app.c:1706
+msgid "Escala"
+msgstr "Escala"
+
+#: src/app.c:1708
+msgid "Píxel de la cámara (µm):"
+msgstr "Pixel da câmera (µm):"
+
+#: src/app.c:1709
+msgid "Focal del telescopio (mm):"
+msgstr "Focal do telescópio (mm):"
+
+#: src/app.c:1710
+msgid "Barlow (×):"
+msgstr "Barlow (×):"
+
+#: src/app.c:1711
+msgid "Equipo"
+msgstr "Equipamento"
+
+#: src/app.c:1715
+msgid "Diámetro del planeta (″):"
+msgstr "Diâmetro do planeta (″):"
+
+#: src/app.c:1718
+msgid "Medir el disco en el resultado"
+msgstr "Medir o disco no resultado"
+
+#: src/app.c:1724
+msgid "Escala medida"
+msgstr "Escala medida"
+
+#: src/app.c:1725
+msgid ""
+"<small>Con el diámetro ecuatorial aparente del planeta en la fecha (de una "
+"efeméride), el disco medido da la escala real, la focal efectiva y cuánto "
+"aumenta de verdad la barlow.</small>"
+msgstr ""
+"<small>Com o diâmetro equatorial aparente do planeta na data (de uma "
+"efeméride), o disco medido dá a escala real, a focal efetiva e quanto a "
+"barlow aumenta de verdade.</small>"
+
+#: src/app.c:1730 src/app.c:1804
+msgid "Ficha"
+msgstr "Ficha"
+
+#: src/app.c:1732
+msgid "Planeta:"
+msgstr "Planeta:"
+
+#: src/app.c:1733
+msgid "Fecha (UTC):"
+msgstr "Data (UTC):"
+
+#: src/app.c:1734
+msgid "Instrumento:"
+msgstr "Instrumento:"
+
+#: src/app.c:1735
+msgid "Cámara:"
+msgstr "Câmera:"
+
+#: src/app.c:1736
+msgid "Filtro:"
+msgstr "Filtro:"
+
+#: src/app.c:1737
+msgid "Etiquetas:"
+msgstr "Etiquetas:"
+
+#: src/app.c:1738
+msgid "Separadas por comas: GRS, tránsito de Ío, buen seeing…"
+msgstr "Separadas por vírgulas: GMV, trânsito de Io, bom seeing…"
+
+#: src/app.c:1739
+msgid "Datos"
+msgstr "Dados"
+
+#: src/app.c:1747
+msgid "Notas"
+msgstr "Notas"
+
+#: src/app.c:1748
+msgid "Guardar la ficha (F)"
+msgstr "Salvar a ficha (F)"
+
+#: src/app.c:1802
+msgid "Abrir"
+msgstr "Abrir"
+
+#: src/app.c:1802
+msgid "Exportar"
+msgstr "Exportar"
+
+#: src/app.c:1802
+msgid "Medir"
+msgstr "Medir"
+
+#: src/app.c:1803
+msgid "Apilar"
+msgstr "Empilhar"
+
+#: src/app.c:1803
+msgid "Descartar"
+msgstr "Descartar"
+
+#: src/app.c:1803
+msgid "Referencia"
+msgstr "Referência"
+
+#: src/app.c:1804
+msgid "Noche"
+msgstr "Noite"
+
+#: src/app.c:1805
+msgid "Resultado"
+msgstr "Resultado"
+
+#: src/app.c:1825
+msgid "Agrupar:"
+msgstr "Agrupar:"
+
+#: src/app.c:1826
+msgid "por noche"
+msgstr "por noite"
+
+#: src/app.c:1826
+msgid "por planeta"
+msgstr "por planeta"
+
+#: src/app.c:1826
+msgid "por instrumento"
+msgstr "por instrumento"
+
+#: src/app.c:1826
+msgid "por etiqueta"
+msgstr "por etiqueta"
+
+#: src/app.c:1833
+msgid "Filtrar por planeta, instrumento, etiqueta o notas"
+msgstr "Filtrar por planeta, instrumento, etiqueta ou notas"
+
+#: src/app.c:1854
+msgid "Fichas"
+msgstr "Fichas"
+
+#: src/app.c:1861
+msgid "cuadro · calidad"
+msgstr "quadro · qualidade"
+
+#: src/app.c:1867
+msgid "Cuadros"
+msgstr "Quadros"
+
+#: src/app.c:1889
+msgid "Reproducir o pausar (Espacio)"
+msgstr "Reproduzir ou pausar (Espaço)"
+
+#: src/app.c:1900
+msgid "calidad por cuadro"
+msgstr "qualidade por quadro"
+
+#: src/app.c:1900
+msgid "calidad ordenada"
+msgstr "qualidade ordenada"
+
+#: src/app.c:1900
+msgid "deriva del planeta"
+msgstr "deriva do planeta"
+
+#: src/app.c:1934
+msgid "Cancelar (Esc)"
+msgstr "Cancelar (Esc)"
+
+#: src/app.c:1971
+msgid "Leyendo las preferencias…"
+msgstr "Lendo as preferências…"
+
+#: src/app.c:1974
+msgid "Armando la ventana…"
+msgstr "Montando a janela…"
+
+#: src/app.c:1982
+msgid "Leyendo las fichas de los apilados…"
+msgstr "Lendo as fichas dos empilhamentos…"
+
+#: src/app.c:1991
+#, c-format
+msgid "Planetographia %s — F1 muestra las teclas"
+msgstr "Planetographia %s — F1 mostra as teclas"
+
+#: src/cli.c:30
+#, c-format
+msgid ""
+"Uso:\n"
+"  planetographia [VIDEO]                 la ventana (y abre el video)\n"
+"  planetographia --info VIDEO            qué es el video\n"
+"  planetographia --stack VIDEO [opciones] apilar sin ventana\n"
+"  planetographia --cards                 lista de las fichas guardadas\n"
+"\n"
+"Opciones de --stack:\n"
+"  --keep P          quedarse con el P %% de los mejores cuadros (25)\n"
+"  --frames N        o con los N mejores\n"
+"  --roi N           lado de la ventana en px (automático)\n"
+"  --quality Q       laplace, gradient o brenner\n"
+"  --align A         centroid o phase (centroide + correlación de fase)\n"
+"  --ref R           best, mean (promedio de los 10 mejores) o el número de "
+"un cuadro\n"
+"  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
+"  --no-weight       sin pesar por calidad\n"
+"  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
+"  --tiff ARCHIVO    TIFF de 16 bits\n"
+"  --png ARCHIVO     PNG de 8 bits\n"
+"  --card PLANETA    guardar también como ficha (Júpiter, Saturno, Marte…)\n"
+"  --tags \"a, b\"     etiquetas de la ficha\n"
+"  --data DIR        carpeta de las fichas\n"
+msgstr ""
+"Uso:\n"
+"  planetographia [VÍDEO]                 a janela (e abre o vídeo)\n"
+"  planetographia --info VÍDEO            o que é o vídeo\n"
+"  planetographia --stack VÍDEO [opções]  empilhar sem janela\n"
+"  planetographia --cards                 lista das fichas salvas\n"
+"\n"
+"Opções de --stack:\n"
+"  --keep P          ficar com os P %% melhores quadros (25)\n"
+"  --frames N        ou com os N melhores\n"
+"  --roi N           lado da janela em px (automático)\n"
+"  --quality Q       laplace, gradient ou brenner\n"
+"  --align A         centroid ou phase (centroide + correlação de fase)\n"
+"  --ref R           best, mean (média dos 10 melhores) ou o número de um "
+"quadro\n"
+"  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
+"  --no-weight       sem ponderar pela qualidade\n"
+"  -o ARQUIVO.fits   o empilhamento em FITS de 32 bits\n"
+"  --tiff ARQUIVO    TIFF de 16 bits\n"
+"  --png ARQUIVO     PNG de 8 bits\n"
+"  --card PLANETA    salvar também como ficha (Júpiter, Saturno, Marte…)\n"
+"  --tags \"a, b\"     etiquetas da ficha\n"
+"  --data PASTA      pasta das fichas\n"
+
+#: src/cli.c:70
+#, c-format
+msgid "%.2f cuadros por segundo, %.1f s\n"
+msgstr "%.2f quadros por segundo, %.1f s\n"
+
+#: src/cli.c:72
+#, c-format
+msgid "inicio: %s UTC\n"
+msgstr "início: %s UTC\n"
+
+#: src/cli.c:73
+#, c-format
+msgid "observador: %s\n"
+msgstr "observador: %s\n"
+
+#: src/cli.c:74
+#, c-format
+msgid "cámara: %s\n"
+msgstr "câmera: %s\n"
+
+#: src/cli.c:75
+#, c-format
+msgid "telescopio: %s\n"
+msgstr "telescópio: %s\n"
+
+#: src/cli.c:135
+#, c-format
+msgid ""
+"%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"
+msgstr ""
+"%d quadros, %d sem planeta, %d na borda; empilham-se %d (janela de %d px)\n"
+
+#: src/cli.c:173
+#, c-format
+msgid "ficha %s\n"
+msgstr "ficha %s\n"
+
+#: src/cli.c:176
+#, c-format
+msgid "(sin -o, --tiff, --png ni --card: no se guardó nada)\n"
+msgstr "(sem -o, --tiff, --png nem --card: nada foi salvo)\n"
+
+#: src/dialogs.c:49
+msgid "Preferencias"
+msgstr "Preferências"
+
+#: src/dialogs.c:56
+msgid "Observador:"
+msgstr "Observador:"
+
+#: src/dialogs.c:58
+msgid "Mostrar la _presentación al iniciar"
+msgstr "Mostrar a _apresentação ao iniciar"
+
+#: src/dialogs.c:60
+msgid "Tema «Clásico _Unix» (Motif / NeXT)"
+msgstr "Tema “_Unix clássico” (Motif / NeXT)"
+
+#: src/dialogs.c:62 src/i18n.c:128
+msgid "Idioma:"
+msgstr "Idioma:"
+
+#: src/dialogs.c:63
+#, c-format
+msgid ""
+"<small>Las fichas de los apilados están en\n"
+"%s/stacks\n"
+"El idioma es el mismo para todas las apps de Sculptor Astro Soft.</small>"
+msgstr ""
+"<small>As fichas dos empilhamentos estão em\n"
+"%s/stacks\n"
+"O idioma é o mesmo para todos os apps da Sculptor Astro Soft.</small>"
+
+#: src/dialogs.c:87
+msgid "abrir un video (SER, AVI) o una secuencia de imágenes"
+msgstr "abrir um vídeo (SER, AVI) ou uma sequência de imagens"
+
+#: src/dialogs.c:88
+msgid "vista Video / Resultado"
+msgstr "vista Vídeo / Resultado"
+
+#: src/dialogs.c:89
+msgid "Espacio"
+msgstr "Espaço"
+
+#: src/dialogs.c:89
+msgid "reproducir o pausar el video"
+msgstr "reproduzir ou pausar o vídeo"
+
+#: src/dialogs.c:90
+msgid "← / →"
+msgstr "← / →"
+
+#: src/dialogs.c:90
+msgid "cuadro anterior / siguiente"
+msgstr "quadro anterior / seguinte"
+
+#: src/dialogs.c:91
+msgid "RePág / AvPág"
+msgstr "PgUp / PgDn"
+
+#: src/dialogs.c:91
+msgid "50 cuadros atrás / adelante"
+msgstr "50 quadros para trás / para frente"
+
+#: src/dialogs.c:92
+msgid "Inicio / Fin"
+msgstr "Home / End"
+
+#: src/dialogs.c:92
+msgid "primer / último cuadro"
+msgstr "primeiro / último quadro"
+
+#: src/dialogs.c:93
+msgid "ir al mejor cuadro"
+msgstr "ir ao melhor quadro"
+
+#: src/dialogs.c:94
+msgid "medir la calidad de todos los cuadros"
+msgstr "medir a qualidade de todos os quadros"
+
+#: src/dialogs.c:95
+msgid "descartar o recuperar el cuadro actual"
+msgstr "descartar ou recuperar o quadro atual"
+
+#: src/dialogs.c:96
+msgid "usar el cuadro actual como referencia"
+msgstr "usar o quadro atual como referência"
+
+#: src/dialogs.c:97
+msgid "Intro"
+msgstr "Enter"
+
+#: src/dialogs.c:97
+msgid "apilar"
+msgstr "empilhar"
+
+#: src/dialogs.c:98
+msgid "gráfico: calidad, calidad ordenada, deriva"
+msgstr "gráfico: qualidade, qualidade ordenada, deriva"
+
+#: src/dialogs.c:99
+msgid "guardar el resultado como ficha"
+msgstr "salvar o resultado como ficha"
+
+#: src/dialogs.c:100
+msgid "acercar / alejar / todo; la rueda también acerca"
+msgstr "aproximar / afastar / tudo; a roda também"
+
+#: src/dialogs.c:101
+msgid "clic en el gráfico"
+msgstr "clique no gráfico"
+
+#: src/dialogs.c:101
+msgid "ir a ese cuadro"
+msgstr "ir a esse quadro"
+
+#: src/dialogs.c:102
+msgid "V / F12"
+msgstr "V / F12"
+
+#: src/dialogs.c:102
+msgid "visión nocturna"
+msgstr "visão noturna"
+
+#: src/dialogs.c:102
+msgid "P / F11"
+msgstr "P / F11"
+
+#: src/dialogs.c:102
+msgid "pantalla completa"
+msgstr "tela cheia"
+
+#: src/dialogs.c:103
+msgid "Esc"
+msgstr "Esc"
+
+#: src/dialogs.c:103
+msgid "cancelar lo que se está calculando, o salir de la pantalla completa"
+msgstr "cancelar o que está sendo calculado, ou sair da tela cheia"
+
+#: src/dialogs.c:103
+msgid "salir"
+msgstr "sair"
+
+#: src/dialogs.c:108
+msgid ""
+"\n"
+"Las teclas de una letra no actúan mientras se escribe en un campo."
+msgstr ""
+"\n"
+"As teclas de uma letra não agem enquanto se escreve num campo."
+
+#: src/dialogs.c:110
+msgid "Teclas"
+msgstr "Teclas"
+
+#: src/dialogs.c:120
+#, c-format
+msgid ""
+"Planetographia %s\n"
+"Planetary video stacking, wavelet sharpening and colour processing\n"
+"\n"
+"Apilado de videos planetarios: calidad de cada cuadro, descarte de los "
+"malos, alineado, apilado y fichas de los resultados.\n"
+"\n"
+"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+"Núcleo FITS y FFT de Photometria."
+msgstr ""
+"Planetographia %s\n"
+"Planetary video stacking, wavelet sharpening and colour processing\n"
+"\n"
+"Empilhamento de vídeos planetários: qualidade de cada quadro, descarte dos "
+"ruins, alinhamento, empilhamento e fichas dos resultados.\n"
+"\n"
+"Sculptor Astro Soft · software livre, GPL v3 ou posterior.\n"
+"Núcleo FITS e FFT do Photometria."
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr "Automático (o do sistema)"
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da "
+"próxima vez que forem abertos."
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
+msgstr ""
+"O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
+"Soft forem abertos."
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr "Idioma"
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr "_OK"
+
+#: src/imgio.c:18
+#, c-format
+msgid "no se pudo leer %s: %s"
+msgstr "não foi possível ler %s: %s"
+
+#: src/imgio.c:115
+#, c-format
+msgid "no se pudo guardar %s: %s"
+msgstr "não foi possível salvar %s: %s"
+
+#: src/splash.c:166
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr "versão %s · software livre, GPL v3"
+
+#: src/splash.c:217
+#, c-format
+msgid "Iniciando…"
+msgstr "Iniciando…"
+
+#: src/splash.c:234
+msgid "Listo."
+msgstr "Pronto."

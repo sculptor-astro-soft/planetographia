@@ -1,0 +1,7 @@
+/planetographia
+/tests/test_core
+/tests/test_core_asan
+/tests/mkvideo
+*.o
+*.tmp[0-9]*
+locale/
