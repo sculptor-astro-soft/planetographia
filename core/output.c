@@ -152,6 +152,7 @@ int pg_card_save(const PgCard *c, char *msg, size_t msglen)
     fprintf(f, ",\n  \"tags\": [");
     for (int i = 0; i < c->ntags; i++) { if (i) fputs(", ", f); json_esc(f, c->tags[i]); }
     fprintf(f, "],\n  \"notes\": "); json_esc(f, c->notes);
+    fprintf(f, ",\n  \"recipe\": "); json_esc(f, c->recipe);
     fprintf(f, ",\n  \"frames_total\": %d,\n  \"frames_used\": %d,\n  \"roi\": %d,\n", c->frames_total, c->frames_used, c->roi);
     fprintf(f, "  \"width\": %d,\n  \"height\": %d,\n  \"channels\": %d,\n", c->width, c->height, c->channels);
     fprintf(f, "  \"quality\": %d,\n  \"align\": %d,\n  \"reference\": %d,\n  \"keep_pct\": %.2f,\n", c->quality, c->align,
@@ -186,6 +187,7 @@ int pg_card_load(const char *dir, PgCard *c, char *msg, size_t msglen)
     jstr(o, "observer", c->observer, sizeof c->observer);
     jstr(o, "source", c->source, sizeof c->source);
     jstr(o, "notes", c->notes, sizeof c->notes);
+    jstr(o, "recipe", c->recipe, sizeof c->recipe);
     JVal *t = json_get(o, "tags");
     for (int i = 0; i < json_len(t) && c->ntags < PG_MAX_TAGS; i++)
         snprintf(c->tags[c->ntags++], sizeof c->tags[0], "%s", json_str(json_at(t, i), ""));
@@ -304,7 +306,7 @@ void pg_card_tags_text(const PgCard *c, char *out, size_t n)
 
 int pg_card_delete(const PgCard *c)
 {
-    const char *files[] = { "card.json", "stack.fits", "thumb.png", "card.json.tmp", NULL };
+    const char *files[] = { "card.json", "stack.fits", "noise.fits", "final.png", "thumb.png", "card.json.tmp", NULL };
     char p[1200];
     for (int i = 0; files[i]; i++) { pg_card_path(c, files[i], p, sizeof p); unlink(p); }
     return rmdir(c->dir);

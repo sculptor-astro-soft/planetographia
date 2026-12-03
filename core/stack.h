@@ -29,7 +29,7 @@ enum {
 };
 
 typedef struct {
-    int    roi;          /* lado de la ventana cuadrada (px); 0: automático, 1.6 × el diámetro del planeta */
+    int    roi;          /* lado de la ventana cuadrada (px); 0: automático, 1.6 × el tamaño del planeta */
     int    track;        /* 1: la ventana sigue al planeta en cada cuadro; 0: fija en (roi_x, roi_y) */
     int    roi_x, roi_y; /* centro de la ventana fija */
     double thresh;       /* umbral del centroide: fondo + thresh·(máximo − fondo) */
@@ -51,7 +51,7 @@ typedef struct {
     float q;             /* nitidez medida */
     float qn;            /* relativa al mejor (0–1) */
     float cx, cy;        /* centroide del planeta en el cuadro */
-    float diam;          /* diámetro aproximado (px) */
+    float diam;          /* tamaño del planeta: lo más ancho de lo que pasa el umbral (px) */
     float bright;        /* brillo medio del planeta */
     float dx, dy;        /* corrección del alineado fino respecto del centroide */
     float peak;          /* relación pico/lóbulo de la correlación (PSR): confianza del alineado; 0 sin correlación */
@@ -96,6 +96,12 @@ int pg_reference(const PgParams *p, const PgFrameInfo *fi, int n);
  * de los cuadros usados. 0, o −1 si se canceló o falló. */
 int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **out, PgProgress cb, void *cbd,
              char *msg, size_t msglen);
+
+/* Lo mismo, y además *noise: la mitad de la diferencia entre los apilados de los cuadros pares e
+ * impares (en luminancia). Tiene el mismo ruido que el apilado y casi nada de señal: con él se mide
+ * cuánto aguanta cada capa de wavelets. */
+int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **out, PmImage **noise,
+                   PgProgress cb, void *cbd, char *msg, size_t msglen);
 
 /* Recorta la ventana roi × roi del cuadro (nch planos) centrada en (cx, cy), con interpolación
  * bilineal; los píxeles fuera del cuadro quedan en NaN. */

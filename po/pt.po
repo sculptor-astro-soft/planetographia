@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Planetographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/planetographia/"
 "issues\n"
-"POT-Creation-Date: 2026-12-03 12:04-0300\n"
+"POT-Creation-Date: 2026-12-03 18:06-0300\n"
 "PO-Revision-Date: 2026-12-03\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -24,9 +24,9 @@ msgstr "não foi possível abrir: %s"
 msgid "BMP vacío o demasiado grande"
 msgstr "BMP vazio ou grande demais"
 
-#: core/bmp.c:48 core/bmp.c:95 core/output.c:318 core/output.c:401
-#: core/stack.c:325 core/stack.c:346 core/stack.c:455 core/stack.c:527
-#: core/video.c:224 core/video.c:395 core/video.c:681 src/imgio.c:33
+#: core/bmp.c:48 core/bmp.c:95 core/output.c:320 core/output.c:403
+#: core/stack.c:325 core/stack.c:346 core/stack.c:465 core/stack.c:540
+#: core/video.c:224 core/video.c:395 core/video.c:725 src/imgio.c:33
 #: src/imgio.c:110
 #, c-format
 msgid "sin memoria"
@@ -210,39 +210,39 @@ msgstr "Sol"
 msgid "Otro"
 msgstr "Outro"
 
-#: core/output.c:141 core/output.c:160 core/output.c:413
+#: core/output.c:141 core/output.c:161 core/output.c:415
 #, c-format
 msgid "no se pudo escribir %s"
 msgstr "não foi possível gravar %s"
 
-#: core/output.c:178
+#: core/output.c:179
 #, c-format
 msgid "ficha ilegible: %s"
 msgstr "ficha ilegível: %s"
 
-#: core/output.c:228
+#: core/output.c:230
 #, c-format
 msgid "no se pudo crear la carpeta %s"
 msgstr "não foi possível criar a pasta %s"
 
-#: core/output.c:378 core/video.c:703
+#: core/output.c:380 core/video.c:747
 #, c-format
 msgid "no se pudo crear %s"
 msgstr "não foi possível criar %s"
 
-#: core/stack.c:33 src/app.c:1656
+#: core/stack.c:33 src/app.c:2019
 msgid "laplaciano"
 msgstr "laplaciano"
 
-#: core/stack.c:33 src/app.c:1656
+#: core/stack.c:33 src/app.c:2019
 msgid "gradiente"
 msgstr "gradiente"
 
-#: core/stack.c:33 src/app.c:1656
+#: core/stack.c:33 src/app.c:2019
 msgid "Brenner"
 msgstr "Brenner"
 
-#: core/stack.c:39 src/app.c:1691
+#: core/stack.c:39 src/app.c:2054
 msgid "centroide"
 msgstr "centroide"
 
@@ -250,7 +250,7 @@ msgstr "centroide"
 msgid "centroide + correlación de fase"
 msgstr "centroide + correlação de fase"
 
-#: core/stack.c:45 src/app.c:1693
+#: core/stack.c:45 src/app.c:2056
 msgid "el mejor cuadro"
 msgstr "o melhor quadro"
 
@@ -266,17 +266,17 @@ msgstr "um quadro escolhido"
 msgid "Midiendo la calidad"
 msgstr "Medindo a qualidade"
 
-#: core/stack.c:349 core/stack.c:491
+#: core/stack.c:349 core/stack.c:501
 #, c-format
 msgid "cancelado"
 msgstr "cancelado"
 
-#: core/stack.c:449
+#: core/stack.c:456
 #, c-format
 msgid "no hay cuadros elegidos para apilar"
 msgstr "não há quadros escolhidos para empilhar"
 
-#: core/stack.c:491 core/stack.c:524
+#: core/stack.c:501 core/stack.c:537
 msgid "Alineando y apilando"
 msgstr "Alinhando e empilhando"
 
@@ -365,21 +365,21 @@ msgstr "não há imagens"
 msgid "%s tiene otro tamaño que la primera imagen"
 msgstr "%s tem outro tamanho que a primeira imagem"
 
-#: core/video.c:586
+#: core/video.c:630
 #, c-format
 msgid "no se pudo abrir %s"
 msgstr "não foi possível abrir %s"
 
-#: core/video.c:659
+#: core/video.c:703
 msgid "secuencia"
 msgstr "sequência"
 
-#: core/video.c:660
+#: core/video.c:704
 #, c-format
 msgid "%s %d×%d %s %d bits, %d cuadros"
 msgstr "%s %d×%d %s %d bits, %d quadros"
 
-#: core/video.c:666
+#: core/video.c:710
 msgid "cuadro fuera del video"
 msgstr "quadro fora do vídeo"
 
@@ -431,15 +431,15 @@ msgstr "nov"
 msgid "dic"
 msgstr "dez"
 
-#: src/app.c:76
+#: src/app.c:79
 msgid "sin fecha"
 msgstr "sem data"
 
-#: src/app.c:195
+#: src/app.c:200
 msgid "Los parámetros de la calidad cambiaron: hay que volver a medir (A)."
 msgstr "Os parâmetros da qualidade mudaram: é preciso medir de novo (A)."
 
-#: src/app.c:237
+#: src/app.c:244
 #, c-format
 msgid ""
 "\n"
@@ -448,7 +448,7 @@ msgstr ""
 "\n"
 "%.1f quadros/s, %.1f s"
 
-#: src/app.c:239
+#: src/app.c:246
 #, c-format
 msgid ""
 "\n"
@@ -457,11 +457,11 @@ msgstr ""
 "\n"
 "início %s UTC"
 
-#: src/app.c:248
+#: src/app.c:255
 msgid "<i>Sin video. Abrir con Ctrl+O.</i>"
 msgstr "<i>Sem vídeo. Abrir com Ctrl+O.</i>"
 
-#: src/app.c:257
+#: src/app.c:264
 #, c-format
 msgid ""
 "Medidos %d cuadros con ventana de %d px.\n"
@@ -470,16 +470,16 @@ msgstr ""
 "Medidos %d quadros com janela de %d px.\n"
 "Sem planeta: %d · na borda: %d · descartados à mão: %d"
 
-#: src/app.c:259
+#: src/app.c:266
 msgid "Sin medir todavía (A)."
 msgstr "Ainda sem medir (A)."
 
-#: src/app.c:272
+#: src/app.c:279
 #, c-format
 msgid "Entran %d cuadros (calidad ≥ %.2f)."
 msgstr "Entram %d quadros (qualidade ≥ %.2f)."
 
-#: src/app.c:273
+#: src/app.c:280
 #, c-format
 msgid ""
 "\n"
@@ -488,7 +488,7 @@ msgstr ""
 "\n"
 "Referência: o quadro %d."
 
-#: src/app.c:275
+#: src/app.c:282
 #, c-format
 msgid ""
 "\n"
@@ -497,12 +497,12 @@ msgstr ""
 "\n"
 "Alinhamento: pico/lóbulo médio %.0f (acima de 8 é firme); %d duvidosos."
 
-#: src/app.c:280
+#: src/app.c:287
 #, c-format
 msgid "Teórica: %.3f″/px (focal efectiva %.0f mm)"
 msgstr "Teórica: %.3f″/px (focal efetiva %.0f mm)"
 
-#: src/app.c:281
+#: src/app.c:288
 #, c-format
 msgid ""
 "\n"
@@ -511,64 +511,64 @@ msgstr ""
 "\n"
 "Amostragem: %.1f px por segundo de arco"
 
-#: src/app.c:313
+#: src/app.c:320
 msgid "descartado"
 msgstr "descartado"
 
-#: src/app.c:313
+#: src/app.c:320
 msgid "sin planeta"
 msgstr "sem planeta"
 
-#: src/app.c:314
+#: src/app.c:321
 msgid "en el borde"
 msgstr "na borda"
 
-#: src/app.c:355
+#: src/app.c:362
 #, c-format
 msgid "Cuadro %d: %s"
 msgstr "Quadro %d: %s"
 
-#: src/app.c:372
+#: src/app.c:379
 #, c-format
 msgid "Cuadro %d · %s UTC"
 msgstr "Quadro %d · %s UTC"
 
-#: src/app.c:373
+#: src/app.c:380
 #, c-format
 msgid "Cuadro %d"
 msgstr "Quadro %d"
 
-#: src/app.c:376
+#: src/app.c:383
 msgid " · sin planeta"
 msgstr " · sem planeta"
 
-#: src/app.c:378
+#: src/app.c:385
 #, c-format
 msgid " · calidad %.3f · centro (%.1f, %.1f) · diámetro %.0f px"
 msgstr " · qualidade %.3f · centro (%.1f, %.1f) · diâmetro %.0f px"
 
-#: src/app.c:379
+#: src/app.c:386
 msgid " · entra"
 msgstr " · entra"
 
-#: src/app.c:380
+#: src/app.c:387
 msgid " · toca el borde"
 msgstr " · toca a borda"
 
-#: src/app.c:381
+#: src/app.c:388
 msgid " · descartado a mano"
 msgstr " · descartado à mão"
 
-#: src/app.c:382
+#: src/app.c:389
 #, c-format
 msgid " · alineado %+.2f %+.2f px"
 msgstr " · alinhado %+.2f %+.2f px"
 
-#: src/app.c:385
+#: src/app.c:392
 msgid " · referencia"
 msgstr " · referência"
 
-#: src/app.c:457
+#: src/app.c:470
 msgid ""
 "Todavía no hay resultado: medir la calidad (A) y apilar (Intro), o abrir una "
 "ficha."
@@ -576,42 +576,46 @@ msgstr ""
 "Ainda não há resultado: medir a qualidade (A) e empilhar (Enter), ou abrir "
 "uma ficha."
 
-#: src/app.c:458
+#: src/app.c:471
 msgid "Abrir un video SER o AVI, o una secuencia de imágenes (Ctrl+O)."
 msgstr "Abrir um vídeo SER ou AVI, ou uma sequência de imagens (Ctrl+O)."
 
-#: src/app.c:499
+#: src/app.c:512
 msgid "DESCARTADO"
 msgstr "DESCARTADO"
 
-#: src/app.c:503
+#: src/app.c:516
 msgid "REFERENCIA"
 msgstr "REFERÊNCIA"
 
-#: src/app.c:505
+#: src/app.c:518
 #, c-format
 msgid "cuadro %d de %d"
 msgstr "quadro %d de %d"
 
-#: src/app.c:508
+#: src/app.c:520
+msgid "apilado sin realce (D vuelve al realce)"
+msgstr "empilhamento sem realce (D volta ao realce)"
+
+#: src/app.c:522
 #, c-format
 msgid "resultado: %d de %d cuadros"
 msgstr "resultado: %d de %d quadros"
 
-#: src/app.c:641
+#: src/app.c:655
 msgid "Medir la calidad (A) para ver el gráfico."
 msgstr "Medir a qualidade (A) para ver o gráfico."
 
-#: src/app.c:661
+#: src/app.c:675
 msgid "px"
 msgstr "px"
 
-#: src/app.c:704
+#: src/app.c:718
 #, c-format
 msgid "entran %d"
 msgstr "entram %d"
 
-#: src/app.c:870
+#: src/app.c:884
 #, c-format
 msgid ""
 "Ficha guardada: <b>%s</b>\n"
@@ -620,11 +624,11 @@ msgstr ""
 "Ficha salva: <b>%s</b>\n"
 "%d de %d quadros, %d×%d px%s"
 
-#: src/app.c:873
+#: src/app.c:887
 msgid "El resultado todavía no está guardado como ficha (F)."
 msgstr "O resultado ainda não está salvo como ficha (F)."
 
-#: src/app.c:905
+#: src/app.c:919
 #, c-format
 msgid ""
 "No se pudo abrir %s:\n"
@@ -633,45 +637,201 @@ msgstr ""
 "Não foi possível abrir %s:\n"
 "%s"
 
-#: src/app.c:940
+#: src/app.c:954
 #, c-format
 msgid "%s: %s. Medir la calidad con A."
 msgstr "%s: %s. Medir a qualidade com A."
 
-#: src/app.c:949
+#: src/app.c:963
 msgid "Abrir un video o una secuencia"
 msgstr "Abrir um vídeo ou uma sequência"
 
-#: src/app.c:953
+#: src/app.c:967
 msgid "Videos y secuencias (SER, AVI, BMP, PNG, TIFF, FITS, lista .txt)"
 msgstr "Vídeos e sequências (SER, AVI, BMP, PNG, TIFF, FITS, lista .txt)"
 
-#: src/app.c:959
+#: src/app.c:973
 msgid "Todos los archivos"
 msgstr "Todos os arquivos"
 
-#: src/app.c:962
+#: src/app.c:976
 msgid ""
 "Una imagen de una secuencia numerada (jup_0001.bmp…) abre toda la secuencia."
 msgstr ""
 "Uma imagem de uma sequência numerada (jup_0001.bmp…) abre toda a sequência."
 
-#: src/app.c:996
+#: src/app.c:1074 src/app.c:1183
+msgid "Primero hace falta un apilado."
+msgstr "Primeiro é preciso um empilhamento."
+
+#: src/app.c:1089
+#, c-format
+msgid "<b>Telescopio</b>: el detalle más fino posible mide %.1f px (%.2f″). "
+msgstr "<b>Telescópio</b>: o detalhe mais fino possível mede %.1f px (%.2f″). "
+
+#: src/app.c:1093
+msgid ""
+"La capa 1 está más allá: es solo ruido, no se realza (se le quita ruido). "
+msgstr "A camada 1 está além: é só ruído, não se realça (tira-se o ruído). "
+
+#: src/app.c:1094
+#, c-format
+msgid "Las capas 1 a %d están más allá: son solo ruido, no se realzan. "
+msgstr "As camadas 1 a %d estão além: são só ruído, não se realçam. "
+
+#: src/app.c:1096
+#, c-format
+msgid "Muestreo %.1f veces el necesario: la capa 2 es el borde de lo real.\n"
+msgstr "Amostragem %.1f vezes a necessária: a camada 2 é a borda do real.\n"
+
+#: src/app.c:1098
+#, c-format
+msgid ""
+"Lo que la difracción atenuó, por capa: %.1f · %.1f · %.1f · %.1f · %.1f\n"
+msgstr ""
+"O que a difração atenuou, por camada: %.1f · %.1f · %.1f · %.1f · %.1f\n"
+
+#: src/app.c:1101
+#, c-format
+msgid ""
+"<b>Sugerencia</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"
+msgstr ""
+"<b>Sugestão</b> (H a aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"
+
+#: src/app.c:1103
+#, c-format
+msgid "Señal/ruido por capa: %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n"
+msgstr "Sinal/ruído por camada: %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n"
+
+#: src/app.c:1104
+msgid " (estimado)"
+msgstr " (estimado)"
+
+#: src/app.c:1106
+msgid ""
+"<small>La capa 1 es casi todo ruido: subirla da grano. Conviene apilar más "
+"cuadros, o quitar ruido en la capa 1 y realzar desde la 2.</small>\n"
+msgstr ""
+"<small>A camada 1 é quase só ruído: subi-la dá grão. Convém empilhar mais "
+"quadros, ou tirar ruído da camada 1 e realçar a partir da 2.</small>\n"
+
+#: src/app.c:1108
+msgid ""
+"<small>Las capas 1 a 3 tienen el detalle fino (bandas, divisiones): ahí se "
+"realza. Las grandes (4 a 6) casi no se tocan: hacen halos y anillos "
+"alrededor del planeta.</small>\n"
+msgstr ""
+"<small>As camadas 1 a 3 têm o detalhe fino (faixas, divisões): é ali que se "
+"realça. As grandes (4 a 6) quase não se tocam: fazem halos e anéis em volta "
+"do planeta.</small>\n"
+
+#: src/app.c:1113 src/cli.c:147
+msgid "bien"
+msgstr "bem"
+
+#: src/app.c:1113 src/cli.c:147
+msgid "cuidado"
+msgstr "cuidado"
+
+#: src/app.c:1113 src/cli.c:147
+msgid "se está arruinando"
+msgstr "está se estragando"
+
+#: src/app.c:1115
+#, c-format
+msgid ""
+"<span foreground='%s'>●</span> <b>%s</b>\n"
+"grano %.2f %% · borde %+.0f %% · halo %.1f %% · quemado %.1f %%"
+msgstr ""
+"<span foreground='%s'>●</span> <b>%s</b>\n"
+"grão %.2f %% · borda %+.0f %% · halo %.1f %% · estourado %.1f %%"
+
+#: src/app.c:1118
+msgid ""
+"\n"
+"<small>· El grano se nota: bajar las capas 1 y 2 o subir «quitar ruido».</"
+"small>"
+msgstr ""
+"\n"
+"<small>· O grão aparece: baixar as camadas 1 e 2 ou subir «ruído».</small>"
+
+#: src/app.c:1122
+#, c-format
+msgid ""
+"\n"
+"<small>· La capa %d está más allá de lo que resuelve el telescopio: "
+"realzarla inventa detalle que no existe.</small>"
+msgstr ""
+"\n"
+"<small>· A camada %d está além do que o telescópio resolve: realçá-la "
+"inventa detalhe que não existe.</small>"
+
+#: src/app.c:1128
+#, c-format
+msgid ""
+"\n"
+"<small>· La capa %d tiene más realce que lo que la difracción atenuó: "
+"aparecen anillos junto a los bordes.</small>"
+msgstr ""
+"\n"
+"<small>· A camada %d tem mais realce do que a difração atenuou: aparecem "
+"anéis junto às bordas.</small>"
+
+#: src/app.c:1133
+msgid ""
+"\n"
+"<small>· El borde del planeta queda más brillante que el interior: bajar las "
+"capas 3 y 4.</small>"
+msgstr ""
+"\n"
+"<small>· A borda do planeta fica mais brilhante que o interior: baixar as "
+"camadas 3 e 4.</small>"
+
+#: src/app.c:1134
+msgid ""
+"\n"
+"<small>· Hay un halo oscuro alrededor: bajar las capas grandes.</small>"
+msgstr ""
+"\n"
+"<small>· Há um halo escuro em volta: baixar as camadas grandes.</small>"
+
+#: src/app.c:1135
+msgid ""
+"\n"
+"<small>· Parte del planeta queda quemada: subir el blanco en Ajustes.</small>"
+msgstr ""
+"\n"
+"<small>· Parte do planeta fica estourada: subir o branco em Ajustes.</small>"
+
+#: src/app.c:1187
+msgid ""
+"Wavelets sugeridas según el ruido del apilado. Mirar el resultado con D "
+"(antes y después)."
+msgstr ""
+"Wavelets sugeridas segundo o ruído do empilhamento. Conferir o resultado com "
+"D (antes e depois)."
+
+#: src/app.c:1208
+#, c-format
+msgid "R corrido %+.2f %+.2f px y B %+.2f %+.2f px respecto de G."
+msgstr "R deslocado %+.2f %+.2f px e B %+.2f %+.2f px em relação a G."
+
+#: src/app.c:1315
 #, c-format
 msgid "Medición: %s"
 msgstr "Medição: %s"
 
-#: src/app.c:1003
+#: src/app.c:1322
 #, c-format
 msgid "Calidad medida en %d cuadros; el mejor es el %d. Intro apila."
 msgstr "Qualidade medida em %d quadros; o melhor é o %d. Enter empilha."
 
-#: src/app.c:1021
+#: src/app.c:1340
 #, c-format
 msgid "Apilado: %s"
 msgstr "Empilhamento: %s"
 
-#: src/app.c:1056
+#: src/app.c:1380
 #, c-format
 msgid ""
 "Apilados %d cuadros en %.1f s. F guarda la ficha; Archivo → Exportar guarda "
@@ -680,40 +840,40 @@ msgstr ""
 "Empilhados %d quadros em %.1f s. F salva a ficha; Arquivo → Exportar salva "
 "FITS, TIFF ou PNG."
 
-#: src/app.c:1071
+#: src/app.c:1395
 #, c-format
 msgid "Cuadro %d descartado."
 msgstr "Quadro %d descartado."
 
-#: src/app.c:1071
+#: src/app.c:1395
 #, c-format
 msgid "Cuadro %d recuperado."
 msgstr "Quadro %d recuperado."
 
-#: src/app.c:1079
+#: src/app.c:1403
 #, c-format
 msgid "Sin cuadro de referencia elegido: se usa %s."
 msgstr "Sem quadro de referência escolhido: usa-se %s."
 
-#: src/app.c:1083
+#: src/app.c:1407
 #, c-format
 msgid "El cuadro %d es la referencia del alineado."
 msgstr "O quadro %d é a referência do alinhamento."
 
-#: src/app.c:1108
+#: src/app.c:1432
 msgid "Primero hace falta un resultado."
 msgstr "Primeiro é preciso um resultado."
 
-#: src/app.c:1111
+#: src/app.c:1435
 msgid "No se encontró el disco del planeta."
 msgstr "O disco do planeta não foi encontrado."
 
-#: src/app.c:1116
+#: src/app.c:1440
 #, c-format
 msgid "Disco: %.1f × %.1f px (eje mayor a %.0f°)"
 msgstr "Disco: %.1f × %.1f px (eixo maior a %.0f°)"
 
-#: src/app.c:1120
+#: src/app.c:1444
 #, c-format
 msgid ""
 "\n"
@@ -724,7 +884,7 @@ msgstr ""
 "Escala medida: %.4f″/px\n"
 "Focal efetiva %.0f mm (barlow real ×%.2f)"
 
-#: src/app.c:1123
+#: src/app.c:1449
 msgid ""
 "\n"
 "Para la escala, poner el diámetro ecuatorial aparente del planeta."
@@ -732,20 +892,20 @@ msgstr ""
 "\n"
 "Para a escala, informar o diâmetro equatorial aparente do planeta."
 
-#: src/app.c:1173
+#: src/app.c:1499
 msgid "(sin instrumento)"
 msgstr "(sem instrumento)"
 
-#: src/app.c:1174
+#: src/app.c:1500
 msgid "(sin etiquetas)"
 msgstr "(sem etiquetas)"
 
-#: src/app.c:1183
+#: src/app.c:1509
 #, c-format
 msgid "%.5s UT"
 msgstr "%.5s TU"
 
-#: src/app.c:1191
+#: src/app.c:1517
 #, c-format
 msgid ""
 "<b>%s</b> · %s\n"
@@ -756,44 +916,44 @@ msgstr ""
 "%s\n"
 "<small>%d de %d quadros%s%s</small>"
 
-#: src/app.c:1211
+#: src/app.c:1537
 #, c-format
 msgid "<b>Noche del %d %s %d</b>"
 msgstr "<b>Noite de %d %s %d</b>"
 
-#: src/app.c:1212
+#: src/app.c:1538
 msgid "<b>Sin fecha</b>"
 msgstr "<b>Sem data</b>"
 
-#: src/app.c:1264
+#: src/app.c:1590
 #, c-format
 msgid "Ficha %s: %s"
 msgstr "Ficha %s: %s"
 
-#: src/app.c:1278
+#: src/app.c:1614
 #, c-format
 msgid "Ficha %s: %s, %s."
 msgstr "Ficha %s: %s, %s."
 
-#: src/app.c:1305
+#: src/app.c:1641
 msgid "No hay resultado para guardar."
 msgstr "Não há resultado para salvar."
 
-#: src/app.c:1310
-#, c-format
-msgid "Ficha %s actualizada."
-msgstr "Ficha %s atualizada."
-
-#: src/app.c:1316
+#: src/app.c:1664
 #, c-format
 msgid "Guardada la ficha %s."
 msgstr "Ficha %s salva."
 
-#: src/app.c:1329
+#: src/app.c:1664
+#, c-format
+msgid "Ficha %s actualizada."
+msgstr "Ficha %s atualizada."
+
+#: src/app.c:1676
 msgid "No hay una ficha abierta."
 msgstr "Não há uma ficha aberta."
 
-#: src/app.c:1330
+#: src/app.c:1677
 #, c-format
 msgid ""
 "¿Borrar la ficha %s y su apilado?\n"
@@ -802,204 +962,204 @@ msgstr ""
 "Apagar a ficha %s e seu empilhamento?\n"
 "(O vídeo original não é tocado.)"
 
-#: src/app.c:1346
+#: src/app.c:1697
 msgid "No hay resultado para exportar."
 msgstr "Não há resultado para exportar."
 
-#: src/app.c:1347
+#: src/app.c:1698
 msgid "Exportar el resultado"
 msgstr "Exportar o resultado"
 
-#: src/app.c:1357
+#: src/app.c:1708
 msgid ""
-"La extensión elige el formato: .tif (16 bits), .fits (32 bits flotante) o ."
-"png (8 bits, como se ve)."
+"La extensión elige el formato: .tif (16 bits) y .png (8 bits) guardan la "
+"imagen con el realce; .fits (32 bits flotante), el apilado."
 msgstr ""
-"A extensão escolhe o formato: .tif (16 bits), .fits (32 bits flutuante) ou ."
-"png (8 bits, como se vê)."
+"A extensão escolhe o formato: .tif (16 bits) e .png (8 bits) salvam a imagem "
+"com realce; .fits (32 bits flutuante), o empilhamento."
 
-#: src/app.c:1372
+#: src/app.c:1727
 #, c-format
 msgid "Exportado %s."
 msgstr "Exportado %s."
 
-#: src/app.c:1441
+#: src/app.c:1796
 msgid "_Archivo"
 msgstr "_Arquivo"
 
-#: src/app.c:1442
+#: src/app.c:1797
 msgid "_Procesar"
 msgstr "_Processar"
 
-#: src/app.c:1443
+#: src/app.c:1798
 msgid "_Ficha"
 msgstr "_Ficha"
 
-#: src/app.c:1444
+#: src/app.c:1799
 msgid "_Ver"
 msgstr "_Ver"
 
-#: src/app.c:1445
+#: src/app.c:1800
 msgid "P_referencias"
 msgstr "P_referências"
 
-#: src/app.c:1446
+#: src/app.c:1801
 msgid "Ay_uda"
 msgstr "Aj_uda"
 
-#: src/app.c:1447
+#: src/app.c:1802
 msgid "_Abrir video…"
 msgstr "_Abrir vídeo…"
 
-#: src/app.c:1447
+#: src/app.c:1802
 msgid "Video SER o AVI, o una secuencia de imágenes (Ctrl+O)"
 msgstr "Vídeo SER ou AVI, ou uma sequência de imagens (Ctrl+O)"
 
-#: src/app.c:1448
+#: src/app.c:1803
 msgid "_Exportar el resultado…"
 msgstr "_Exportar o resultado…"
 
-#: src/app.c:1448
+#: src/app.c:1803
 msgid "TIFF de 16 bits, FITS o PNG (Ctrl+E)"
 msgstr "TIFF de 16 bits, FITS ou PNG (Ctrl+E)"
 
-#: src/app.c:1449
+#: src/app.c:1804
 msgid "_Salir"
 msgstr "_Sair"
 
-#: src/app.c:1450
+#: src/app.c:1805
 msgid "_Medir la calidad"
 msgstr "_Medir a qualidade"
 
-#: src/app.c:1450
+#: src/app.c:1805
 msgid "Nitidez de todos los cuadros (A)"
 msgstr "Nitidez de todos os quadros (A)"
 
-#: src/app.c:1451
+#: src/app.c:1806
 msgid "A_pilar"
 msgstr "_Empilhar"
 
-#: src/app.c:1451
+#: src/app.c:1806
 msgid "Alinear y apilar los cuadros elegidos (Intro)"
 msgstr "Alinhar e empilhar os quadros escolhidos (Enter)"
 
-#: src/app.c:1452
+#: src/app.c:1807
 msgid "_Descartar el cuadro"
 msgstr "_Descartar o quadro"
 
-#: src/app.c:1452
+#: src/app.c:1807
 msgid "Descartar o recuperar el cuadro actual (X)"
 msgstr "Descartar ou recuperar o quadro atual (X)"
 
-#: src/app.c:1453
+#: src/app.c:1808
 msgid "Cuadro de _referencia"
 msgstr "Quadro de _referência"
 
-#: src/app.c:1453
+#: src/app.c:1808
 msgid "Usar el cuadro actual como referencia del alineado (R)"
 msgstr "Usar o quadro atual como referência do alinhamento (R)"
 
-#: src/app.c:1454
+#: src/app.c:1809
 msgid "_Guardar como ficha"
 msgstr "_Salvar como ficha"
 
-#: src/app.c:1454
+#: src/app.c:1809
 msgid "Guardar el resultado con su ficha (F)"
 msgstr "Salvar o resultado com sua ficha (F)"
 
-#: src/app.c:1455
+#: src/app.c:1810
 msgid "_Borrar la ficha…"
 msgstr "_Apagar a ficha…"
 
-#: src/app.c:1456
+#: src/app.c:1811
 msgid "_Acercar"
 msgstr "_Aproximar"
 
-#: src/app.c:1457
+#: src/app.c:1812
 msgid "A_lejar"
 msgstr "A_fastar"
 
-#: src/app.c:1458
+#: src/app.c:1813
 msgid "_Todo"
 msgstr "_Tudo"
 
-#: src/app.c:1459
+#: src/app.c:1814
 msgid "_Pantalla completa"
 msgstr "_Tela cheia"
 
-#: src/app.c:1459
+#: src/app.c:1814
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11; Esc para sair"
 
-#: src/app.c:1460
+#: src/app.c:1815
 msgid "_Preferencias…"
 msgstr "_Preferências…"
 
-#: src/app.c:1460
+#: src/app.c:1815
 msgid "Observador, tema, idioma"
 msgstr "Observador, tema, idioma"
 
-#: src/app.c:1461
+#: src/app.c:1816
 msgid "_Teclas"
 msgstr "_Teclas"
 
-#: src/app.c:1462
+#: src/app.c:1817
 msgid "_Acerca de Sculptor Planetographia"
 msgstr "_Sobre o Sculptor Planetographia"
 
-#: src/app.c:1466
+#: src/app.c:1821
 msgid "Visión _nocturna"
 msgstr "Visão _noturna"
 
-#: src/app.c:1466
+#: src/app.c:1821
 msgid "Rojo sobre negro (V o F12)"
 msgstr "Vermelho sobre preto (V ou F12)"
 
-#: src/app.c:1470
+#: src/app.c:1825
 msgid "_Video"
 msgstr "_Vídeo"
 
-#: src/app.c:1470
+#: src/app.c:1825
 msgid "El video, cuadro a cuadro (1)"
 msgstr "O vídeo, quadro a quadro (1)"
 
-#: src/app.c:1471
+#: src/app.c:1826
 msgid "_Resultado"
 msgstr "_Resultado"
 
-#: src/app.c:1471
+#: src/app.c:1826
 msgid "El apilado o la ficha abierta (2)"
 msgstr "O empilhamento ou a ficha aberta (2)"
 
-#: src/app.c:1625 src/app.c:1804
+#: src/app.c:1988 src/app.c:2315
 msgid "Video"
 msgstr "Vídeo"
 
-#: src/app.c:1627
+#: src/app.c:1990
 msgid "Archivo"
 msgstr "Arquivo"
 
-#: src/app.c:1630
+#: src/app.c:1993
 msgid "Mosaico:"
 msgstr "Mosaico:"
 
-#: src/app.c:1631
+#: src/app.c:1994
 msgid "Pasar a color (debayer bilineal)"
 msgstr "Passar para cor (debayer bilinear)"
 
-#: src/app.c:1634
+#: src/app.c:1997
 msgid "Desde el cuadro:"
 msgstr "Do quadro:"
 
-#: src/app.c:1635
+#: src/app.c:1998
 msgid "Hasta el cuadro:"
 msgstr "Até o quadro:"
 
-#: src/app.c:1636
+#: src/app.c:1999
 msgid "Color y rango"
 msgstr "Cor e intervalo"
 
-#: src/app.c:1637
+#: src/app.c:2000
 msgid ""
 "<small>Algunas cámaras graban mal el mosaico: si los colores salen "
 "cambiados, probar otro. Un video en blanco y negro de una cámara color "
@@ -1009,47 +1169,47 @@ msgstr ""
 "experimentar outro. Um vídeo em preto e branco de uma câmera colorida mostra "
 "uma trama fina: escolher seu mosaico.</small>"
 
-#: src/app.c:1641
+#: src/app.c:2004 src/app.c:2169
 msgid "Gamma:"
 msgstr "Gama:"
 
-#: src/app.c:1643
+#: src/app.c:2006
 msgid "Estirar el brillo de cada cuadro"
 msgstr "Esticar o brilho de cada quadro"
 
-#: src/app.c:1646
+#: src/app.c:2009
 msgid "Presentación"
 msgstr "Apresentação"
 
-#: src/app.c:1649
+#: src/app.c:2012
 msgid "Calidad"
 msgstr "Qualidade"
 
-#: src/app.c:1651
+#: src/app.c:2014
 msgid "Ventana (px, 0 auto):"
 msgstr "Janela (px, 0 auto):"
 
-#: src/app.c:1652
+#: src/app.c:2015
 msgid "Seguir al planeta en cada cuadro"
 msgstr "Seguir o planeta em cada quadro"
 
-#: src/app.c:1655
+#: src/app.c:2018
 msgid "Umbral del disco (%):"
 msgstr "Limiar do disco (%):"
 
-#: src/app.c:1657
+#: src/app.c:2020
 msgid "Nitidez por:"
 msgstr "Nitidez por:"
 
-#: src/app.c:1658
+#: src/app.c:2021
 msgid "Suavizado contra ruido (σ px):"
 msgstr "Suavização contra ruído (σ px):"
 
-#: src/app.c:1659
+#: src/app.c:2022
 msgid "Recorte y medida"
 msgstr "Recorte e medida"
 
-#: src/app.c:1663
+#: src/app.c:2026
 msgid ""
 "<small>La ventana es el recorte alrededor del planeta que se mide y se apila "
 "(automática: 1,6 veces el disco). Sin seguir al planeta queda fija: "
@@ -1061,59 +1221,59 @@ msgstr ""
 "Shift+clique no vídeo põe seu centro. Com vídeo ruidoso, aumentar a "
 "suavização para que a nota não premie o ruído.</small>"
 
-#: src/app.c:1670
+#: src/app.c:2033
 msgid "El cuadro actual"
 msgstr "O quadro atual"
 
-#: src/app.c:1673
+#: src/app.c:2036
 msgid "Apilado"
 msgstr "Empilhamento"
 
-#: src/app.c:1675
+#: src/app.c:2038
 msgid "Mejores (%):"
 msgstr "Melhores (%):"
 
-#: src/app.c:1676
+#: src/app.c:2039
 msgid "Mejores (cuadros):"
 msgstr "Melhores (quadros):"
 
-#: src/app.c:1685
+#: src/app.c:2048
 msgid "Y con calidad ≥ (%):"
 msgstr "E com qualidade ≥ (%):"
 
-#: src/app.c:1686
+#: src/app.c:2049
 msgid "Pesar por calidad"
 msgstr "Ponderar pela qualidade"
 
-#: src/app.c:1689
+#: src/app.c:2052
 msgid "Cuadros que entran"
 msgstr "Quadros que entram"
 
-#: src/app.c:1691
+#: src/app.c:2054
 msgid "+ correlación de fase"
 msgstr "+ correlação de fase"
 
-#: src/app.c:1692
+#: src/app.c:2055
 msgid "Alineado:"
 msgstr "Alinhamento:"
 
-#: src/app.c:1693
+#: src/app.c:2056
 msgid "promedio de mejores"
 msgstr "média dos melhores"
 
-#: src/app.c:1694
+#: src/app.c:2057
 msgid "Referencia:"
 msgstr "Referência:"
 
-#: src/app.c:1695
+#: src/app.c:2058
 msgid "Cuántos promediar:"
 msgstr "Quantos promediar:"
 
-#: src/app.c:1696
+#: src/app.c:2059
 msgid "Alineado"
 msgstr "Alinhamento"
 
-#: src/app.c:1700
+#: src/app.c:2063
 msgid ""
 "<small>El centroide alinea el disco entero; la correlación de fase afina con "
 "el detalle (bandas, manchas) hasta una fracción de píxel. Un cuadro elegido "
@@ -1125,39 +1285,230 @@ msgstr ""
 "passa a ser a referência. O gráfico de baixo, em «deriva», mostra quanto o "
 "planeta se moveu.</small>"
 
-#: src/app.c:1706
+#: src/app.c:2069
+msgid "Wavelets"
+msgstr "Wavelets"
+
+#: src/app.c:2072
+msgid "<small>capa</small>"
+msgstr "<small>camada</small>"
+
+#: src/app.c:2075
+msgid "<small>realce</small>"
+msgstr "<small>realce</small>"
+
+#: src/app.c:2078
+msgid "<small>ruido</small>"
+msgstr "<small>ruído</small>"
+
+#: src/app.c:2091
+msgid ""
+"Quitar ruido de la capa: umbral en desviaciones del ruido (0 nada, 1 suave, "
+"2 fuerte)"
+msgstr ""
+"Tirar ruído da camada: limiar em desvios do ruído (0 nada, 1 suave, 2 forte)"
+
+#: src/app.c:2094
+msgid "Capas (1 la más fina)"
+msgstr "Camadas (1 a mais fina)"
+
+#: src/app.c:2095
+msgid "Realzar solo el brillo"
+msgstr "Realçar só o brilho"
+
+#: src/app.c:2096
+msgid "Las wavelets van sobre la luminancia: no levantan el ruido de color"
+msgstr "As wavelets atuam na luminância: não levantam o ruído de cor"
+
+#: src/app.c:2100
+msgid "Sugerir (H)"
+msgstr "Sugerir (H)"
+
+#: src/app.c:2104
+msgid "En cero"
+msgstr "Em zero"
+
+#: src/app.c:2110
+msgid "Cómo viene"
+msgstr "Como está"
+
+#: src/app.c:2112
+msgid "Pista"
+msgstr "Dica"
+
+#: src/app.c:2113
+msgid ""
+"<small>Cada capa es el detalle de un tamaño: la 1 de un píxel, la 2 de dos, "
+"la 3 de cuatro… El realce multiplica ese detalle por 1 + el valor. Ir de a "
+"poco y comparar con D (antes y después). El punto de cada capa se pone "
+"amarillo o rojo cuando empieza a levantar grano o halos.</small>"
+msgstr ""
+"<small>Cada camada é o detalhe de um tamanho: a 1 de um pixel, a 2 de dois, "
+"a 3 de quatro… O realce multiplica esse detalhe por 1 + o valor. Ir aos "
+"poucos e comparar com D (antes e depois). O ponto de cada camada fica "
+"amarelo ou vermelho quando começa a levantar grão ou halos.</small>"
+
+#: src/app.c:2119
+msgid "Color"
+msgstr "Cor"
+
+#: src/app.c:2121
+msgid "R (x, y):"
+msgstr "R (x, y):"
+
+#: src/app.c:2121
+msgid "B (x, y):"
+msgstr "B (x, y):"
+
+#: src/app.c:2133
+msgid "Alinear R y B con G"
+msgstr "Alinhar R e B com G"
+
+#: src/app.c:2137
+msgid "Corrimiento de los canales (px)"
+msgstr "Deslocamento dos canais (px)"
+
+#: src/app.c:2138
+msgid ""
+"<small>La atmósfera separa los colores: cerca del horizonte el planeta tiene "
+"un borde azul de un lado y rojo del otro. Alinear los canales lo corrige, a "
+"fracciones de píxel.</small>"
+msgstr ""
+"<small>A atmosfera separa as cores: perto do horizonte o planeta tem uma "
+"borda azul de um lado e vermelha do outro. Alinhar os canais corrige isso, a "
+"frações de pixel.</small>"
+
+#: src/app.c:2142
+msgid "Rojo (×):"
+msgstr "Vermelho (×):"
+
+#: src/app.c:2142
+msgid "Verde (×):"
+msgstr "Verde (×):"
+
+#: src/app.c:2142
+msgid "Azul (×):"
+msgstr "Azul (×):"
+
+#: src/app.c:2144
+msgid "Saturación (×):"
+msgstr "Saturação (×):"
+
+#: src/app.c:2148
+msgid "Planeta neutro"
+msgstr "Planeta neutro"
+
+#: src/app.c:2150
+msgid "Ganancias para que el planeta salga gris en promedio"
+msgstr "Ganhos para que o planeta saia cinza em média"
+
+#: src/app.c:2153
+msgid "Como la cámara"
+msgstr "Como a câmera"
+
+#: src/app.c:2158
+msgid "Balance de blancos"
+msgstr "Balanço de branco"
+
+#: src/app.c:2161
+msgid "Ajustes"
+msgstr "Ajustes"
+
+#: src/app.c:2165
+msgid "Histograma"
+msgstr "Histograma"
+
+#: src/app.c:2167
+msgid "Negro (%):"
+msgstr "Preto (%):"
+
+#: src/app.c:2168
+msgid "Blanco (%):"
+msgstr "Branco (%):"
+
+#: src/app.c:2170
+msgid "Brillo (%):"
+msgstr "Brilho (%):"
+
+#: src/app.c:2171
+msgid "Contraste (×):"
+msgstr "Contraste (×):"
+
+#: src/app.c:2175
+msgid "Automático (L)"
+msgstr "Automático (L)"
+
+#: src/app.c:2179
+msgid "Sin ajustes"
+msgstr "Sem ajustes"
+
+#: src/app.c:2184
+msgid "Niveles"
+msgstr "Níveis"
+
+#: src/app.c:2186
+msgid "Girar (°):"
+msgstr "Girar (°):"
+
+#: src/app.c:2188
+msgid "Espejo ↔"
+msgstr "Espelho ↔"
+
+#: src/app.c:2189
+msgid "Espejo ↕"
+msgstr "Espelho ↕"
+
+#: src/app.c:2195
+msgid "Orientación"
+msgstr "Orientação"
+
+#: src/app.c:2196
+msgid ""
+"<small>Los niveles se aplican después de las wavelets: el negro y el blanco "
+"son porcentajes del apilado normalizado (lo más brillante = 100). Las marcas "
+"naranjas del histograma los muestran.</small>"
+msgstr ""
+"<small>Os níveis se aplicam depois das wavelets: o preto e o branco são "
+"porcentagens do empilhamento normalizado (o mais brilhante = 100). As marcas "
+"laranja do histograma os mostram.</small>"
+
+#: src/app.c:2201
 msgid "Escala"
 msgstr "Escala"
 
-#: src/app.c:1708
+#: src/app.c:2203
+msgid "Abertura del telescopio (mm):"
+msgstr "Abertura do telescópio (mm):"
+
+#: src/app.c:2204
 msgid "Píxel de la cámara (µm):"
 msgstr "Pixel da câmera (µm):"
 
-#: src/app.c:1709
+#: src/app.c:2205
 msgid "Focal del telescopio (mm):"
 msgstr "Focal do telescópio (mm):"
 
-#: src/app.c:1710
+#: src/app.c:2206
 msgid "Barlow (×):"
 msgstr "Barlow (×):"
 
-#: src/app.c:1711
+#: src/app.c:2207
 msgid "Equipo"
 msgstr "Equipamento"
 
-#: src/app.c:1715
+#: src/app.c:2211
 msgid "Diámetro del planeta (″):"
 msgstr "Diâmetro do planeta (″):"
 
-#: src/app.c:1718
+#: src/app.c:2214
 msgid "Medir el disco en el resultado"
 msgstr "Medir o disco no resultado"
 
-#: src/app.c:1724
+#: src/app.c:2220
 msgid "Escala medida"
 msgstr "Escala medida"
 
-#: src/app.c:1725
+#: src/app.c:2221
 msgid ""
 "<small>Con el diámetro ecuatorial aparente del planeta en la fecha (de una "
 "efeméride), el disco medido da la escala real, la focal efectiva y cuánto "
@@ -1167,156 +1518,156 @@ msgstr ""
 "efeméride), o disco medido dá a escala real, a focal efetiva e quanto a "
 "barlow aumenta de verdade.</small>"
 
-#: src/app.c:1730 src/app.c:1804
+#: src/app.c:2226 src/app.c:2315
 msgid "Ficha"
 msgstr "Ficha"
 
-#: src/app.c:1732
+#: src/app.c:2228
 msgid "Planeta:"
 msgstr "Planeta:"
 
-#: src/app.c:1733
+#: src/app.c:2229
 msgid "Fecha (UTC):"
 msgstr "Data (UTC):"
 
-#: src/app.c:1734
+#: src/app.c:2230
 msgid "Instrumento:"
 msgstr "Instrumento:"
 
-#: src/app.c:1735
+#: src/app.c:2231
 msgid "Cámara:"
 msgstr "Câmera:"
 
-#: src/app.c:1736
+#: src/app.c:2232
 msgid "Filtro:"
 msgstr "Filtro:"
 
-#: src/app.c:1737
+#: src/app.c:2233
 msgid "Etiquetas:"
 msgstr "Etiquetas:"
 
-#: src/app.c:1738
+#: src/app.c:2234
 msgid "Separadas por comas: GRS, tránsito de Ío, buen seeing…"
 msgstr "Separadas por vírgulas: GMV, trânsito de Io, bom seeing…"
 
-#: src/app.c:1739
+#: src/app.c:2235
 msgid "Datos"
 msgstr "Dados"
 
-#: src/app.c:1747
+#: src/app.c:2243
 msgid "Notas"
 msgstr "Notas"
 
-#: src/app.c:1748
+#: src/app.c:2244
 msgid "Guardar la ficha (F)"
 msgstr "Salvar a ficha (F)"
 
-#: src/app.c:1802
+#: src/app.c:2313
 msgid "Abrir"
 msgstr "Abrir"
 
-#: src/app.c:1802
+#: src/app.c:2313
 msgid "Exportar"
 msgstr "Exportar"
 
-#: src/app.c:1802
+#: src/app.c:2313
 msgid "Medir"
 msgstr "Medir"
 
-#: src/app.c:1803
+#: src/app.c:2314
 msgid "Apilar"
 msgstr "Empilhar"
 
-#: src/app.c:1803
+#: src/app.c:2314
 msgid "Descartar"
 msgstr "Descartar"
 
-#: src/app.c:1803
+#: src/app.c:2314
 msgid "Referencia"
 msgstr "Referência"
 
-#: src/app.c:1804
+#: src/app.c:2315
 msgid "Noche"
 msgstr "Noite"
 
-#: src/app.c:1805
+#: src/app.c:2316
 msgid "Resultado"
 msgstr "Resultado"
 
-#: src/app.c:1825
+#: src/app.c:2336
 msgid "Agrupar:"
 msgstr "Agrupar:"
 
-#: src/app.c:1826
+#: src/app.c:2337
 msgid "por noche"
 msgstr "por noite"
 
-#: src/app.c:1826
+#: src/app.c:2337
 msgid "por planeta"
 msgstr "por planeta"
 
-#: src/app.c:1826
+#: src/app.c:2337
 msgid "por instrumento"
 msgstr "por instrumento"
 
-#: src/app.c:1826
+#: src/app.c:2337
 msgid "por etiqueta"
 msgstr "por etiqueta"
 
-#: src/app.c:1833
+#: src/app.c:2344
 msgid "Filtrar por planeta, instrumento, etiqueta o notas"
 msgstr "Filtrar por planeta, instrumento, etiqueta ou notas"
 
-#: src/app.c:1854
+#: src/app.c:2365
 msgid "Fichas"
 msgstr "Fichas"
 
-#: src/app.c:1861
+#: src/app.c:2372
 msgid "cuadro · calidad"
 msgstr "quadro · qualidade"
 
-#: src/app.c:1867
+#: src/app.c:2378
 msgid "Cuadros"
 msgstr "Quadros"
 
-#: src/app.c:1889
+#: src/app.c:2400
 msgid "Reproducir o pausar (Espacio)"
 msgstr "Reproduzir ou pausar (Espaço)"
 
-#: src/app.c:1900
+#: src/app.c:2411
 msgid "calidad por cuadro"
 msgstr "qualidade por quadro"
 
-#: src/app.c:1900
+#: src/app.c:2411
 msgid "calidad ordenada"
 msgstr "qualidade ordenada"
 
-#: src/app.c:1900
+#: src/app.c:2411
 msgid "deriva del planeta"
 msgstr "deriva do planeta"
 
-#: src/app.c:1934
+#: src/app.c:2445
 msgid "Cancelar (Esc)"
 msgstr "Cancelar (Esc)"
 
-#: src/app.c:1971
+#: src/app.c:2482
 msgid "Leyendo las preferencias…"
 msgstr "Lendo as preferências…"
 
-#: src/app.c:1974
+#: src/app.c:2485
 msgid "Armando la ventana…"
 msgstr "Montando a janela…"
 
-#: src/app.c:1982
+#: src/app.c:2493
 msgid "Leyendo las fichas de los apilados…"
 msgstr "Lendo as fichas dos empilhamentos…"
 
-#: src/app.c:1991
+#: src/app.c:2503
 #, c-format
 msgid "Planetographia %s — F1 muestra las teclas"
 msgstr "Planetographia %s — F1 mostra as teclas"
 
-#: src/cli.c:30
+#: src/cli.c:36
 #, c-format
 msgid ""
 "Uso:\n"
@@ -1335,6 +1686,7 @@ msgid ""
 "un cuadro\n"
 "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
 "  --no-weight       sin pesar por calidad\n"
+"  --first N, --last N   solo esos cuadros (en el orden del video)\n"
 "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
 "  --tiff ARCHIVO    TIFF de 16 bits\n"
 "  --png ARCHIVO     PNG de 8 bits\n"
@@ -1358,6 +1710,7 @@ msgstr ""
 "quadro\n"
 "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
 "  --no-weight       sem ponderar pela qualidade\n"
+"  --first N, --last N   só esses quadros (na ordem do vídeo)\n"
 "  -o ARQUIVO.fits   o empilhamento em FITS de 32 bits\n"
 "  --tiff ARQUIVO    TIFF de 16 bits\n"
 "  --png ARQUIVO     PNG de 8 bits\n"
@@ -1365,44 +1718,130 @@ msgstr ""
 "  --tags \"a, b\"     etiquetas da ficha\n"
 "  --data PASTA      pasta das fichas\n"
 
-#: src/cli.c:70
+#: src/cli.c:57
+#, c-format
+msgid ""
+"\n"
+"Realce (con --stack, o con --enhance APILADO.fits|.tif):\n"
+"  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   la receta (ver docs/DISENO."
+"md)\n"
+"  --auto-rgb        alinear R y B contra G\n"
+"  --auto-wb         balance de blancos sobre el planeta\n"
+"  --auto-levels     negro en el fondo, blanco en el planeta\n"
+"  --auto-wavelets   las wavelets que sugiere la pista (medidas con el ruido "
+"del apilado)\n"
+"  --hint            mostrar la pista de las wavelets y cómo queda la receta\n"
+"  --noise ARCHIVO   con --stack, guardar el ruido (medio apilado); con --"
+"enhance, leerlo\n"
+"  --auto            alinear R y B, wavelets sugeridas y niveles\n"
+"  --aperture MM, --focal MM, --pixel UM   el telescopio (si no, el de "
+"Preferencias)\n"
+"  Con receta, --png y --tiff guardan la imagen final; -o sigue guardando el "
+"apilado.\n"
+msgstr ""
+"\n"
+"Realce (com --stack, ou com --enhance EMPILHAMENTO.fits|.tif):\n"
+"  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   a receita (ver docs/DISENO."
+"md)\n"
+"  --auto-rgb        alinhar R e B com G\n"
+"  --auto-wb         balanço de branco sobre o planeta\n"
+"  --auto-levels     preto no fundo, branco no planeta\n"
+"  --auto-wavelets   as wavelets que a dica sugere (medidas com o ruído do "
+"empilhamento)\n"
+"  --hint            mostrar a dica das wavelets e como está a receita\n"
+"  --noise ARQUIVO   com --stack, salvar o ruído (meio empilhamento); com --"
+"enhance, lê-lo\n"
+"  --auto            alinhar R e B, wavelets sugeridas e níveis\n"
+"  --aperture MM, --focal MM, --pixel UM   o telescópio (senão o das "
+"Preferências)\n"
+"  Com receita, --png e --tiff salvam a imagem final; -o continua salvando o "
+"empilhamento.\n"
+
+#: src/cli.c:88
 #, c-format
 msgid "%.2f cuadros por segundo, %.1f s\n"
 msgstr "%.2f quadros por segundo, %.1f s\n"
 
-#: src/cli.c:72
+#: src/cli.c:90
 #, c-format
 msgid "inicio: %s UTC\n"
 msgstr "início: %s UTC\n"
 
-#: src/cli.c:73
+#: src/cli.c:91
 #, c-format
 msgid "observador: %s\n"
 msgstr "observador: %s\n"
 
-#: src/cli.c:74
+#: src/cli.c:92
 #, c-format
 msgid "cámara: %s\n"
 msgstr "câmera: %s\n"
 
-#: src/cli.c:75
+#: src/cli.c:93
 #, c-format
 msgid "telescopio: %s\n"
 msgstr "telescópio: %s\n"
 
-#: src/cli.c:135
+#: src/cli.c:123
+#, c-format
+msgid "planetographia: receta con algo que no se entiende: %s\n"
+msgstr "planetographia: receita com algo que não se entende: %s\n"
+
+#: src/cli.c:137
+#, c-format
+msgid "Wavelets — brillo del planeta %.3f%s\n"
+msgstr "Wavelets — brilho do planeta %.3f%s\n"
+
+#: src/cli.c:137
+msgid " (ruido estimado, sin medio apilado)"
+msgstr " (ruído estimado, sem meio empilhamento)"
+
+#: src/cli.c:139
+#, c-format
+msgid ""
+"Telescopio: detalle más fino posible %.1f px (%.2f″); muestreo %.1f veces el "
+"de Nyquist\n"
+msgstr ""
+"Telescópio: detalhe mais fino possível %.1f px (%.2f″); amostragem %.1f "
+"vezes a de Nyquist\n"
+
+#: src/cli.c:141
+#, c-format
+msgid ""
+"capa  detalle    ruido    S/R   sugerida  quitar ruido   actual  grano\n"
+msgstr ""
+"camada detalhe   ruído    S/R   sugerida   tirar ruído   atual   grão\n"
+
+#: src/cli.c:146
+#, c-format
+msgid ""
+"grano total %.2f %% · quemado %.2f %% · halo %.1f %% · borde %+.1f %% · %s\n"
+msgstr ""
+"grão total %.2f %% · estourado %.2f %% · halo %.1f %% · borda %+.1f %% · %s\n"
+
+#: src/cli.c:179
+#, c-format
+msgid "receta: %s\n"
+msgstr "receita: %s\n"
+
+#: src/cli.c:233
+#, c-format
+msgid "(sin --png ni --tiff: no se guardó nada)\n"
+msgstr "(sem --png nem --tiff: nada foi salvo)\n"
+
+#: src/cli.c:280
 #, c-format
 msgid ""
 "%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"
 msgstr ""
 "%d quadros, %d sem planeta, %d na borda; empilham-se %d (janela de %d px)\n"
 
-#: src/cli.c:173
+#: src/cli.c:329
 #, c-format
 msgid "ficha %s\n"
 msgstr "ficha %s\n"
 
-#: src/cli.c:176
+#: src/cli.c:332
 #, c-format
 msgid "(sin -o, --tiff, --png ni --card: no se guardó nada)\n"
 msgstr "(sem -o, --tiff, --png nem --card: nada foi salvo)\n"
@@ -1503,54 +1942,66 @@ msgid "apilar"
 msgstr "empilhar"
 
 #: src/dialogs.c:98
+msgid "aplicar las wavelets sugeridas"
+msgstr "aplicar as wavelets sugeridas"
+
+#: src/dialogs.c:99
+msgid "el resultado antes y después del realce"
+msgstr "o resultado antes e depois do realce"
+
+#: src/dialogs.c:100
+msgid "niveles automáticos"
+msgstr "níveis automáticos"
+
+#: src/dialogs.c:101
 msgid "gráfico: calidad, calidad ordenada, deriva"
 msgstr "gráfico: qualidade, qualidade ordenada, deriva"
 
-#: src/dialogs.c:99
+#: src/dialogs.c:102
 msgid "guardar el resultado como ficha"
 msgstr "salvar o resultado como ficha"
 
-#: src/dialogs.c:100
+#: src/dialogs.c:103
 msgid "acercar / alejar / todo; la rueda también acerca"
 msgstr "aproximar / afastar / tudo; a roda também"
 
-#: src/dialogs.c:101
+#: src/dialogs.c:104
 msgid "clic en el gráfico"
 msgstr "clique no gráfico"
 
-#: src/dialogs.c:101
+#: src/dialogs.c:104
 msgid "ir a ese cuadro"
 msgstr "ir a esse quadro"
 
-#: src/dialogs.c:102
+#: src/dialogs.c:105
 msgid "V / F12"
 msgstr "V / F12"
 
-#: src/dialogs.c:102
+#: src/dialogs.c:105
 msgid "visión nocturna"
 msgstr "visão noturna"
 
-#: src/dialogs.c:102
+#: src/dialogs.c:105
 msgid "P / F11"
 msgstr "P / F11"
 
-#: src/dialogs.c:102
+#: src/dialogs.c:105
 msgid "pantalla completa"
 msgstr "tela cheia"
 
-#: src/dialogs.c:103
+#: src/dialogs.c:106
 msgid "Esc"
 msgstr "Esc"
 
-#: src/dialogs.c:103
+#: src/dialogs.c:106
 msgid "cancelar lo que se está calculando, o salir de la pantalla completa"
 msgstr "cancelar o que está sendo calculado, ou sair da tela cheia"
 
-#: src/dialogs.c:103
+#: src/dialogs.c:106
 msgid "salir"
 msgstr "sair"
 
-#: src/dialogs.c:108
+#: src/dialogs.c:111
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
@@ -1558,11 +2009,11 @@ msgstr ""
 "\n"
 "As teclas de uma letra não agem enquanto se escreve num campo."
 
-#: src/dialogs.c:110
+#: src/dialogs.c:113
 msgid "Teclas"
 msgstr "Teclas"
 
-#: src/dialogs.c:120
+#: src/dialogs.c:123
 #, c-format
 msgid ""
 "Sculptor Planetographia %s\n"

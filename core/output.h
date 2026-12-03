@@ -34,6 +34,7 @@ typedef struct {
     double keep_pct;
     double scale;           /* ″/px, 0 si no se sabe */
     double seeing;          /* nota de seeing (escala 1–10, 0 sin dato) */
+    char   recipe[600];     /* la receta del realce (core/enhance), en texto; vacía sin realce */
 } PgCard;
 
 const char *pg_data_dir(void);

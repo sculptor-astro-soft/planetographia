@@ -48,11 +48,18 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - **Guardar**: FITS de 32 bits flotante (con los parámetros en `HISTORY`), TIFF de 16 bits y PNG de 8 bits.
 - **Fichas** a la izquierda: miniatura, planeta, hora, instrumento, cuadros usados y etiquetas; agrupadas por
   noche, planeta, instrumento o etiqueta, y con un filtro de texto.
+- **Realce** (receta guardada en la ficha, el apilado no se toca): wavelets de 6 capas con quitar ruido por capa,
+  alinear R y B contra G, balance de blancos, niveles con histograma, gamma, brillo, contraste, giro y espejos. D
+  muestra antes y después.
+- **Pista de las wavelets** (H la aplica): mide el ruido real del apilado (cuadros pares contra impares) y usa el
+  telescopio (abertura, focal, píxel) para saber hasta qué detalle llega la difracción. No realza las capas que
+  están más allá del corte (solo hay ruido) y no pasa lo que la difracción atenuó (pasarse hace anillos). Un punto
+  verde, amarillo o rojo por capa y avisos de grano, borde brillante, halo y quemado.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
-Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado (0.2), wavelets, deconvolución, color,
-rotación e histograma (0.3), `ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium.
+Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado (0.2), deconvolución y estabilidad de la toma,
+`ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium.
 
 ## Línea de comandos
 
@@ -64,6 +71,7 @@ planetographia --stack Jup_031500.ser --keep 20 --tiff jupiter.tif -o jupiter.fi
 planetographia --stack Sat_*.ser --frames 400 --align phase --ref mean --png saturno.png
 planetographia --stack Jup_031500.ser --cfa RGGB --card Júpiter --tags "GRS, buen seeing"
 planetographia --cards                     # las fichas guardadas
+planetographia --stack Sat_*.bmp --keep 25 --auto --hint --tiff saturno.tif   # con la pista de las wavelets
 planetographia Jup_031500.ser              # abre la ventana con el video
 ```
 

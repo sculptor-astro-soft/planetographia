@@ -40,7 +40,7 @@ APP  = planetographia
 # core/: sin GTK. header, image, fits, bmp, load, stats y stretch vienen de Photometria (por Selenographia),
 # fft de Photometria (core/deconv.c), json de Uranographia; video, stack y output son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o core/json.o \
-       core/fft.o core/video.o core/stack.o core/output.o
+       core/fft.o core/video.o core/stack.o core/enhance.o core/output.o
 SRC  = src/imgio.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
        src/pg_icons.o src/i18n.o src/app.o
 

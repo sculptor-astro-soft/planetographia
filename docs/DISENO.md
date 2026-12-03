@@ -74,7 +74,36 @@ Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escrit
   (elipse llena: semieje = 2√λ) contra el diámetro aparente ecuatorial que pone el usuario. En la 0.2, el diámetro
   sale de la efeméride (núcleo de Ephemerides).
 
-## 5. Fichas y salida (core/output.c)
+## 5. Realce y la pista de las wavelets (core/enhance.c)
+
+El apilado no se toca: el realce es una **receta** (texto `wl=…;dn=…;gamma=…`) que se guarda en la ficha y se
+rehace. Orden: alinear R y B contra G (correlación de fase, subpíxel) → wavelets à trous B3-spline (6 capas de 1 a
+32 px; cada capa por 1 + ganancia, con umbral suave de ruido en σ de la capa; por defecto solo sobre la luminancia)
+→ balance de blancos y saturación → niveles (negro, blanco, gamma, brillo, contraste) → giro y espejos.
+
+**El objetivo es sacar toda la resolución del telescopio sin artefactos.** La pista se apoya en tres medidas:
+
+- **El ruido de verdad del apilado**: durante el apilado se suman aparte los cuadros pares y los impares; la mitad
+  de su diferencia tiene el mismo ruido que el apilado y casi nada de señal (`noise.fits` en la ficha). Con eso,
+  cada capa tiene su señal/ruido medida en el planeta, no adivinada.
+- **El telescopio**: con abertura, focal efectiva y píxel, la frecuencia de corte de la difracción es
+  D/(λ·f) ciclos por unidad de largo; en píxeles, el detalle más fino posible mide λ·F/píxel (5,7 px con 80 mm f/15 y
+  1,45 µm; 2,8 veces el muestreo de Nyquist). Se calcula, para la respuesta de cada capa, qué parte cae **más allá
+  del corte** (en la capa 1, el 97 %: solo ruido) y la **MTF** media de una abertura circular en lo que queda.
+- **La regla**: una capa más allá del corte no se realza (se le quita ruido); las demás se realzan hasta devolver lo
+  que la difracción atenuó (1/MTF, con tope ×3), sin pasar el presupuesto de grano (0,6 % del brillo del planeta
+  por capa) y nada si la señal/ruido es menor que 1.
+
+**Controles («Cómo viene»)**, recalculados con cada cambio: grano total (el ruido realzado, en % del brillo),
+borde (cuánto pasa el limbo al interior, comparado con la misma receta sin wavelets), halo oscuro afuera (en la
+imagen final, solo el fondo conectado con el borde de la imagen) y quemado. Por capa: rojo si se realza una capa
+más allá del corte o con más de 1,8 veces lo que la difracción atenuó; amarillo desde 1,3 veces.
+
+Calibración con dos Saturnos del usuario (80 mm f/15, SV205; 314 de 1256 y 710 de 2840 cuadros): la sugerencia
+deja la capa 3 como el final de RegiStax; la capa 2 queda más baja. El apilado de AutoStakkert ya viene con más
+detalle en las capas 1 y 2 que el nuestro (posiblemente su salida «sharpened»; a confirmar).
+
+## 6. Fichas y salida (core/output.c)
 
 - `stacks/AAAAMMDD-HHMMSS-planeta/` con `card.json` (formato `planetographia-card`, versión 1), `stack.fits` y
   `thumb.png`. La fecha es el instante medio de los cuadros usados (de los tiempos del SER).
@@ -83,21 +112,27 @@ Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escrit
   `NCOMBINE`, `PIXSCALE` y los parámetros en `HISTORY`. TIFF de 16 bits sin comprimir (escrito a mano: sin
   libtiff), escalado al máximo. PNG de 8 bits como se ve (gdk-pixbuf).
 
-## 6. Hoja de ruta
+## 7. Hoja de ruta
 
 - **0.1** — esta: lectores, reproductor, recorte, calidad, descartes, referencia, alineado global y por
   correlación de fase, apilado, escala, fichas, FITS/TIFF/PNG, línea de comandos, presentación e idiomas.
 - **0.2** — puntos de alineado (grilla o automáticos por contraste, deformación interpolada) con su feedback;
   diámetro aparente de la efeméride; perfil del observador compartido (`core/profile`) para instrumentos y cámaras.
-- **0.3** — wavelets à trous (B3-spline, 6 capas, ganancia y ruido por capa) con vista previa, Richardson-Lucy;
+- **0.3** (adelantada al 3-dic-2026, con los Saturnos del usuario): wavelets con la pista del telescopio y del ruido,
+  alinear R/G/B, balance de blancos, niveles, histograma, giro y espejos. Falta: Richardson-Lucy con la PSF de la
+  difracción, la grilla de miniaturas de color y presets.
+- **Antes**, lo que era la 0.3: wavelets à trous (B3-spline, 6 capas, ganancia y ruido por capa) con vista previa, Richardson-Lucy;
   color: alinear R, G y B (dispersión atmosférica) automático o con la grilla de miniaturas, balance de blancos,
   saturación, LRGB; rotación, espejo, brillo, contraste, gamma, niveles e histograma con curva; presets por equipo.
+- **Ideas del 3-dic-2026**: puntaje de estabilidad de la toma (salto de la imagen en ″, calidad en el tiempo,
+  tramos malos que se descartan de una vez); deconvolución con la PSF de difracción más seeing residual, limitada
+  al corte y con los mismos controles.
 - **0.4** — `ffmpeg` externo para videos comprimidos (celular al ocular); lotes; derotación de Júpiter; drizzle.
 
 El seeing con videos de estrella y el star test van en **Telescopium** (app aparte, que reutiliza el lector de
 SER y AVI de `core/video.c`).
 
-## 7. Comparación con AutoStakkert y RegiStax
+## 8. Comparación con AutoStakkert y RegiStax
 
 El usuario va a pasar videos propios (refractor 80 mm f/15 + SV205) con sus apilados de AutoStakkert y sus
 finales de RegiStax, con los parámetros. Se comparan con números (nitidez del limbo, espectro de potencia,

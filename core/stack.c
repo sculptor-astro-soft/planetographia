@@ -110,8 +110,8 @@ int pg_find_planet(const float *lum, int w, int h, double thresh, double *cx, do
     if (cnt < 4 || sw <= 0) return -1;
     *cx = sx / sw;
     *cy = sy / sw;
-    /* Diámetro: el de un disco con la misma área sobre el umbral. */
-    *diam = 2 * sqrt((double)cnt / M_PI);
+    /* Tamaño: lo más ancho de lo que pasa el umbral (Saturno con los anillos es mucho más ancho que alto). */
+    *diam = fmax(x1 - x0 + 1, y1 - y0 + 1);
     if (bright) *bright = sv / cnt - bg;
     if (edge) *edge = x0 <= 0 || y0 <= 0 || x1 >= w - 1 || y1 >= h - 1;
     return 0;
@@ -439,7 +439,14 @@ static int cmp_idxq(const void *a, const void *b)
 int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **out, PgProgress cb, void *cbd,
              char *msg, size_t msglen)
 {
+    return pg_stack_noise(v, p, roi, fi, out, NULL, cb, cbd, msg, msglen);
+}
+
+int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **out, PmImage **noise,
+                   PgProgress cb, void *cbd, char *msg, size_t msglen)
+{
     *out = NULL;
+    if (noise) *noise = NULL;
     int n = pg_video_frames(v), w = pg_video_width(v), h = pg_video_height(v), nch = pg_video_channels(v);
     roi = clamp_roi(roi, w, h);
     size_t no = (size_t)roi * roi;
@@ -450,7 +457,10 @@ int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **
     float *fr = malloc(sizeof(float) * (size_t)w * h * nch), *win = malloc(sizeof(float) * no * nch);
     float *lum = malloc(sizeof(float) * no), *ref = calloc(no, sizeof(float));
     double *acc = calloc(no * nch, sizeof(double)), *wacc = calloc(no, sizeof(double));
-    if (!fr || !win || !lum || !ref || !acc || !wacc) {
+    /* Dos medios apilados (cuadros alternados), en luminancia: su diferencia es el ruido del apilado. */
+    double *half = noise ? calloc(4 * no, sizeof(double)) : NULL;
+    if (!fr || !win || !lum || !ref || !acc || !wacc || (noise && !half)) {
+        free(half);
         free(fr); free(win); free(lum); free(ref); free(acc); free(wacc);
         snprintf(msg, msglen, _("sin memoria"));
         return -1;
@@ -512,6 +522,8 @@ int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **
         pg_crop(fr, w, h, nch, cx, cy, roi, win);
         double wt = p->weight ? fmax(fi[i].qn, 0.05) : 1.0;
         qsum += wt;
+        if (half) pg_luminance(win, roi, roi, nch, lum);
+        double *hs = half ? half + (size_t)(k & 1) * 2 * no : NULL;
         for (size_t q = 0; q < no; q++) {
             int ok = 1;
             for (int c = 0; c < nch; c++)
@@ -519,6 +531,7 @@ int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **
             if (!ok) continue;
             for (int c = 0; c < nch; c++) acc[c * no + q] += wt * win[c * no + q];
             wacc[q] += wt;
+            if (hs) { hs[q] += wt * lum[q]; hs[no + q] += wt; }
         }
     }
     if (cb && ret == 0) cb(total, total, _("Alineando y apilando"), cbd);
@@ -531,8 +544,18 @@ int pg_stack(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmImage **
                     pm_plane(img, c)[q] = wacc[q] > 0 ? (float)(acc[c * no + q] / wacc[q]) : NAN;
             *out = img;
         }
+        if (half && img) {
+            PmImage *nz = pm_image_new(roi, roi, 1);
+            if (nz) {
+                for (size_t q = 0; q < no; q++)
+                    nz->data[q] = half[no + q] > 0 && half[3 * no + q] > 0
+                                ? (float)(0.5 * (half[q] / half[no + q] - half[2 * no + q] / half[3 * no + q])) : 0;
+                *noise = nz;
+            }
+        }
     }
     (void)qsum;
+    free(half);
     free(fr); free(win); free(lum); free(ref); free(acc); free(wacc);
     return ret;
 }

@@ -7,6 +7,7 @@
 #include "../core/output.h"
 #include "../core/fits.h"
 #include "../core/load.h"
+#include "../core/enhance.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -371,6 +372,85 @@ static void test_scale(void)
           "ida y vuelta de la fecha: %s", iso);
 }
 
+static void test_enhance(void)
+{
+    int n = 128;
+    PmImage *img = pm_image_new(n, n, 3);
+    float *p = malloc(sizeof(float) * n * n);
+    render(p, n, n, 64, 64, 40, 1.2, 200, 10, 0);
+    for (int c = 0; c < 3; c++) memcpy(pm_plane(img, c), p, sizeof(float) * n * n);
+    /* Receta en cero: solo normaliza. */
+    PgEnhance e;
+    pg_enhance_default(&e);
+    CHECK(!pg_enhance_active(&e), "la receta por defecto no hace nada");
+    PmImage *a = pm_image_copy(img);
+    double g[6] = { 0 }, d[6] = { 0 };
+    pg_wavelets(a, g, d, 0);
+    double md = 0;
+    for (int i = 0; i < 3 * n * n; i++) md = fmax(md, fabs(a->data[i] - img->data[i]));
+    CHECK(md < 1e-3, "wavelets en cero devuelven la imagen (%.2g)", md);
+    /* Con ganancia, la capa 1 crece; la suma de las capas sigue reconstruyendo la imagen. */
+    g[0] = 2;
+    pg_wavelets(a, g, d, 1);
+    double s0 = pg_sharpness(img->data, n, PG_Q_LAPLACE, 0), s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
+    CHECK(s1 > s0 * 2, "la capa 1 por 3 sube la nitidez (%.1f → %.1f)", s0, s1);
+    pm_image_free(a);
+    /* Canales corridos: R 1.3 px a la derecha, B 0.7 px arriba. */
+    a = pm_image_copy(img);
+    render(pm_plane(a, 0), n, n, 64 + 1.3, 64, 40, 1.2, 200, 10, 0);
+    render(pm_plane(a, 2), n, n, 64, 64 - 0.7, 40, 1.2, 200, 10, 0);
+    pg_rgb_measure(a, e.shift);
+    CHECK(fabs(e.shift[0][0] - 1.3) < 0.1 && fabs(e.shift[0][1]) < 0.1 && fabs(e.shift[2][0]) < 0.1 && fabs(e.shift[2][1] + 0.7) < 0.1,
+          "corrimiento de los canales: R (%.2f, %.2f) B (%.2f, %.2f)", e.shift[0][0], e.shift[0][1], e.shift[2][0], e.shift[2][1]);
+    pm_image_free(a);
+    /* Texto de la receta, ida y vuelta. */
+    e.gain[0] = 3; e.gain[2] = 0.6; e.denoise[0] = 1; e.gamma = 1.2; e.rotate = -12.5; e.flip_h = 1; e.wb[2] = 0.8;
+    char t[600];
+    pg_enhance_to_text(&e, t, sizeof t);
+    PgEnhance f;
+    pg_enhance_default(&f);
+    CHECK(pg_enhance_from_text(&f, t) && f.gain[0] == 3 && f.gain[2] == 0.6 && f.denoise[0] == 1 && f.gamma == 1.2 && f.rotate == -12.5 &&
+          f.flip_h == 1 && fabs(f.wb[2] - 0.8) < 1e-4 && fabs(f.shift[0][0] - e.shift[0][0]) < 1e-3, "receta en texto: %s", t);
+    /* Pista: con ruido bajo sugiere realzar las capas finas y no las grandes; con mucho ruido, menos. */
+    PmImage *nz = pm_image_new(n, n, 1);
+    for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.2 * grand());
+    PgWaveletHint h1, h2;
+    pg_wavelet_hint(img, nz, NULL, &h1);
+    for (int i = 0; i < n * n; i++) nz->data[i] = (float)(3 * grand());
+    pg_wavelet_hint(img, nz, NULL, &h2);
+    CHECK(h1.gain[0] > 1 && h1.gain[5] == 0 && h1.gain[0] >= h1.gain[3], "pista con poco ruido: %.1f %.1f %.1f %.1f %.1f %.1f",
+          h1.gain[0], h1.gain[1], h1.gain[2], h1.gain[3], h1.gain[4], h1.gain[5]);
+    CHECK(h2.gain[0] < h1.gain[0], "con más ruido, menos realce en la capa 1 (%.1f contra %.1f)", h2.gain[0], h1.gain[0]);
+    /* Control: una receta exagerada se marca como mala. */
+    PgEnhance bad;
+    pg_enhance_default(&bad);
+    double big[6] = { 15, 10, 5, 3, 2, 0 };
+    memcpy(bad.gain, big, sizeof big);
+    PgCheck c;
+    pg_enhance_check(img, nz, NULL, &bad, &c);
+    /* Con el telescopio (80 mm f/15, píxel 1.45 µm): el corte está en 5.7 px, la capa 1 queda toda
+     * más allá (no se realza, se le quita ruido) y las capas 3 y 4 se realzan lo que atenuó la difracción. */
+    PgOptics o = { 80, 1200, 1.45, 0.55 };
+    PgWaveletHint h3;
+    for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.05 * grand());
+    pg_wavelet_hint(img, nz, &o, &h3);
+    CHECK(fabs(h3.cutoff_px - 5.69) < 0.05 && fabs(h3.oversampling - 2.84) < 0.02, "corte %.2f px, sobremuestreo %.2f", h3.cutoff_px, h3.oversampling);
+    CHECK(h3.beyond[0] > 0.9 && h3.gain[0] == 0 && h3.denoise[0] > 0, "capa 1 más allá del corte (%.2f): ganancia %.1f, ruido %.1f",
+          h3.beyond[0], h3.gain[0], h3.denoise[0]);
+    CHECK(h3.optics_gain[2] > h3.optics_gain[3] && h3.optics_gain[3] > h3.optics_gain[4] && h3.optics_gain[2] < 2,
+          "realce de la difracción: %.2f %.2f %.2f %.2f %.2f", h3.optics_gain[0], h3.optics_gain[1], h3.optics_gain[2], h3.optics_gain[3],
+          h3.optics_gain[4]);
+    PgEnhance l1;
+    pg_enhance_default(&l1);
+    l1.gain[0] = 3;
+    pg_enhance_check(img, nz, &o, &l1, &c);
+    CHECK(c.level[0] == 2, "realzar la capa 1 más allá del corte se marca en rojo");
+    CHECK(c.overall == 2, "receta exagerada: se está arruinando (%d, grano %.2f, borde %.1f)", c.overall, c.grain, c.rim);
+    pm_image_free(nz);
+    pm_image_free(img);
+    free(p);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/pgtestXXXXXX";
@@ -382,6 +462,7 @@ int main(void)
     test_phase();
     test_sharpness();
     test_scale();
+    test_enhance();
     test_pipeline(dir);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     char cmd[600];
