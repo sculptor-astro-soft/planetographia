@@ -1,0 +1,16 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+
+                       |-----handy-ruler------------------------------------------------------|
+sculptor-planetographia: sculptor-planetographia (planetary video stacking)
+sculptor-planetographia:
+sculptor-planetographia: Planetary imaging for amateurs and students: reads SER, uncompressed
+sculptor-planetographia: AVI and image sequences frame by frame, measures the sharpness of
+sculptor-planetographia: every frame, rejects the bad ones, aligns and stacks the best, and
+sculptor-planetographia: keeps each result as a card by night, planet, instrument and tags.
+sculptor-planetographia: GTK2 + Cairo. Sculptor Astro Soft.
+sculptor-planetographia:
+sculptor-planetographia: https://github.com/sculptor-astro-soft/planetographia
+sculptor-planetographia:

@@ -1,0 +1,1640 @@
+# English translation of Planetographia.
+# The text in the sources is Spanish; this file translates it.
+msgid ""
+msgstr ""
+"Project-Id-Version: Planetographia\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/planetographia/"
+"issues\n"
+"POT-Creation-Date: 2026-12-03 12:04-0300\n"
+"PO-Revision-Date: 2026-12-03\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: core/bmp.c:38 core/fits.c:241
+#, c-format
+msgid "no se pudo abrir: %s"
+msgstr "could not open: %s"
+
+#: core/bmp.c:44
+msgid "BMP vacío o demasiado grande"
+msgstr "BMP empty or too large"
+
+#: core/bmp.c:48 core/bmp.c:95 core/output.c:318 core/output.c:401
+#: core/stack.c:325 core/stack.c:346 core/stack.c:455 core/stack.c:527
+#: core/video.c:224 core/video.c:395 core/video.c:681 src/imgio.c:33
+#: src/imgio.c:110
+#, c-format
+msgid "sin memoria"
+msgstr "out of memory"
+
+#: core/bmp.c:51
+msgid "no se pudo leer el archivo"
+msgstr "could not read the file"
+
+#: core/bmp.c:52
+msgid "no es un BMP"
+msgstr "not a BMP"
+
+#: core/bmp.c:64
+msgid "cabecera BMP desconocida"
+msgstr "unknown BMP header"
+
+#: core/bmp.c:68
+msgid "dimensiones BMP inválidas"
+msgstr "invalid BMP dimensions"
+
+#: core/bmp.c:69
+msgid "BMP de esta profundidad todavía no soportado (se leen 8, 24 y 32 bits)"
+msgstr "BMP of this depth not supported yet (8, 24 and 32 bits are read)"
+
+#: core/bmp.c:70
+msgid "BMP comprimido no soportado"
+msgstr "compressed BMP not supported"
+
+#: core/bmp.c:73
+msgid "BMP truncado"
+msgstr "truncated BMP"
+
+#: core/bmp.c:115
+msgid "imagen leída de un BMP de 8 bits por canal"
+msgstr "image read from an 8-bit-per-channel BMP"
+
+#: core/fits.c:80
+#, c-format
+msgid "cabecera demasiado larga%s"
+msgstr "header too long%s"
+
+#: core/fits.c:96
+#, c-format
+msgid "no es un archivo FITS%s"
+msgstr "not a FITS file%s"
+
+#: core/fits.c:130
+msgid "cabecera sin END"
+msgstr "header without END"
+
+#: core/fits.c:137
+#, c-format
+msgid "BITPIX inválido%s"
+msgstr "invalid BITPIX%s"
+
+#: core/fits.c:141
+#, c-format
+msgid "NAXIS inválido%s"
+msgstr "invalid NAXIS%s"
+
+#: core/fits.c:145
+#, c-format
+msgid "PCOUNT o GCOUNT inválidos%s"
+msgstr "invalid PCOUNT or GCOUNT%s"
+
+#: core/fits.c:156
+#, c-format
+msgid "NAXISn negativo%s"
+msgstr "negative NAXISn%s"
+
+#: core/fits.c:158 core/fits.c:162
+#, c-format
+msgid "tamaño desbordado%s"
+msgstr "size overflow%s"
+
+#: core/fits.c:196 core/fits.c:208
+#, c-format
+msgid "imagen comprimida (fpack): todavía no soportada%s"
+msgstr "compressed image (fpack): not supported yet%s"
+
+#: core/fits.c:197
+#, c-format
+msgid "la HDU pedida no es una imagen%s"
+msgstr "the requested HDU is not an image%s"
+
+#: core/fits.c:211
+#, c-format
+msgid "el archivo no tiene una imagen de 2 ejes%s"
+msgstr "the file has no 2-axis image%s"
+
+#: core/fits.c:223
+msgid "cubo de datos: se lee solo el primer plano"
+msgstr "data cube: only the first plane is read"
+
+#: core/fits.c:244
+#, c-format
+msgid "no es un archivo común%s"
+msgstr "not a regular file%s"
+
+#: core/fits.c:298
+#, c-format
+msgid "imagen demasiado grande o sin memoria%s"
+msgstr "image too large or out of memory%s"
+
+#: core/fits.c:310
+msgid "archivo truncado: faltan datos, completados con NaN"
+msgstr "truncated file: missing data, filled with NaN"
+
+#: core/fits.c:315
+#, c-format
+msgid "sin memoria%s"
+msgstr "out of memory%s"
+
+#: core/fits.c:368
+#, c-format
+msgid "imagen demasiado grande%s"
+msgstr "image too large%s"
+
+#: core/fits.c:475
+#, c-format
+msgid "no se pudo escribir: %s"
+msgstr "could not write: %s"
+
+#: core/fits.c:549
+#, c-format
+msgid "error al escribir: %s"
+msgstr "error while writing: %s"
+
+#: core/header.c:15
+#, c-format
+msgid "planetographia: sin memoria\n"
+msgstr "planetographia: out of memory\n"
+
+#: core/image.c:65
+msgid "(sin nombre)"
+msgstr "(no name)"
+
+#: core/load.c:24
+#, c-format
+msgid "formato no reconocido (se leen FITS y BMP)"
+msgstr "unrecognised format (FITS and BMP are read)"
+
+#: core/output.c:22
+msgid "Júpiter"
+msgstr "Jupiter"
+
+#: core/output.c:22
+msgid "Saturno"
+msgstr "Saturn"
+
+#: core/output.c:22
+msgid "Marte"
+msgstr "Mars"
+
+#: core/output.c:22
+msgid "Venus"
+msgstr "Venus"
+
+#: core/output.c:22
+msgid "Mercurio"
+msgstr "Mercury"
+
+#: core/output.c:22
+msgid "Urano"
+msgstr "Uranus"
+
+#: core/output.c:23
+msgid "Neptuno"
+msgstr "Neptune"
+
+#: core/output.c:23 core/stretch.c:19
+msgid "Luna"
+msgstr "Moon"
+
+#: core/output.c:23
+msgid "Sol"
+msgstr "Sun"
+
+#: core/output.c:23
+msgid "Otro"
+msgstr "Other"
+
+#: core/output.c:141 core/output.c:160 core/output.c:413
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr "could not write %s"
+
+#: core/output.c:178
+#, c-format
+msgid "ficha ilegible: %s"
+msgstr "unreadable card: %s"
+
+#: core/output.c:228
+#, c-format
+msgid "no se pudo crear la carpeta %s"
+msgstr "could not create the folder %s"
+
+#: core/output.c:378 core/video.c:703
+#, c-format
+msgid "no se pudo crear %s"
+msgstr "could not create %s"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "laplaciano"
+msgstr "Laplacian"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "gradiente"
+msgstr "gradient"
+
+#: core/stack.c:33 src/app.c:1656
+msgid "Brenner"
+msgstr "Brenner"
+
+#: core/stack.c:39 src/app.c:1691
+msgid "centroide"
+msgstr "centroid"
+
+#: core/stack.c:39
+msgid "centroide + correlación de fase"
+msgstr "centroid + phase correlation"
+
+#: core/stack.c:45 src/app.c:1693
+msgid "el mejor cuadro"
+msgstr "the best frame"
+
+#: core/stack.c:45
+msgid "promedio de los mejores"
+msgstr "mean of the best"
+
+#: core/stack.c:45
+msgid "un cuadro elegido"
+msgstr "a chosen frame"
+
+#: core/stack.c:349 core/stack.c:369
+msgid "Midiendo la calidad"
+msgstr "Measuring the quality"
+
+#: core/stack.c:349 core/stack.c:491
+#, c-format
+msgid "cancelado"
+msgstr "cancelled"
+
+#: core/stack.c:449
+#, c-format
+msgid "no hay cuadros elegidos para apilar"
+msgstr "no frames chosen to stack"
+
+#: core/stack.c:491 core/stack.c:524
+msgid "Alineando y apilando"
+msgstr "Aligning and stacking"
+
+#: core/stretch.c:13
+msgid "Lineal"
+msgstr "Linear"
+
+#: core/stretch.c:13
+msgid "Raíz"
+msgstr "Square root"
+
+#: core/stretch.c:13
+msgid "Logarítmica"
+msgstr "Logarithmic"
+
+#: core/stretch.c:13
+msgid "Asinh"
+msgstr "Asinh"
+
+#: core/stretch.c:13
+msgid "Ecualización"
+msgstr "Equalisation"
+
+#: core/stretch.c:19
+msgid "Mín/Máx"
+msgstr "Min/Max"
+
+#: core/stretch.c:19
+msgid "Auto"
+msgstr "Auto"
+
+#: core/stretch.c:19
+msgid "Débil"
+msgstr "Faint"
+
+#: core/stretch.c:19
+msgid "Brillante"
+msgstr "Bright"
+
+#: core/stretch.c:19
+msgid "Planetario"
+msgstr "Planetary"
+
+#: core/video.c:151
+msgid "no es un SER (falta «LUCAM-RECORDER»)"
+msgstr "not a SER file (no “LUCAM-RECORDER”)"
+
+#: core/video.c:158
+msgid "cabecera del SER inservible"
+msgstr "unusable SER header"
+
+#: core/video.c:225
+msgid "el SER no tiene cuadros"
+msgstr "the SER has no frames"
+
+#: core/video.c:257 core/video.c:403
+msgid "no se pudo leer el cuadro"
+msgstr "could not read the frame"
+
+#: core/video.c:366
+msgid ""
+"el AVI está comprimido: se leen solo AVI sin comprimir (para los comprimidos "
+"hace falta ffmpeg)"
+msgstr ""
+"the AVI is compressed: only uncompressed AVI is read (compressed ones need "
+"ffmpeg)"
+
+#: core/video.c:372
+msgid ""
+"AVI no soportado (se leen 8 bits gris, 16 bits gris y 24 o 32 bits color sin "
+"comprimir)"
+msgstr ""
+"unsupported AVI (8-bit grey, 16-bit grey and uncompressed 24- or 32-bit "
+"colour are read)"
+
+#: core/video.c:396
+msgid "no se encontraron cuadros en el AVI"
+msgstr "no frames found in the AVI"
+
+#: core/video.c:437
+msgid "no hay imágenes"
+msgstr "there are no images"
+
+#: core/video.c:473
+#, c-format
+msgid "%s tiene otro tamaño que la primera imagen"
+msgstr "%s is not the same size as the first image"
+
+#: core/video.c:586
+#, c-format
+msgid "no se pudo abrir %s"
+msgstr "could not open %s"
+
+#: core/video.c:659
+msgid "secuencia"
+msgstr "sequence"
+
+#: core/video.c:660
+#, c-format
+msgid "%s %d×%d %s %d bits, %d cuadros"
+msgstr "%s %d×%d %s %d-bit, %d frames"
+
+#: core/video.c:666
+msgid "cuadro fuera del video"
+msgstr "frame outside the video"
+
+#: src/app.c:34
+msgid "ene"
+msgstr "Jan"
+
+#: src/app.c:34
+msgid "feb"
+msgstr "Feb"
+
+#: src/app.c:34
+msgid "mar"
+msgstr "mare"
+
+#: src/app.c:34
+msgid "abr"
+msgstr "Apr"
+
+#: src/app.c:34
+msgid "may"
+msgstr "May"
+
+#: src/app.c:34
+msgid "jun"
+msgstr "Jun"
+
+#: src/app.c:35
+msgid "jul"
+msgstr "Jul"
+
+#: src/app.c:35
+msgid "ago"
+msgstr "Aug"
+
+#: src/app.c:35
+msgid "sep"
+msgstr "Sep"
+
+#: src/app.c:35
+msgid "oct"
+msgstr "Oct"
+
+#: src/app.c:35
+msgid "nov"
+msgstr "Nov"
+
+#: src/app.c:35
+msgid "dic"
+msgstr "Dec"
+
+#: src/app.c:76
+msgid "sin fecha"
+msgstr "no date"
+
+#: src/app.c:195
+msgid "Los parámetros de la calidad cambiaron: hay que volver a medir (A)."
+msgstr "The quality settings changed: measure again (A)."
+
+#: src/app.c:237
+#, c-format
+msgid ""
+"\n"
+"%.1f cuadros/s, %.1f s"
+msgstr ""
+"\n"
+"%.1f frames/s, %.1f s"
+
+#: src/app.c:239
+#, c-format
+msgid ""
+"\n"
+"inicio %s UTC"
+msgstr ""
+"\n"
+"start %s UTC"
+
+#: src/app.c:248
+msgid "<i>Sin video. Abrir con Ctrl+O.</i>"
+msgstr "<i>No video. Open one with Ctrl+O.</i>"
+
+#: src/app.c:257
+#, c-format
+msgid ""
+"Medidos %d cuadros con ventana de %d px.\n"
+"Sin planeta: %d · en el borde: %d · descartados a mano: %d"
+msgstr ""
+"Measured %d frames with a %d px window.\n"
+"No planet: %d · at the edge: %d · rejected by hand: %d"
+
+#: src/app.c:259
+msgid "Sin medir todavía (A)."
+msgstr "Not measured yet (A)."
+
+#: src/app.c:272
+#, c-format
+msgid "Entran %d cuadros (calidad ≥ %.2f)."
+msgstr "%d frames go in (quality ≥ %.2f)."
+
+#: src/app.c:273
+#, c-format
+msgid ""
+"\n"
+"Referencia: el cuadro %d."
+msgstr ""
+"\n"
+"Reference: frame %d."
+
+#: src/app.c:275
+#, c-format
+msgid ""
+"\n"
+"Alineado: pico/lóbulo medio %.0f (más de 8 es firme); %d dudosos."
+msgstr ""
+"\n"
+"Alignment: mean peak/sidelobe %.0f (above 8 is firm); %d doubtful."
+
+#: src/app.c:280
+#, c-format
+msgid "Teórica: %.3f″/px (focal efectiva %.0f mm)"
+msgstr "Theoretical: %.3f″/px (effective focal length %.0f mm)"
+
+#: src/app.c:281
+#, c-format
+msgid ""
+"\n"
+"Muestreo: %.1f px por segundo de arco"
+msgstr ""
+"\n"
+"Sampling: %.1f px per arcsecond"
+
+#: src/app.c:313
+msgid "descartado"
+msgstr "rejected"
+
+#: src/app.c:313
+msgid "sin planeta"
+msgstr "no planet"
+
+#: src/app.c:314
+msgid "en el borde"
+msgstr "at the edge"
+
+#: src/app.c:355
+#, c-format
+msgid "Cuadro %d: %s"
+msgstr "Frame %d: %s"
+
+#: src/app.c:372
+#, c-format
+msgid "Cuadro %d · %s UTC"
+msgstr "Frame %d · %s UTC"
+
+#: src/app.c:373
+#, c-format
+msgid "Cuadro %d"
+msgstr "Frame %d"
+
+#: src/app.c:376
+msgid " · sin planeta"
+msgstr " · no planet"
+
+#: src/app.c:378
+#, c-format
+msgid " · calidad %.3f · centro (%.1f, %.1f) · diámetro %.0f px"
+msgstr " · quality %.3f · centre (%.1f, %.1f) · diameter %.0f px"
+
+#: src/app.c:379
+msgid " · entra"
+msgstr " · goes in"
+
+#: src/app.c:380
+msgid " · toca el borde"
+msgstr " · touches the edge"
+
+#: src/app.c:381
+msgid " · descartado a mano"
+msgstr " · rejected by hand"
+
+#: src/app.c:382
+#, c-format
+msgid " · alineado %+.2f %+.2f px"
+msgstr " · aligned %+.2f %+.2f px"
+
+#: src/app.c:385
+msgid " · referencia"
+msgstr " · reference"
+
+#: src/app.c:457
+msgid ""
+"Todavía no hay resultado: medir la calidad (A) y apilar (Intro), o abrir una "
+"ficha."
+msgstr ""
+"No result yet: measure the quality (A) and stack (Enter), or open a card."
+
+#: src/app.c:458
+msgid "Abrir un video SER o AVI, o una secuencia de imágenes (Ctrl+O)."
+msgstr "Open a SER or AVI video, or a sequence of images (Ctrl+O)."
+
+#: src/app.c:499
+msgid "DESCARTADO"
+msgstr "REJECTED"
+
+#: src/app.c:503
+msgid "REFERENCIA"
+msgstr "REFERENCE"
+
+#: src/app.c:505
+#, c-format
+msgid "cuadro %d de %d"
+msgstr "frame %d of %d"
+
+#: src/app.c:508
+#, c-format
+msgid "resultado: %d de %d cuadros"
+msgstr "result: %d of %d frames"
+
+#: src/app.c:641
+msgid "Medir la calidad (A) para ver el gráfico."
+msgstr "Measure the quality (A) to see the graph."
+
+#: src/app.c:661
+msgid "px"
+msgstr "px"
+
+#: src/app.c:704
+#, c-format
+msgid "entran %d"
+msgstr "%d go in"
+
+#: src/app.c:870
+#, c-format
+msgid ""
+"Ficha guardada: <b>%s</b>\n"
+"%d de %d cuadros, %d×%d px%s"
+msgstr ""
+"Saved card: <b>%s</b>\n"
+"%d of %d frames, %d×%d px%s"
+
+#: src/app.c:873
+msgid "El resultado todavía no está guardado como ficha (F)."
+msgstr "The result is not saved as a card yet (F)."
+
+#: src/app.c:905
+#, c-format
+msgid ""
+"No se pudo abrir %s:\n"
+"%s"
+msgstr ""
+"Could not open %s:\n"
+"%s"
+
+#: src/app.c:940
+#, c-format
+msgid "%s: %s. Medir la calidad con A."
+msgstr "%s: %s. Measure the quality with A."
+
+#: src/app.c:949
+msgid "Abrir un video o una secuencia"
+msgstr "Open a video or a sequence"
+
+#: src/app.c:953
+msgid "Videos y secuencias (SER, AVI, BMP, PNG, TIFF, FITS, lista .txt)"
+msgstr "Videos and sequences (SER, AVI, BMP, PNG, TIFF, FITS, .txt list)"
+
+#: src/app.c:959
+msgid "Todos los archivos"
+msgstr "All files"
+
+#: src/app.c:962
+msgid ""
+"Una imagen de una secuencia numerada (jup_0001.bmp…) abre toda la secuencia."
+msgstr ""
+"One image of a numbered sequence (jup_0001.bmp…) opens the whole sequence."
+
+#: src/app.c:996
+#, c-format
+msgid "Medición: %s"
+msgstr "Measurement: %s"
+
+#: src/app.c:1003
+#, c-format
+msgid "Calidad medida en %d cuadros; el mejor es el %d. Intro apila."
+msgstr "Quality measured in %d frames; the best is frame %d. Enter stacks."
+
+#: src/app.c:1021
+#, c-format
+msgid "Apilado: %s"
+msgstr "Stacking: %s"
+
+#: src/app.c:1056
+#, c-format
+msgid ""
+"Apilados %d cuadros en %.1f s. F guarda la ficha; Archivo → Exportar guarda "
+"FITS, TIFF o PNG."
+msgstr ""
+"Stacked %d frames in %.1f s. F saves the card; File → Export saves FITS, "
+"TIFF or PNG."
+
+#: src/app.c:1071
+#, c-format
+msgid "Cuadro %d descartado."
+msgstr "Frame %d rejected."
+
+#: src/app.c:1071
+#, c-format
+msgid "Cuadro %d recuperado."
+msgstr "Frame %d restored."
+
+#: src/app.c:1079
+#, c-format
+msgid "Sin cuadro de referencia elegido: se usa %s."
+msgstr "No reference frame chosen: using %s."
+
+#: src/app.c:1083
+#, c-format
+msgid "El cuadro %d es la referencia del alineado."
+msgstr "Frame %d is the alignment reference."
+
+#: src/app.c:1108
+msgid "Primero hace falta un resultado."
+msgstr "A result is needed first."
+
+#: src/app.c:1111
+msgid "No se encontró el disco del planeta."
+msgstr "The planet's disc was not found."
+
+#: src/app.c:1116
+#, c-format
+msgid "Disco: %.1f × %.1f px (eje mayor a %.0f°)"
+msgstr "Disc: %.1f × %.1f px (major axis at %.0f°)"
+
+#: src/app.c:1120
+#, c-format
+msgid ""
+"\n"
+"Escala medida: %.4f″/px\n"
+"Focal efectiva %.0f mm (barlow real ×%.2f)"
+msgstr ""
+"\n"
+"Measured scale: %.4f″/px\n"
+"Effective focal length %.0f mm (actual Barlow ×%.2f)"
+
+#: src/app.c:1123
+msgid ""
+"\n"
+"Para la escala, poner el diámetro ecuatorial aparente del planeta."
+msgstr ""
+"\n"
+"For the scale, enter the planet's apparent equatorial diameter."
+
+#: src/app.c:1173
+msgid "(sin instrumento)"
+msgstr "(no instrument)"
+
+#: src/app.c:1174
+msgid "(sin etiquetas)"
+msgstr "(no tags)"
+
+#: src/app.c:1183
+#, c-format
+msgid "%.5s UT"
+msgstr "%.5s UT"
+
+#: src/app.c:1191
+#, c-format
+msgid ""
+"<b>%s</b> · %s\n"
+"%s\n"
+"<small>%d de %d cuadros%s%s</small>"
+msgstr ""
+"<b>%s</b> · %s\n"
+"%s\n"
+"<small>%d of %d frames%s%s</small>"
+
+#: src/app.c:1211
+#, c-format
+msgid "<b>Noche del %d %s %d</b>"
+msgstr "<b>Night of %d %s %d</b>"
+
+#: src/app.c:1212
+msgid "<b>Sin fecha</b>"
+msgstr "<b>No date</b>"
+
+#: src/app.c:1264
+#, c-format
+msgid "Ficha %s: %s"
+msgstr "Card %s: %s"
+
+#: src/app.c:1278
+#, c-format
+msgid "Ficha %s: %s, %s."
+msgstr "Card %s: %s, %s."
+
+#: src/app.c:1305
+msgid "No hay resultado para guardar."
+msgstr "There is no result to save."
+
+#: src/app.c:1310
+#, c-format
+msgid "Ficha %s actualizada."
+msgstr "Card %s updated."
+
+#: src/app.c:1316
+#, c-format
+msgid "Guardada la ficha %s."
+msgstr "Saved card %s."
+
+#: src/app.c:1329
+msgid "No hay una ficha abierta."
+msgstr "No card is open."
+
+#: src/app.c:1330
+#, c-format
+msgid ""
+"¿Borrar la ficha %s y su apilado?\n"
+"(El video original no se toca.)"
+msgstr ""
+"Delete card %s and its stack?\n"
+"(The original video is not touched.)"
+
+#: src/app.c:1346
+msgid "No hay resultado para exportar."
+msgstr "There is no result to export."
+
+#: src/app.c:1347
+msgid "Exportar el resultado"
+msgstr "Export the result"
+
+#: src/app.c:1357
+msgid ""
+"La extensión elige el formato: .tif (16 bits), .fits (32 bits flotante) o ."
+"png (8 bits, como se ve)."
+msgstr ""
+"The extension picks the format: .tif (16-bit), .fits (32-bit float) or .png "
+"(8-bit, as shown)."
+
+#: src/app.c:1372
+#, c-format
+msgid "Exportado %s."
+msgstr "Exported %s."
+
+#: src/app.c:1441
+msgid "_Archivo"
+msgstr "_File"
+
+#: src/app.c:1442
+msgid "_Procesar"
+msgstr "_Process"
+
+#: src/app.c:1443
+msgid "_Ficha"
+msgstr "_Card"
+
+#: src/app.c:1444
+msgid "_Ver"
+msgstr "_View"
+
+#: src/app.c:1445
+msgid "P_referencias"
+msgstr "P_references"
+
+#: src/app.c:1446
+msgid "Ay_uda"
+msgstr "_Help"
+
+#: src/app.c:1447
+msgid "_Abrir video…"
+msgstr "_Open video…"
+
+#: src/app.c:1447
+msgid "Video SER o AVI, o una secuencia de imágenes (Ctrl+O)"
+msgstr "SER or AVI video, or a sequence of images (Ctrl+O)"
+
+#: src/app.c:1448
+msgid "_Exportar el resultado…"
+msgstr "_Export the result…"
+
+#: src/app.c:1448
+msgid "TIFF de 16 bits, FITS o PNG (Ctrl+E)"
+msgstr "16-bit TIFF, FITS or PNG (Ctrl+E)"
+
+#: src/app.c:1449
+msgid "_Salir"
+msgstr "_Quit"
+
+#: src/app.c:1450
+msgid "_Medir la calidad"
+msgstr "_Measure the quality"
+
+#: src/app.c:1450
+msgid "Nitidez de todos los cuadros (A)"
+msgstr "Sharpness of every frame (A)"
+
+#: src/app.c:1451
+msgid "A_pilar"
+msgstr "_Stack"
+
+#: src/app.c:1451
+msgid "Alinear y apilar los cuadros elegidos (Intro)"
+msgstr "Align and stack the chosen frames (Enter)"
+
+#: src/app.c:1452
+msgid "_Descartar el cuadro"
+msgstr "_Reject the frame"
+
+#: src/app.c:1452
+msgid "Descartar o recuperar el cuadro actual (X)"
+msgstr "Reject or restore the current frame (X)"
+
+#: src/app.c:1453
+msgid "Cuadro de _referencia"
+msgstr "_Reference frame"
+
+#: src/app.c:1453
+msgid "Usar el cuadro actual como referencia del alineado (R)"
+msgstr "Use the current frame as the alignment reference (R)"
+
+#: src/app.c:1454
+msgid "_Guardar como ficha"
+msgstr "_Save as a card"
+
+#: src/app.c:1454
+msgid "Guardar el resultado con su ficha (F)"
+msgstr "Save the result with its card (F)"
+
+#: src/app.c:1455
+msgid "_Borrar la ficha…"
+msgstr "_Delete the card…"
+
+#: src/app.c:1456
+msgid "_Acercar"
+msgstr "Zoom _in"
+
+#: src/app.c:1457
+msgid "A_lejar"
+msgstr "Zoom _out"
+
+#: src/app.c:1458
+msgid "_Todo"
+msgstr "_All"
+
+#: src/app.c:1459
+msgid "_Pantalla completa"
+msgstr "_Full screen"
+
+#: src/app.c:1459
+msgid "P o F11; Esc para salir"
+msgstr "P or F11; Esc to leave"
+
+#: src/app.c:1460
+msgid "_Preferencias…"
+msgstr "_Preferences…"
+
+#: src/app.c:1460
+msgid "Observador, tema, idioma"
+msgstr "Observer, theme, language"
+
+#: src/app.c:1461
+msgid "_Teclas"
+msgstr "_Keys"
+
+#: src/app.c:1462
+msgid "_Acerca de Sculptor Planetographia"
+msgstr "_About Sculptor Planetographia"
+
+#: src/app.c:1466
+msgid "Visión _nocturna"
+msgstr "_Night vision"
+
+#: src/app.c:1466
+msgid "Rojo sobre negro (V o F12)"
+msgstr "Red on black (V or F12)"
+
+#: src/app.c:1470
+msgid "_Video"
+msgstr "_Video"
+
+#: src/app.c:1470
+msgid "El video, cuadro a cuadro (1)"
+msgstr "The video, frame by frame (1)"
+
+#: src/app.c:1471
+msgid "_Resultado"
+msgstr "_Result"
+
+#: src/app.c:1471
+msgid "El apilado o la ficha abierta (2)"
+msgstr "The stack or the open card (2)"
+
+#: src/app.c:1625 src/app.c:1804
+msgid "Video"
+msgstr "Video"
+
+#: src/app.c:1627
+msgid "Archivo"
+msgstr "File"
+
+#: src/app.c:1630
+msgid "Mosaico:"
+msgstr "Mosaic:"
+
+#: src/app.c:1631
+msgid "Pasar a color (debayer bilineal)"
+msgstr "Convert to colour (bilinear debayer)"
+
+#: src/app.c:1634
+msgid "Desde el cuadro:"
+msgstr "From frame:"
+
+#: src/app.c:1635
+msgid "Hasta el cuadro:"
+msgstr "To frame:"
+
+#: src/app.c:1636
+msgid "Color y rango"
+msgstr "Colour and range"
+
+#: src/app.c:1637
+msgid ""
+"<small>Algunas cámaras graban mal el mosaico: si los colores salen "
+"cambiados, probar otro. Un video en blanco y negro de una cámara color "
+"muestra una trama fina: elegir su mosaico.</small>"
+msgstr ""
+"<small>Some cameras record the wrong mosaic: if the colours come out "
+"swapped, try another one. A black-and-white video from a colour camera shows "
+"a fine pattern: choose its mosaic.</small>"
+
+#: src/app.c:1641
+msgid "Gamma:"
+msgstr "Gamma:"
+
+#: src/app.c:1643
+msgid "Estirar el brillo de cada cuadro"
+msgstr "Stretch the brightness of each frame"
+
+#: src/app.c:1646
+msgid "Presentación"
+msgstr "Display"
+
+#: src/app.c:1649
+msgid "Calidad"
+msgstr "Quality"
+
+#: src/app.c:1651
+msgid "Ventana (px, 0 auto):"
+msgstr "Window (px, 0 auto):"
+
+#: src/app.c:1652
+msgid "Seguir al planeta en cada cuadro"
+msgstr "Follow the planet in each frame"
+
+#: src/app.c:1655
+msgid "Umbral del disco (%):"
+msgstr "Disc threshold (%):"
+
+#: src/app.c:1657
+msgid "Nitidez por:"
+msgstr "Sharpness by:"
+
+#: src/app.c:1658
+msgid "Suavizado contra ruido (σ px):"
+msgstr "Noise smoothing (σ px):"
+
+#: src/app.c:1659
+msgid "Recorte y medida"
+msgstr "Crop and measurement"
+
+#: src/app.c:1663
+msgid ""
+"<small>La ventana es el recorte alrededor del planeta que se mide y se apila "
+"(automática: 1,6 veces el disco). Sin seguir al planeta queda fija: "
+"Mayús+clic en el video pone su centro. Con video ruidoso, subir el suavizado "
+"para que la nota no premie el ruido.</small>"
+msgstr ""
+"<small>The window is the crop around the planet that is measured and stacked "
+"(automatic: 1.6 times the disc). Without following the planet it stays "
+"fixed: Shift+click on the video sets its centre. With a noisy video, raise "
+"the smoothing so the score does not reward the noise.</small>"
+
+#: src/app.c:1670
+msgid "El cuadro actual"
+msgstr "The current frame"
+
+#: src/app.c:1673
+msgid "Apilado"
+msgstr "Stacking"
+
+#: src/app.c:1675
+msgid "Mejores (%):"
+msgstr "Best (%):"
+
+#: src/app.c:1676
+msgid "Mejores (cuadros):"
+msgstr "Best (frames):"
+
+#: src/app.c:1685
+msgid "Y con calidad ≥ (%):"
+msgstr "And quality ≥ (%):"
+
+#: src/app.c:1686
+msgid "Pesar por calidad"
+msgstr "Weight by quality"
+
+#: src/app.c:1689
+msgid "Cuadros que entran"
+msgstr "Frames that go in"
+
+#: src/app.c:1691
+msgid "+ correlación de fase"
+msgstr "+ phase correlation"
+
+#: src/app.c:1692
+msgid "Alineado:"
+msgstr "Alignment:"
+
+#: src/app.c:1693
+msgid "promedio de mejores"
+msgstr "mean of the best"
+
+#: src/app.c:1694
+msgid "Referencia:"
+msgstr "Reference:"
+
+#: src/app.c:1695
+msgid "Cuántos promediar:"
+msgstr "How many to average:"
+
+#: src/app.c:1696
+msgid "Alineado"
+msgstr "Alignment"
+
+#: src/app.c:1700
+msgid ""
+"<small>El centroide alinea el disco entero; la correlación de fase afina con "
+"el detalle (bandas, manchas) hasta una fracción de píxel. Un cuadro elegido "
+"con R pasa a ser la referencia. El gráfico de abajo, en «deriva», muestra "
+"cuánto se movió el planeta.</small>"
+msgstr ""
+"<small>The centroid aligns the whole disc; phase correlation refines it on "
+"the detail (belts, spots) to a fraction of a pixel. A frame chosen with R "
+"becomes the reference. The graph below, in “drift”, shows how much the "
+"planet moved.</small>"
+
+#: src/app.c:1706
+msgid "Escala"
+msgstr "Scale"
+
+#: src/app.c:1708
+msgid "Píxel de la cámara (µm):"
+msgstr "Camera pixel (µm):"
+
+#: src/app.c:1709
+msgid "Focal del telescopio (mm):"
+msgstr "Telescope focal length (mm):"
+
+#: src/app.c:1710
+msgid "Barlow (×):"
+msgstr "Barlow (×):"
+
+#: src/app.c:1711
+msgid "Equipo"
+msgstr "Equipment"
+
+#: src/app.c:1715
+msgid "Diámetro del planeta (″):"
+msgstr "Planet diameter (″):"
+
+#: src/app.c:1718
+msgid "Medir el disco en el resultado"
+msgstr "Measure the disc in the result"
+
+#: src/app.c:1724
+msgid "Escala medida"
+msgstr "Measured scale"
+
+#: src/app.c:1725
+msgid ""
+"<small>Con el diámetro ecuatorial aparente del planeta en la fecha (de una "
+"efeméride), el disco medido da la escala real, la focal efectiva y cuánto "
+"aumenta de verdad la barlow.</small>"
+msgstr ""
+"<small>With the planet's apparent equatorial diameter on the date (from an "
+"ephemeris), the measured disc gives the actual scale, the effective focal "
+"length and how much the Barlow really magnifies.</small>"
+
+#: src/app.c:1730 src/app.c:1804
+msgid "Ficha"
+msgstr "Card"
+
+#: src/app.c:1732
+msgid "Planeta:"
+msgstr "Planet:"
+
+#: src/app.c:1733
+msgid "Fecha (UTC):"
+msgstr "Date (UTC):"
+
+#: src/app.c:1734
+msgid "Instrumento:"
+msgstr "Instrument:"
+
+#: src/app.c:1735
+msgid "Cámara:"
+msgstr "Camera:"
+
+#: src/app.c:1736
+msgid "Filtro:"
+msgstr "Filter:"
+
+#: src/app.c:1737
+msgid "Etiquetas:"
+msgstr "Tags:"
+
+#: src/app.c:1738
+msgid "Separadas por comas: GRS, tránsito de Ío, buen seeing…"
+msgstr "Comma-separated: GRS, Io transit, good seeing…"
+
+#: src/app.c:1739
+msgid "Datos"
+msgstr "Details"
+
+#: src/app.c:1747
+msgid "Notas"
+msgstr "Notes"
+
+#: src/app.c:1748
+msgid "Guardar la ficha (F)"
+msgstr "Save the card (F)"
+
+#: src/app.c:1802
+msgid "Abrir"
+msgstr "Open"
+
+#: src/app.c:1802
+msgid "Exportar"
+msgstr "Export"
+
+#: src/app.c:1802
+msgid "Medir"
+msgstr "Measure"
+
+#: src/app.c:1803
+msgid "Apilar"
+msgstr "Stack"
+
+#: src/app.c:1803
+msgid "Descartar"
+msgstr "Reject"
+
+#: src/app.c:1803
+msgid "Referencia"
+msgstr "Reference"
+
+#: src/app.c:1804
+msgid "Noche"
+msgstr "Night"
+
+#: src/app.c:1805
+msgid "Resultado"
+msgstr "Result"
+
+#: src/app.c:1825
+msgid "Agrupar:"
+msgstr "Group:"
+
+#: src/app.c:1826
+msgid "por noche"
+msgstr "by night"
+
+#: src/app.c:1826
+msgid "por planeta"
+msgstr "by planet"
+
+#: src/app.c:1826
+msgid "por instrumento"
+msgstr "by instrument"
+
+#: src/app.c:1826
+msgid "por etiqueta"
+msgstr "by tag"
+
+#: src/app.c:1833
+msgid "Filtrar por planeta, instrumento, etiqueta o notas"
+msgstr "Filter by planet, instrument, tag or notes"
+
+#: src/app.c:1854
+msgid "Fichas"
+msgstr "Cards"
+
+#: src/app.c:1861
+msgid "cuadro · calidad"
+msgstr "frame · quality"
+
+#: src/app.c:1867
+msgid "Cuadros"
+msgstr "Frames"
+
+#: src/app.c:1889
+msgid "Reproducir o pausar (Espacio)"
+msgstr "Play or pause (Space)"
+
+#: src/app.c:1900
+msgid "calidad por cuadro"
+msgstr "quality per frame"
+
+#: src/app.c:1900
+msgid "calidad ordenada"
+msgstr "sorted quality"
+
+#: src/app.c:1900
+msgid "deriva del planeta"
+msgstr "planet drift"
+
+#: src/app.c:1934
+msgid "Cancelar (Esc)"
+msgstr "Cancel (Esc)"
+
+#: src/app.c:1971
+msgid "Leyendo las preferencias…"
+msgstr "Reading the preferences…"
+
+#: src/app.c:1974
+msgid "Armando la ventana…"
+msgstr "Building the window…"
+
+#: src/app.c:1982
+msgid "Leyendo las fichas de los apilados…"
+msgstr "Reading the stack cards…"
+
+#: src/app.c:1991
+#, c-format
+msgid "Planetographia %s — F1 muestra las teclas"
+msgstr "Planetographia %s — F1 shows the keys"
+
+#: src/cli.c:30
+#, c-format
+msgid ""
+"Uso:\n"
+"  planetographia [VIDEO]                 la ventana (y abre el video)\n"
+"  planetographia --info VIDEO            qué es el video\n"
+"  planetographia --stack VIDEO [opciones] apilar sin ventana\n"
+"  planetographia --cards                 lista de las fichas guardadas\n"
+"\n"
+"Opciones de --stack:\n"
+"  --keep P          quedarse con el P %% de los mejores cuadros (25)\n"
+"  --frames N        o con los N mejores\n"
+"  --roi N           lado de la ventana en px (automático)\n"
+"  --quality Q       laplace, gradient o brenner\n"
+"  --align A         centroid o phase (centroide + correlación de fase)\n"
+"  --ref R           best, mean (promedio de los 10 mejores) o el número de "
+"un cuadro\n"
+"  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
+"  --no-weight       sin pesar por calidad\n"
+"  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
+"  --tiff ARCHIVO    TIFF de 16 bits\n"
+"  --png ARCHIVO     PNG de 8 bits\n"
+"  --card PLANETA    guardar también como ficha (Júpiter, Saturno, Marte…)\n"
+"  --tags \"a, b\"     etiquetas de la ficha\n"
+"  --data DIR        carpeta de las fichas\n"
+msgstr ""
+"Usage:\n"
+"  planetographia [VIDEO]                 the window (and opens the video)\n"
+"  planetographia --info VIDEO            what the video is\n"
+"  planetographia --stack VIDEO [options] stack without a window\n"
+"  planetographia --cards                 list of the saved cards\n"
+"\n"
+"--stack options:\n"
+"  --keep P          keep the best P %% of the frames (25)\n"
+"  --frames N        or the best N\n"
+"  --roi N           side of the window in px (automatic)\n"
+"  --quality Q       laplace, gradient or brenner\n"
+"  --align A         centroid or phase (centroid + phase correlation)\n"
+"  --ref R           best, mean (mean of the 10 best) or a frame number\n"
+"  --cfa M           mosaic: mono, RGGB, GRBG, GBRG, BGGR\n"
+"  --no-weight       do not weight by quality\n"
+"  -o FILE.fits      the stack as a 32-bit FITS\n"
+"  --tiff FILE       16-bit TIFF\n"
+"  --png FILE        8-bit PNG\n"
+"  --card PLANET     also save as a card (Júpiter, Saturno, Marte…)\n"
+"  --tags \"a, b\"     tags of the card\n"
+"  --data DIR        folder of the cards\n"
+
+#: src/cli.c:70
+#, c-format
+msgid "%.2f cuadros por segundo, %.1f s\n"
+msgstr "%.2f frames per second, %.1f s\n"
+
+#: src/cli.c:72
+#, c-format
+msgid "inicio: %s UTC\n"
+msgstr "start: %s UTC\n"
+
+#: src/cli.c:73
+#, c-format
+msgid "observador: %s\n"
+msgstr "observer: %s\n"
+
+#: src/cli.c:74
+#, c-format
+msgid "cámara: %s\n"
+msgstr "camera: %s\n"
+
+#: src/cli.c:75
+#, c-format
+msgid "telescopio: %s\n"
+msgstr "telescope: %s\n"
+
+#: src/cli.c:135
+#, c-format
+msgid ""
+"%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"
+msgstr ""
+"%d frames, %d with no planet, %d at the edge; stacking %d (%d px window)\n"
+
+#: src/cli.c:173
+#, c-format
+msgid "ficha %s\n"
+msgstr "card %s\n"
+
+#: src/cli.c:176
+#, c-format
+msgid "(sin -o, --tiff, --png ni --card: no se guardó nada)\n"
+msgstr "(no -o, --tiff, --png or --card: nothing was saved)\n"
+
+#: src/dialogs.c:49
+msgid "Preferencias"
+msgstr "Preferences"
+
+#: src/dialogs.c:56
+msgid "Observador:"
+msgstr "Observer:"
+
+#: src/dialogs.c:58
+msgid "Mostrar la _presentación al iniciar"
+msgstr "Show the _splash screen at start-up"
+
+#: src/dialogs.c:60
+msgid "Tema «Clásico _Unix» (Motif / NeXT)"
+msgstr "“Classic _Unix” theme (Motif / NeXT)"
+
+#: src/dialogs.c:62 src/i18n.c:128
+msgid "Idioma:"
+msgstr "Language:"
+
+#: src/dialogs.c:63
+#, c-format
+msgid ""
+"<small>Las fichas de los apilados están en\n"
+"%s/stacks\n"
+"El idioma es el mismo para todas las apps de Sculptor Astro Soft.</small>"
+msgstr ""
+"<small>The stack cards are in\n"
+"%s/stacks\n"
+"The language is the same for all the Sculptor Astro Soft apps.</small>"
+
+#: src/dialogs.c:87
+msgid "abrir un video (SER, AVI) o una secuencia de imágenes"
+msgstr "open a video (SER, AVI) or a sequence of images"
+
+#: src/dialogs.c:88
+msgid "vista Video / Resultado"
+msgstr "Video / Result view"
+
+#: src/dialogs.c:89
+msgid "Espacio"
+msgstr "Space"
+
+#: src/dialogs.c:89
+msgid "reproducir o pausar el video"
+msgstr "play or pause the video"
+
+#: src/dialogs.c:90
+msgid "← / →"
+msgstr "← / →"
+
+#: src/dialogs.c:90
+msgid "cuadro anterior / siguiente"
+msgstr "previous / next frame"
+
+#: src/dialogs.c:91
+msgid "RePág / AvPág"
+msgstr "PgUp / PgDn"
+
+#: src/dialogs.c:91
+msgid "50 cuadros atrás / adelante"
+msgstr "50 frames back / forward"
+
+#: src/dialogs.c:92
+msgid "Inicio / Fin"
+msgstr "Home / End"
+
+#: src/dialogs.c:92
+msgid "primer / último cuadro"
+msgstr "first / last frame"
+
+#: src/dialogs.c:93
+msgid "ir al mejor cuadro"
+msgstr "go to the best frame"
+
+#: src/dialogs.c:94
+msgid "medir la calidad de todos los cuadros"
+msgstr "measure the quality of every frame"
+
+#: src/dialogs.c:95
+msgid "descartar o recuperar el cuadro actual"
+msgstr "reject or restore the current frame"
+
+#: src/dialogs.c:96
+msgid "usar el cuadro actual como referencia"
+msgstr "use the current frame as the reference"
+
+#: src/dialogs.c:97
+msgid "Intro"
+msgstr "Enter"
+
+#: src/dialogs.c:97
+msgid "apilar"
+msgstr "stack"
+
+#: src/dialogs.c:98
+msgid "gráfico: calidad, calidad ordenada, deriva"
+msgstr "graph: quality, sorted quality, drift"
+
+#: src/dialogs.c:99
+msgid "guardar el resultado como ficha"
+msgstr "save the result as a card"
+
+#: src/dialogs.c:100
+msgid "acercar / alejar / todo; la rueda también acerca"
+msgstr "zoom in / out / all; the wheel zooms too"
+
+#: src/dialogs.c:101
+msgid "clic en el gráfico"
+msgstr "click on the graph"
+
+#: src/dialogs.c:101
+msgid "ir a ese cuadro"
+msgstr "go to that frame"
+
+#: src/dialogs.c:102
+msgid "V / F12"
+msgstr "V / F12"
+
+#: src/dialogs.c:102
+msgid "visión nocturna"
+msgstr "night vision"
+
+#: src/dialogs.c:102
+msgid "P / F11"
+msgstr "P / F11"
+
+#: src/dialogs.c:102
+msgid "pantalla completa"
+msgstr "full screen"
+
+#: src/dialogs.c:103
+msgid "Esc"
+msgstr "Esc"
+
+#: src/dialogs.c:103
+msgid "cancelar lo que se está calculando, o salir de la pantalla completa"
+msgstr "cancel the calculation, or leave full screen"
+
+#: src/dialogs.c:103
+msgid "salir"
+msgstr "quit"
+
+#: src/dialogs.c:108
+msgid ""
+"\n"
+"Las teclas de una letra no actúan mientras se escribe en un campo."
+msgstr ""
+"\n"
+"One-letter keys do nothing while you type in a field."
+
+#: src/dialogs.c:110
+msgid "Teclas"
+msgstr "Keys"
+
+#: src/dialogs.c:120
+#, c-format
+msgid ""
+"Sculptor Planetographia %s\n"
+"Planetary video stacking, wavelet sharpening and colour processing\n"
+"\n"
+"Apilado de videos planetarios: calidad de cada cuadro, descarte de los "
+"malos, alineado, apilado y fichas de los resultados.\n"
+"\n"
+"Sculptor Astro Soft · suite Sculptor Observatorium · software libre, GPL v3 "
+"o posterior.\n"
+"Núcleo FITS y FFT de Photometria."
+msgstr ""
+"Sculptor Planetographia %s\n"
+"Planetary video stacking, wavelet sharpening and colour processing\n"
+"\n"
+"Stacking of planetary videos: quality of each frame, rejection of the bad "
+"ones, alignment, stacking and cards for the results.\n"
+"\n"
+"Sculptor Astro Soft · Sculptor Observatorium suite · free software, GPL v3 "
+"or later.\n"
+"FITS and FFT core from Photometria."
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr "Automatic (the system's)"
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"The language of all the Sculptor Astro Soft applications. It takes effect "
+"when they are opened again."
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
+msgstr ""
+"The new language will show when the Sculptor Astro Soft applications are "
+"opened again."
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr "Language"
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr "_OK"
+
+#: src/imgio.c:18
+#, c-format
+msgid "no se pudo leer %s: %s"
+msgstr "could not read %s: %s"
+
+#: src/imgio.c:115
+#, c-format
+msgid "no se pudo guardar %s: %s"
+msgstr "could not save %s: %s"
+
+#: src/splash.c:166
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr "version %s · free software, GPL v3"
+
+#: src/splash.c:217
+#, c-format
+msgid "Iniciando…"
+msgstr "Starting…"
+
+#: src/splash.c:234
+msgid "Listo."
+msgstr "Ready."
