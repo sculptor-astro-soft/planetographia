@@ -153,6 +153,9 @@ static void read_params(App *a)
     p->ref = (PgRef)gtk_combo_box_get_active(GTK_COMBO_BOX(a->ref_combo));
     p->ref_n = (int)spin_get(a->refn_spin);
     p->weight = toggle_get(a->weight_check);
+    p->mode = gtk_combo_box_get_active(GTK_COMBO_BOX(a->mode_combo)) == 1 ? PG_MODE_SURFACE : PG_MODE_DISC;
+    p->ap_size = (int)spin_get(a->ap_spin);
+    p->mono = toggle_get(a->mono_check);
     p->interp = gtk_combo_box_get_active(GTK_COMBO_BOX(a->interp_combo)) == 1 ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS;
     static const double ZF[] = { 1, 1.5, 2, 3 };
     int dzi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->drizzle_combo)), rsi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->resample_combo));
@@ -186,6 +189,13 @@ static void params_to_ui(App *a)
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->ref_combo), p->ref == PG_REF_FRAME ? PG_REF_BEST_N : p->ref);
     spin_set(a->refn_spin, p->ref_n);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->weight_check), p->weight);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->mode_combo), p->mode == PG_MODE_SURFACE);
+    spin_set(a->ap_spin, p->ap_size);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->mono_check), p->mono);
+    gtk_widget_set_sensitive(a->ap_spin, p->mode == PG_MODE_SURFACE);
+    int tk = 0;
+    for (int k = 0; k < pg_planet_count(); k++) if (!strcmp(PG_PLANETS[k], a->st.target)) tk = k;
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->target_combo), a->st.target[0] ? tk : pg_planet_count() - 1);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->interp_combo), p->interp == PG_INTERP_BILINEAR ? 1 : 0);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->drizzle_combo), p->drizzle >= 2.5 ? 3 : p->drizzle >= 1.75 ? 2 : p->drizzle > 1.01 ? 1 : 0);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->resample_combo),
@@ -497,7 +507,26 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
         cairo_restore(cr);
     }
     char t[200];
-    if (a->view == VIEW_VIDEO && a->video) {
+    if (a->view == VIEW_VIDEO && a->video && a->analysed && a->surf.nt && a->st.p.mode == PG_MODE_SURFACE) {
+        /* Superficie: los puntos de alineado con detalle, corridos con el cuadro. */
+        const PgFrameInfo *f = &a->fi[a->cur];
+        if (f->flags & PG_F_USER) ink(a, cr, 0.9, 0.2, 0.15, 0.7);
+        else if (f->flags & PG_F_USED) ink(a, cr, 0.2, 0.8, 0.3, 0.7);
+        else ink(a, cr, 0.4, 0.7, 1.0, 0.6);
+        cairo_set_line_width(cr, 1);
+        double h = a->surf.ap / 4.0 * a->zoom;
+        for (int c = 0; c < a->surf.nc; c++) {
+            if (a->surf.cflat[c]) continue;
+            int x, y;
+            pg_surface_ap(&a->surf, c, &x, &y);
+            double sx, sy;
+            img_to_screen(a, x + f->dx, y + f->dy, &sx, &sy);
+            cairo_rectangle(cr, sx - h, sy - h, 2 * h, 2 * h);
+        }
+        cairo_stroke(cr);
+        if (f->flags & PG_F_USER) { ink(a, cr, 0.95, 0.25, 0.2, 1); draw_text(cr, 12, al.height - 14, _("DESCARTADO"), 15); }
+        snprintf(t, sizeof t, _("cuadro %d de %d"), a->cur + 1, a->nframes);
+    } else if (a->view == VIEW_VIDEO && a->video) {
         /* La ventana de recorte y el centroide. */
         const PgFrameInfo *f = a->analysed ? &a->fi[a->cur] : NULL;
         double cx = NAN, cy = NAN;
@@ -935,6 +964,7 @@ static void open_video(App *a, const char *path)
     if (a->video) pg_video_close(a->video);
     a->video = v;
     free(a->fi);
+    pg_surface_free(&a->surf);
     a->nframes = pg_video_frames(v);
     a->fi = calloc((size_t)a->nframes, sizeof *a->fi);
     a->analysed = 0;
@@ -1581,6 +1611,38 @@ static gboolean grid_idle(App *a) { color_grid(a); return FALSE; }
 
 /* ---------- medir, apilar ---------- */
 
+/* Otro objetivo: sus parámetros (los últimos usados, o los de fábrica) y el planeta de la ficha. */
+static void on_target(GtkWidget *w, App *a)
+{
+    (void)w;
+    if (a->filling) return;
+    int k = gtk_combo_box_get_active(GTK_COMBO_BOX(a->target_combo));
+    if (k < 0 || k >= pg_planet_count()) return;
+    int old_mode = a->st.p.mode;
+    read_params(a);
+    snprintf(a->st.target, sizeof a->st.target, "%s", PG_PLANETS[k]);
+    settings_target_load(a->st.target, &a->st.p);
+    params_to_ui(a);
+    a->filling++;
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->planet_combo), k);
+    a->filling--;
+    spin_set(a->target_spin, 100 * pg_planet_brightness(PG_PLANETS[k]));
+    if (a->st.p.mode != old_mode) { a->analysed = 0; refresh_labels(a); }
+    settings_save(&a->st);
+    status(a, _("Objetivo: %s, %s."), _(PG_PLANETS[k]), a->st.p.mode == PG_MODE_SURFACE ? _("superficie con puntos de alineado") : _("disco"));
+}
+
+static void on_mode(GtkWidget *w, App *a)
+{
+    (void)w;
+    if (a->filling) return;
+    read_params(a);
+    gtk_widget_set_sensitive(a->ap_spin, a->st.p.mode == PG_MODE_SURFACE);
+    a->analysed = 0;
+    refresh_labels(a);
+    gtk_widget_queue_draw(a->area);
+}
+
 static void analyze(App *a)
 {
     if (!a->video || a->busy) return;
@@ -1588,16 +1650,25 @@ static void analyze(App *a)
     read_params(a);
     set_busy(a, 1);
     char msg[512];
-    int roi = pg_analyze(a->video, &a->st.p, a->fi, on_progress, a, msg, sizeof msg);
+    pg_surface_free(&a->surf);
+    int roi = a->st.p.mode == PG_MODE_SURFACE ? pg_surface_analyze(a->video, &a->st.p, a->fi, &a->surf, on_progress, a, msg, sizeof msg)
+                                              : pg_analyze(a->video, &a->st.p, a->fi, on_progress, a, msg, sizeof msg);
     set_busy(a, 0);
     if (roi < 0) { status(a, _("Medición: %s"), msg); return; }
+    if (a->st.p.mode == PG_MODE_SURFACE) roi = a->surf.ap;
     a->roi = roi;
     a->analysed = 1;
     reselect(a);
     int best = -1;
     for (int i = 0; i < a->nframes; i++)
         if (!(a->fi[i].flags & PG_F_EMPTY) && (best < 0 || a->fi[i].q > a->fi[best].q)) best = i;
-    status(a, _("Calidad medida en %d cuadros; el mejor es el %d. Intro apila."), a->nframes, best + 1);
+    int lost = 0;
+    for (int i = 0; i < a->nframes; i++) if (a->fi[i].flags & (PG_F_EMPTY | PG_F_EDGE)) lost++;
+    if (a->st.p.mode == PG_MODE_DISC && lost > a->nframes / 2)
+        status(a, _("En %d de %d cuadros no hay un disco entero: si el objeto llena el cuadro (Sol, Luna), elegir el modo "
+                    "superficie en Calidad."), lost, a->nframes);
+    else
+        status(a, _("Calidad medida en %d cuadros; el mejor es el %d. Intro apila."), a->nframes, best + 1);
     load_frame(a, a->cur);
     settings_save(&a->st);
 }
@@ -1613,8 +1684,11 @@ static void stack(App *a)
     char msg[512];
     PmImage *res = NULL, *noise = NULL;
     clock_t t0 = clock();
-    int r = pg_stack_noise(a->video, &a->st.p, a->roi, a->fi, &res, &noise, on_progress, a, msg, sizeof msg);
+    int r = a->st.p.mode == PG_MODE_SURFACE && a->surf.nt
+          ? pg_surface_stack(a->video, &a->st.p, a->fi, &a->surf, &res, &noise, on_progress, a, msg, sizeof msg)
+          : pg_stack_noise(a->video, &a->st.p, a->roi, a->fi, &res, &noise, on_progress, a, msg, sizeof msg);
     set_busy(a, 0);
+    if (!r) settings_target_save(a->st.target, &a->st.p);
     if (r || !res) { status(a, _("Apilado: %s"), msg); return; }
     a->upscale = a->st.p.drizzle > 1.01 ? a->st.p.drizzle : 1;
     if (a->st.resample > 1.01) {
@@ -2309,6 +2383,22 @@ static void build_right(App *a)
 
     /* Calidad */
     v = page(a->right_nb, _("Calidad"));
+    t = gtk_table_new(4, 2, FALSE);
+    a->target_combo = trow(t, 0, _("Objetivo:"), combo(PG_PLANETS, pg_planet_count(), 1));
+    gtk_widget_set_tooltip_text(a->target_combo, _("Cada objetivo recuerda los últimos parámetros con que se apiló. "
+                                                   "Sol y Luna empiezan en superficie, con puntos de alineado"));
+    static const char *MD[] = { N_("disco (planeta)"), N_("superficie (puntos)") };
+    a->mode_combo = trow(t, 1, _("Modo:"), combo(MD, 2, 1));
+    gtk_widget_set_tooltip_text(a->mode_combo, _("Disco: se centra el planeta y se alinea entero. Superficie: el objeto llena "
+                                                 "el cuadro (Sol, Luna); cada zona se alinea por su cuenta con puntos de "
+                                                 "alineado y se queda con sus mejores cuadros, como AutoStakkert"));
+    a->ap_spin = trow(t, 2, _("Punto de alineado (px):"), spin(48, 600, 8, 0));
+    a->mono_check = gtk_check_button_new_with_label(_("Solo el brillo (un plano)"));
+    gtk_widget_set_tooltip_text(a->mono_check, _("Apilar solo la luminancia: el Sol en continuo o en luz blanca, la Luna. "
+                                                 "Gasta un tercio de memoria"));
+    gtk_widget_set_can_focus(a->mono_check, FALSE);
+    gtk_table_attach(GTK_TABLE(t), a->mono_check, 0, 2, 3, 4, GTK_FILL, GTK_FILL, 2, 2);
+    gtk_box_pack_start(GTK_BOX(v), frame_box(_("Objetivo"), t), FALSE, FALSE, 0);
     t = gtk_table_new(5, 2, FALSE);
     a->roi_spin = trow(t, 0, _("Ventana (px, 0 auto):"), spin(0, 4096, 16, 0));
     a->track_check = gtk_check_button_new_with_label(_("Seguir al planeta en cada cuadro"));
@@ -2621,6 +2711,10 @@ static void build_right(App *a)
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         CONNECT(a->wl_scale[k], "value-changed", on_enh_param);
         if (k == 0) {
+            CONNECT(a->target_combo, "changed", on_target);
+            CONNECT(a->mode_combo, "changed", on_mode);
+            CONNECT(a->ap_spin, "value-changed", on_mode);
+            CONNECT(a->mono_check, "toggled", on_select_param);
             CONNECT(a->usm_r_spin, "value-changed", on_enh_param);
             CONNECT(a->usm_a_spin, "value-changed", on_enh_param);
             CONNECT(a->usm_t_spin, "value-changed", on_enh_param);
@@ -2846,6 +2940,7 @@ int main(int argc, char **argv)
     a->fit = 1;
     a->zoom = 1;
     settings_load(&a->st);
+    if (a->st.target[0]) settings_target_load(a->st.target, &a->st.p);
     a->hint_bold = a->st.hint_bold;
     a->upscale = 1;
     gtk_init(&argc, &argv);

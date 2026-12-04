@@ -74,6 +74,52 @@ Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escrit
   (elipse llena: semieje = 2√λ) contra el diámetro aparente ecuatorial que pone el usuario. En la 0.2, el diámetro
   sale de la efeméride (núcleo de Ephemerides).
 
+### Superficie con puntos de alineado (core/surface.c, 4-dic-2026)
+
+Para el Sol a f/15 (un cuadro de la SV205 cubre ~13′ × 9′ de un disco de 32′), la Luna o un planeta grande: no
+hay disco que centrar y el seeing deforma cada zona distinto. Como el modo «Surface» de AutoStakkert:
+
+1. **Primera pasada** (`pg_surface_analyze`): por cuadro, el corrimiento global contra el primero (correlación
+   de fase en la luminancia reducida ×4, ventana de hasta 512, siguiendo la deriva) y la nitidez de cada celda
+   de una grilla de paso ap/2 (energía del gradiente sobre el brillo², en la reducida ×2). Las celdas más oscuras
+   que `ap_min_bright` × la mediana (fuera del limbo) quedan «sin detalle».
+2. **Referencia**: el promedio de los 20 mejores cuadros globales, corridos por su desplazamiento.
+3. **Segunda pasada** (`pg_surface_stack`): en cada cuadro, el corrimiento de cada punto de alineado (paso ap):
+   correlación de fase en la reducida ×4 (ventana de 64 para ap 200) y después Lucas-Kanade a resolución completa
+   (128 × 128, tres vueltas); si el pico es flojo, el global. Cada celda toma solo los cuadros donde ella está
+   entre el mejor `keep_pct` %, corta su ventana ap × ap con Lanczos-3 en el corrimiento interpolado entre los
+   puntos, y la suma pesada con un coseno² (las de celdas vecinas suman 1: sin costuras). Pares e impares por
+   separado para el ruido, como en el modo disco.
+4. Se recorta al rectángulo donde todo recibió peso.
+
+Memoria con 3264 × 2160 en un plano (`mono`): ~350 MB. Tiempo: 609 cuadros BMP de 21 MB en ~5,5 min (AutoStakkert
+tardó ~7 min en el mismo video del usuario).
+
+**Video del usuario: Sol en continuo de Baader** (609 cuadros, 50 %, puntos de 200 px como los suyos):
+
+- En la mancha, la potencia por banda contra AutoStakkert (mismo 50 %, 6 puntos) da 1,08 · 1,15 · 0,97 de 0,02 a
+  0,15 c/px: lo mismo. Más arriba (0,15–0,3), AutoStakkert tiene más potencia, pero es ruido (la S/R medida ahí es
+  < 1) y, en las zonas quietas, los escalones de su PNG: AutoStakkert deja la fotósfera en planos de pocos
+  niveles, nuestro apilado conserva 11,4 bits útiles (un cuadro: 7,2).
+- Puntos de 200 px contra uno de 800 (casi alinear todo junto), 200 cuadros: +12 a +40 % de amplitud de 0,05 a
+  0,15 c/px en la mancha, +15 a +20 % en las zonas quietas. Puntos de 100 px dan lo mismo que 200.
+- Realce: las capas lineales de 1–6 px del final de RegiStax del usuario dan 3,1 · 2,8 · 2,2 · 1,8 · 1,6 · 1,5 sobre
+  el apilado; la pista al límite (con el enfoque final) da 1,6 · 2,4 · 2,2 · 1,9 · 1,7 · 1,6: igual de la capa 2 a
+  la 6, la capa 1 más baja (su S/R es 1,8).
+- Los niveles automáticos dejan el negro en 0 cuando el «fondo» es brillante (el objeto llena la imagen): antes
+  subían el negro hasta la fotósfera y las manchas quedaban en negro puro.
+
+**Objetivos**: cada objetivo (los de la lista de planetas de la ficha, con Sol y Luna) tiene parámetros de fábrica
+(`pg_params_for_target`: Sol en superficie, puntos de 200 px, un plano, 50 %; Luna en superficie, 150 px, 25 %;
+planetas en disco, 25 %) y la ventana recuerda los últimos usados con cada uno (`objetivos.ini`, grupo
+`objetivo <nombre>`). En la línea de comandos: `--target Sol`, `--surface`, `--ap`, `--mono`, `--min-bright`.
+
+**Para Heliographia**: el motor de apilado no depende de la ventana. Copiar tal cual `core/video.{c,h}`,
+`core/stack.{c,h}`, `core/surface.{c,h}`, `core/fft.{c,h}` y, para el realce, `core/enhance.{c,h}` (con el núcleo
+de imágenes que ya comparten: `image`, `fits`, `bmp`, `load`, `stats`). Uso: `pg_video_open` →
+`pg_params_default` + `pg_params_for_target("Sol")` → `pg_surface_analyze` → `pg_surface_stack` → `pg_wavelet_hint`
+/ `pg_enhance_apply`. Las mejoras se hacen en Planetographia y se vuelven a copiar.
+
 ## 5. Realce y la pista de las wavelets (core/enhance.c)
 
 El apilado no se toca: el realce es una **receta** (texto `wl=…;dn=…;gamma=…`) que se guarda en la ficha y se

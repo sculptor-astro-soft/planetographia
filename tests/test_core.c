@@ -4,6 +4,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "../core/video.h"
 #include "../core/stack.h"
+#include "../core/surface.h"
 #include "../core/output.h"
 #include "../core/fits.h"
 #include "../core/load.h"
@@ -549,6 +550,82 @@ static void test_habits(const char *dir)
     CHECK(n == 2 && fabs(avg.gain[0] - 4) < 1e-9, "ficha vuelta a guardar no cuenta dos veces (%d, %.1f)", n, avg.gain[0]);
 }
 
+
+/* Superficie: un campo con textura (granulación y una mancha) que el seeing deforma distinto en cada zona.
+ * Con puntos de alineado chicos el apilado sale más nítido que con uno solo para todo el campo. */
+static void test_surface(const char *dir)
+{
+    char p[512];
+    snprintf(p, sizeof p, "%s/sol.ser", dir);
+    int w = 384, h = 256, n = 60, W = 448, H = 320;
+    float *T = malloc(sizeof(float) * W * H), *fr = malloc(sizeof(float) * w * h);
+    for (int i = 0; i < W * H; i++) T[i] = 1000;
+    for (int b = 0; b < 900; b++) {
+        double bx = urand() * W, by = urand() * H, s2 = 2 + 3 * urand(), amp = 120 * (urand() - 0.5);
+        for (int y = (int)(by - 3 * s2); y <= by + 3 * s2; y++)
+            for (int x = (int)(bx - 3 * s2); x <= bx + 3 * s2; x++)
+                if (x >= 0 && y >= 0 && x < W && y < H) T[y * W + x] += (float)(amp * exp(-((x - bx) * (x - bx) + (y - by) * (y - by)) / (2 * s2 * s2)));
+    }
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            double r2 = (x - 260.0) * (x - 260.0) + (y - 150.0) * (y - 150.0);
+            T[y * W + x] *= (float)(1 - 0.7 * exp(-r2 / (2 * 12.0 * 12.0)));
+        }
+    PgSerWriter *s = pg_ser_create(p, w, h, PG_CFA_MONO, 16, "", "", "", NULL, 0);
+    for (int k = 0; k < n; k++) {
+        double gx = k ? 6 * (urand() - 0.5) * 2 : 0, gy = k ? 6 * (urand() - 0.5) * 2 : 0;
+        double ph = urand() * 6.283, amp = k ? 4.0 : 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double sx = 32 + x + gx + amp * sin(6.283 * x / 384.0 + ph), sy = 32 + y + gy + amp * cos(6.283 * y / 256.0 + ph);
+                int x0 = (int)floor(sx), y0 = (int)floor(sy);
+                double fx = sx - x0, fy = sy - y0;
+                const float *q = T + y0 * W + x0;
+                fr[y * w + x] = (float)((1 - fy) * ((1 - fx) * q[0] + fx * q[1]) + fy * ((1 - fx) * q[W] + fx * q[W + 1]) + 8 * grand());
+            }
+        pg_ser_add(s, fr, 2461000.5 + k / 30.0 / 86400.0);
+    }
+    pg_ser_finish(s);
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir el video de superficie: %s", msg);
+    if (!v) { free(T); free(fr); return; }
+    PgParams pr;
+    pg_params_default(&pr);
+    pg_params_for_target("Sol", &pr);
+    CHECK(pr.mode == PG_MODE_SURFACE && pr.mono && pr.ap_size == 200, "el Sol viene en superficie, solo brillo, puntos de 200 px");
+    pr.ap_size = 64;
+    PgFrameInfo *fi = calloc((size_t)n, sizeof *fi);
+    PgSurface sf;
+    int nt = pg_surface_analyze(v, &pr, fi, &sf, NULL, NULL, msg, sizeof msg);
+    CHECK(nt > 0 && sf.nc == 6 * 4, "superficie: %d celdas, %d puntos de alineado (%s)", nt, sf.nc, nt < 0 ? msg : "");
+    double emax = 0;
+    for (int k = 1; k < n; k++) emax = fmax(emax, fabs(fi[k].dx) + fabs(fi[k].dy));
+    CHECK(emax > 1 && emax < 22, "corrimiento global medido (hasta %.1f px)", emax);
+    PmImage *a = NULL, *nz = NULL, *b = NULL;
+    int r1 = pg_surface_stack(v, &pr, fi, &sf, &a, &nz, NULL, NULL, msg, sizeof msg);
+    pg_surface_free(&sf);
+    pr.ap_size = 248;   /* un solo punto: casi como alinear todo junto */
+    nt = pg_surface_analyze(v, &pr, fi, &sf, NULL, NULL, msg, sizeof msg);
+    int r2 = pg_surface_stack(v, &pr, fi, &sf, &b, NULL, NULL, NULL, msg, sizeof msg);
+    pg_surface_free(&sf);
+    CHECK(!r1 && !r2 && a && b && nz && a->nchan == 1, "apilado de superficie (%s)", msg);
+    if (a && b) {
+        int m = 120;
+        double sa = 0, sb = 0;
+        for (int y = 0; y < m; y++)
+            for (int x = 0; x < m; x++) {
+                const float *pa = a->data + (size_t)(y + 60) * a->w + x + 120, *pb = b->data + (size_t)(y + 60) * b->w + x + 120;
+                double la = 4 * pa[0] - pa[-1] - pa[1] - pa[-a->w] - pa[a->w], lb = 4 * pb[0] - pb[-1] - pb[1] - pb[-b->w] - pb[b->w];
+                sa += la * la; sb += lb * lb;
+            }
+        CHECK(sa > 1.06 * sb, "puntos de alineado chicos: más nítido que uno solo (%.3g contra %.3g)", sa, sb);
+    }
+    pm_image_free(a); pm_image_free(b); pm_image_free(nz);
+    free(fi); free(T); free(fr);
+    pg_video_close(v);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/pgtestXXXXXX";
@@ -562,6 +639,7 @@ int main(void)
     test_scale();
     test_enhance();
     test_pipeline(dir);
+    test_surface(dir);
     test_habits(dir);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     char cmd[600];

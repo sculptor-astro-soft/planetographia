@@ -22,6 +22,7 @@ typedef struct {
     PgParams p;             /* los últimos parámetros de apilado */
     double resample;        /* ampliar el apilado con Lanczos (1: no) */
     int    hint_bold;       /* la pista de las wavelets: 0 prudente, 1 al límite */
+    char   target[40];      /* el objetivo elegido (Júpiter, Sol…): sus parámetros se recuerdan aparte */
 } Settings;
 
 void settings_default(Settings *s);
@@ -33,4 +34,8 @@ void settings_save(const Settings *s);
  * /proc/curproc/exe en los BSD) o DATADIR. */
 const char *app_datadir(void);
 
+/* Los últimos parámetros de apilado usados con un objetivo (grupo «objetivo <nombre>»); si nunca se apiló
+ * ese objetivo, los de fábrica (pg_params_for_target). */
+void settings_target_load(const char *target, PgParams *p);
+void settings_target_save(const char *target, const PgParams *p);
 #endif

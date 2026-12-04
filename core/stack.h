@@ -48,7 +48,13 @@ typedef struct {
     int    interp;       /* corrimiento subpíxel al apilar: PG_INTERP_BILINEAR o PG_INTERP_LANCZOS */
     double drizzle;      /* 1: sin drizzle; 1.5, 2 o 3: el apilado sale esa cantidad de veces más grande */
     double drop;         /* drizzle: lado de la gota en píxeles de entrada (0,3–1; «pixfrac») */
+    int    mode;         /* PG_MODE_DISC (planeta: se centra el disco) o PG_MODE_SURFACE (puntos de alineado) */
+    int    ap_size;      /* superficie: lado de la ventana de cada punto de alineado (px) */
+    double ap_min_bright;/* superficie: celdas más oscuras que esto × la mediana no tienen detalle (0,5) */
+    int    mono;         /* apilar solo la luminancia (Sol en continuo, Luna): un plano */
 } PgParams;
+
+enum { PG_MODE_DISC = 0, PG_MODE_SURFACE = 1 };
 
 enum { PG_INTERP_BILINEAR = 0, PG_INTERP_LANCZOS = 1 };
 
@@ -67,6 +73,11 @@ typedef struct {
 typedef int (*PgProgress)(int k, int n, const char *what, void *data);
 
 void pg_params_default(PgParams *p);
+/* Los parámetros de fábrica para un objetivo (clave en español: «Júpiter», «Sol», «Luna»…): los planetas,
+ * disco y el mejor 25 %; el Sol, superficie con puntos de alineado de 200 px, solo luminancia y el mejor 50 %
+ * (como AutoStakkert para manchas en luz blanca o continuo); la Luna, superficie con puntos de 150 px.
+ * Cambia solo lo que depende del objetivo; el resto de p queda como está. */
+void pg_params_for_target(const char *target, PgParams *p);
 const char *pg_quality_name(PgQuality q);
 const char *pg_align_name(PgAlign a);
 const char *pg_ref_name(PgRef r);

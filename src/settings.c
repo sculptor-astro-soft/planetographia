@@ -93,6 +93,8 @@ void settings_load(Settings *s)
         q->drop = getd(k, "apilado", "drop", q->drop);
         s->resample = getd(k, "apilado", "resample", s->resample);
         s->hint_bold = geti(k, "realce", "hint_bold", s->hint_bold);
+        char *tg = g_key_file_get_string(k, "apilado", "target", NULL);
+        if (tg) { snprintf(s->target, sizeof s->target, "%s", tg); g_free(tg); }
         if (q->drizzle < 1 || q->drizzle > 3) q->drizzle = 1;
         if (s->resample < 1 || s->resample > 3) s->resample = 1;
         if ((unsigned)q->quality >= PG_Q_COUNT) q->quality = PG_Q_LAPLACE;
@@ -140,6 +142,7 @@ void settings_save(const Settings *s)
     g_key_file_set_double(k, "apilado", "drop", q->drop);
     g_key_file_set_double(k, "apilado", "resample", s->resample);
     g_key_file_set_integer(k, "realce", "hint_bold", s->hint_bold);
+    g_key_file_set_string(k, "apilado", "target", s->target);
     gsize len;
     char *data = g_key_file_to_data(k, &len, NULL);
     g_file_set_contents(p, data, (gssize)len, NULL);
@@ -187,4 +190,70 @@ const char *app_datadir(void)
     if (has_data("data")) { snprintf(dir, sizeof dir, "data"); return dir; }
     snprintf(dir, sizeof dir, "%s", DATADIR);
     return dir;
+}
+
+/* ---------- parámetros por objetivo ---------- */
+
+static GKeyFile *target_file(char *path, size_t n)
+{
+    char *dir = g_build_filename(g_get_user_config_dir(), "planetographia", NULL);
+    g_mkdir_with_parents(dir, 0755);
+    snprintf(path, n, "%s/objetivos.ini", dir);
+    g_free(dir);
+    GKeyFile *k = g_key_file_new();
+    g_key_file_load_from_file(k, path, G_KEY_FILE_NONE, NULL);
+    return k;
+}
+
+void settings_target_load(const char *target, PgParams *p)
+{
+    pg_params_for_target(target, p);
+    if (!target || !target[0]) return;
+    char path[1024], grp[80];
+    GKeyFile *k = target_file(path, sizeof path);
+    snprintf(grp, sizeof grp, "objetivo %s", target);
+    if (g_key_file_has_group(k, grp)) {
+        p->mode = geti(k, grp, "mode", p->mode);
+        p->ap_size = geti(k, grp, "ap", p->ap_size);
+        p->ap_min_bright = getd(k, grp, "min_bright", p->ap_min_bright);
+        p->mono = geti(k, grp, "mono", p->mono);
+        p->by_count = geti(k, grp, "by_count", p->by_count);
+        p->keep_pct = getd(k, grp, "keep_pct", p->keep_pct);
+        p->keep_n = geti(k, grp, "keep_n", p->keep_n);
+        p->quality = (PgQuality)geti(k, grp, "quality", p->quality);
+        p->ref_n = geti(k, grp, "ref_n", p->ref_n);
+        p->interp = geti(k, grp, "interp", p->interp);
+        p->drizzle = getd(k, grp, "drizzle", p->drizzle);
+        p->weight = geti(k, grp, "weight", p->weight);
+        p->blur = getd(k, grp, "blur", p->blur);
+        if (p->drizzle < 1 || p->drizzle > 3) p->drizzle = 1;
+        if (p->quality < 0 || p->quality >= PG_Q_COUNT) p->quality = PG_Q_LAPLACE;
+    }
+    g_key_file_free(k);
+}
+
+void settings_target_save(const char *target, const PgParams *p)
+{
+    if (!target || !target[0]) return;
+    char path[1024], grp[80];
+    GKeyFile *k = target_file(path, sizeof path);
+    snprintf(grp, sizeof grp, "objetivo %s", target);
+    g_key_file_set_integer(k, grp, "mode", p->mode);
+    g_key_file_set_integer(k, grp, "ap", p->ap_size);
+    g_key_file_set_double(k, grp, "min_bright", p->ap_min_bright);
+    g_key_file_set_integer(k, grp, "mono", p->mono);
+    g_key_file_set_integer(k, grp, "by_count", p->by_count);
+    g_key_file_set_double(k, grp, "keep_pct", p->keep_pct);
+    g_key_file_set_integer(k, grp, "keep_n", p->keep_n);
+    g_key_file_set_integer(k, grp, "quality", p->quality);
+    g_key_file_set_integer(k, grp, "ref_n", p->ref_n);
+    g_key_file_set_integer(k, grp, "interp", p->interp);
+    g_key_file_set_double(k, grp, "drizzle", p->drizzle);
+    g_key_file_set_integer(k, grp, "weight", p->weight);
+    g_key_file_set_double(k, grp, "blur", p->blur);
+    gsize len;
+    char *data = g_key_file_to_data(k, &len, NULL);
+    if (data) g_file_set_contents(path, data, (gssize)len, NULL);
+    g_free(data);
+    g_key_file_free(k);
 }

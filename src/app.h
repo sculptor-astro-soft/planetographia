@@ -6,6 +6,7 @@
 #include <gtk/gtk.h>
 #include "../core/video.h"
 #include "../core/stack.h"
+#include "../core/surface.h"
 #include "../core/output.h"
 #include "../core/enhance.h"
 #include "settings.h"
@@ -50,6 +51,8 @@ typedef struct {
     Settings st;
     PgVideo *video;
     PgFrameInfo *fi;
+    PgSurface surf;                /* modo superficie: las celdas y los puntos de alineado */
+    GtkWidget *target_combo, *mode_combo, *ap_spin, *mono_check;
     int    nframes;
     int    analysed;        /* la primera pasada está hecha con los parámetros actuales */
     int    roi;             /* ventana usada en el análisis */

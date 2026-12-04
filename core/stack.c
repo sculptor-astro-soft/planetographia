@@ -29,6 +29,36 @@ void pg_params_default(PgParams *p)
     p->interp = PG_INTERP_LANCZOS;
     p->drizzle = 1;
     p->drop = 0.7;
+    p->mode = PG_MODE_DISC;
+    p->ap_size = 200;
+    p->ap_min_bright = 0.5;
+    p->mono = 0;
+}
+
+void pg_params_for_target(const char *target, PgParams *p)
+{
+    if (target && !strcmp(target, "Sol")) {
+        p->mode = PG_MODE_SURFACE;
+        p->ap_size = 200;
+        p->ap_min_bright = 0.5;
+        p->mono = 1;
+        p->by_count = 0;
+        p->keep_pct = 50;
+        p->ref_n = 20;
+    } else if (target && !strcmp(target, "Luna")) {
+        p->mode = PG_MODE_SURFACE;
+        p->ap_size = 150;
+        p->ap_min_bright = 0.25;
+        p->mono = 1;
+        p->by_count = 0;
+        p->keep_pct = 25;
+        p->ref_n = 20;
+    } else {
+        p->mode = PG_MODE_DISC;
+        p->mono = 0;
+        p->by_count = 0;
+        p->keep_pct = 25;
+    }
 }
 
 const char *pg_quality_name(PgQuality q)

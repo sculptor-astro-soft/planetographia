@@ -394,6 +394,9 @@ void pg_auto_levels(const PmImage *norm, double target, double *black, double *w
     pg_luminance(norm->data, norm->w, norm->h, norm->nchan, L);
     *black = percentile(L, np, 0.25);
     double top = percentile(L, np, 0.999);
+    /* Si el «fondo» es brillante, el objeto llena la imagen (Sol, Luna): no hay cielo negro que llevar a 0,
+     * y subir el negro hasta la fotósfera dejaría las manchas en negro puro. Negro en 0, lineal. */
+    if (*black > 0.3 * top) *black = 0;
     *white = *black + (top - *black) / target;
     if (*white <= *black + 1e-3) *white = *black + 1e-3;
     free(L);

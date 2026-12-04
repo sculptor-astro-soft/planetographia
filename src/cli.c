@@ -11,6 +11,7 @@
 #include "../core/load.h"
 #include "../core/output.h"
 #include "../core/stack.h"
+#include "../core/surface.h"
 #include "../core/video.h"
 
 #include <math.h>
@@ -51,6 +52,11 @@ static void usage(void)
              "  --interp I        corrimiento subpíxel: lanczos (por omisión) o bilinear\n"
              "  --drizzle F       drizzle: el apilado sale F veces más grande (1.5, 2, 3)\n"
              "  --drop D          lado de la gota del drizzle, en píxeles del cuadro (0.7)\n"
+             "  --target T        parámetros de fábrica del objetivo: Sol y Luna van en superficie (Júpiter, Sol…)\n"
+             "  --surface         modo superficie: puntos de alineado, cada zona con sus mejores cuadros\n"
+             "  --ap N            lado de cada punto de alineado en px (200; implica --surface)\n"
+             "  --min-bright F    superficie: zonas más oscuras que F × la mediana no tienen detalle (0.5)\n"
+             "  --mono            apilar solo el brillo (un plano)\n"
              "  --resample F      ampliar el apilado F veces con Lanczos-3 (también con --enhance)\n"
              "  --first N, --last N   solo esos cuadros (en el orden del video)\n"
              "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
@@ -287,6 +293,9 @@ static int cmd_stack(int argc, char **argv, const char *path)
     PgParams p = st.p;
     const char *out_fits = NULL, *out_tiff = NULL, *out_png = NULL, *planet = NULL, *tags = NULL;
     int cfa = -1;
+    /* --target primero: pone los parámetros de fábrica del objetivo; las demás opciones los cambian. */
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--target")) pg_params_for_target(argv[i + 1], &p);
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *b = i + 1 < argc ? argv[i + 1] : NULL;
         if (!strcmp(a, "--keep") && b) { p.by_count = 0; p.keep_pct = atof(b); i++; }
@@ -303,6 +312,11 @@ static int cmd_stack(int argc, char **argv, const char *path)
             i++;
         } else if (!strcmp(a, "--cfa") && b) { cfa = pg_cfa_parse(b); i++; }
         else if (!strcmp(a, "--no-weight")) p.weight = 0;
+        else if (!strcmp(a, "--target") && b) i++;
+        else if (!strcmp(a, "--surface")) p.mode = PG_MODE_SURFACE;
+        else if (!strcmp(a, "--ap") && b) { p.ap_size = atoi(b); p.mode = PG_MODE_SURFACE; i++; }
+        else if (!strcmp(a, "--min-bright") && b) { p.ap_min_bright = atof(b); i++; }
+        else if (!strcmp(a, "--mono")) p.mono = 1;
         else if (!strcmp(a, "--interp") && b) { p.interp = !strcasecmp(b, "bilinear") ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS; i++; }
         else if (!strcmp(a, "--drizzle") && b) { p.drizzle = atof(b); i++; }
         else if (!strcmp(a, "--drop") && b) { p.drop = atof(b); i++; }
@@ -320,13 +334,25 @@ static int cmd_stack(int argc, char **argv, const char *path)
     if (cfa >= 0) pg_video_set_cfa(v, (PgCfa)cfa);
     int n = pg_video_frames(v);
     PgFrameInfo *fi = calloc((size_t)n, sizeof *fi);
-    int roi = pg_analyze(v, &p, fi, progress, NULL, msg, sizeof msg);
+    PgSurface surf;
+    memset(&surf, 0, sizeof surf);
+    int roi = p.mode == PG_MODE_SURFACE ? pg_surface_analyze(v, &p, fi, &surf, progress, NULL, msg, sizeof msg)
+                                        : pg_analyze(v, &p, fi, progress, NULL, msg, sizeof msg);
     if (roi < 0) { fprintf(stderr, "planetographia: %s\n", msg); pg_video_close(v); free(fi); return 1; }
     int used = pg_select(&p, fi, n), empty = 0, edge = 0;
     for (int i = 0; i < n; i++) { if (fi[i].flags & PG_F_EMPTY) empty++; else if (fi[i].flags & PG_F_EDGE) edge++; }
-    fprintf(stderr, _("%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"), n, empty, edge, used, roi);
+    if (p.mode == PG_MODE_SURFACE) {
+        int flat = 0;
+        for (int t = 0; t < surf.nt; t++) flat += surf.flat[t];
+        fprintf(stderr, _("%d cuadros, %d vacíos; superficie: %d celdas de %d px (%d sin detalle), cada una con el mejor %.0f %%\n"),
+                n, empty, surf.nt, surf.ap, flat, p.by_count ? 100.0 * p.keep_n / n : p.keep_pct);
+    } else
+        fprintf(stderr, _("%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"), n, empty, edge, used, roi);
     PmImage *res = NULL, *noise = NULL;
-    if (pg_stack_noise(v, &p, roi, fi, &res, &noise, progress, NULL, msg, sizeof msg) || !res) {
+    int sr = p.mode == PG_MODE_SURFACE ? pg_surface_stack(v, &p, fi, &surf, &res, &noise, progress, NULL, msg, sizeof msg)
+                                       : pg_stack_noise(v, &p, roi, fi, &res, &noise, progress, NULL, msg, sizeof msg);
+    pg_surface_free(&surf);
+    if (sr || !res) {
         fprintf(stderr, "planetographia: %s\n", msg);
         pg_video_close(v);
         free(fi);

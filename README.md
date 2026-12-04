@@ -54,6 +54,9 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - **Realce** (receta guardada en la ficha, el apilado no se toca): wavelets de 6 capas con quitar ruido por capa,
   alinear R y B contra G, balance de blancos, niveles con histograma, gamma, brillo, contraste, giro y espejos. D
   muestra antes y después.
+- **Superficie con puntos de alineado** (Sol, Luna): cada zona del campo se alinea por su cuenta y se queda con sus
+  mejores cuadros, como el modo «Surface» de AutoStakkert. **Objetivos** con parámetros de fábrica (Sol en
+  superficie, un plano, puntos de 200 px) que recuerdan lo último que usaste con cada uno.
 - **Wavelets** en dos esquemas: diádico (capas de 1, 2, 4 … 32 px) o **lineal como RegiStax** (σ = primera,
   primera + paso…, por omisión 1 a 6 px, todas en el detalle fino), con un deslizador y un «quitar ruido» por capa.
 - **Pista de las wavelets** (H la aplica), **prudente** o **al límite** (como un final afilado a mano hasta antes de
@@ -89,6 +92,7 @@ planetographia --stack Jup_031500.ser --cfa RGGB --card Júpiter --tags "GRS, bu
 planetographia --cards                     # las fichas guardadas
 planetographia --stack Sat_*.bmp --keep 25 --auto --hint --tiff saturno.tif   # con la pista de las wavelets
 planetographia --stack Jup_*.bmp --keep 50 --pixel 2.2 --auto --bold --png jupiter.png   # pista al límite
+planetographia --stack sol/*.bmp --target Sol -o sol.fits --noise sol_ruido.fits      # Sol: superficie con puntos
 planetographia --enhance jupiter.fits --resample 2 --recipe "wls=1,1,1;wl=3,2,1,0.5,0,0" --png j.png
 planetographia Jup_031500.ser              # abre la ventana con el video
 ```
