@@ -1,5 +1,6 @@
 /* Planetographia — diálogos: mensajes, preferencias, teclas, acerca de.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "about.h"
 #include "app.h"
 #include "version.h"
 #include "i18n.h"
@@ -121,11 +122,11 @@ void pg_keys_dialog(App *a)
 
 void pg_about_dialog(App *a)
 {
-    pg_message(a, GTK_MESSAGE_INFO,
-               _("Sculptor Planetographia %s\nPlanetary video stacking, wavelet sharpening and colour processing\n\n"
-                 "Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado "
-                 "y fichas de los resultados.\n\n"
-                 "Sculptor Astro Soft · suite Sculptor Observatorium · software libre, GPL v3 o posterior.\n"
-                 "Núcleo FITS y FFT de Photometria."),
-               PG_VERSION);
+    const AboutText t = { "planetographia", "Planetographia", PG_VERSION,
+        "Planetary video stacking, wavelet sharpening and colour processing",
+        _("Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado, "
+                 "wavelets y fichas de los resultados.\n"
+                 "\n"
+                 "Núcleo FITS y FFT de Photometria.") };
+    about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }
