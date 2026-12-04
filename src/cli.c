@@ -48,6 +48,10 @@ static void usage(void)
              "  --ref R           best, mean (promedio de los 10 mejores) o el número de un cuadro\n"
              "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
              "  --no-weight       sin pesar por calidad\n"
+             "  --interp I        corrimiento subpíxel: lanczos (por omisión) o bilinear\n"
+             "  --drizzle F       drizzle: el apilado sale F veces más grande (1.5, 2, 3)\n"
+             "  --drop D          lado de la gota del drizzle, en píxeles del cuadro (0.7)\n"
+             "  --resample F      ampliar el apilado F veces con Lanczos-3 (también con --enhance)\n"
              "  --first N, --last N   solo esos cuadros (en el orden del video)\n"
              "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
              "  --tiff ARCHIVO    TIFF de 16 bits\n"
@@ -61,9 +65,12 @@ static void usage(void)
              "  --auto-wb         balance de blancos sobre el planeta\n"
              "  --auto-levels     negro en el fondo, blanco en el planeta\n"
              "  --auto-wavelets   las wavelets que sugiere la pista (medidas con el ruido del apilado)\n"
+             "  --bold            la pista «al límite» (como un final afilado a mano), no la prudente\n"
              "  --hint            mostrar la pista de las wavelets y cómo queda la receta\n"
              "  --noise ARCHIVO   con --stack, guardar el ruido (medio apilado); con --enhance, leerlo\n"
              "  --auto            alinear R y B, wavelets sugeridas y niveles\n"
+             "  --planet P        con --enhance, el planeta: fija el brillo de --auto-levels (Saturno 68 %%)\n"
+             "  --bright P        lo más brillante del planeta en P %% del blanco (por planeta; 80)\n"
              "  --aperture MM, --focal MM, --pixel UM   el telescopio (si no, el de Preferencias)\n"
              "  Con receta, --png y --tiff guardan la imagen final; -o sigue guardando el apilado.\n"));
 }
@@ -128,6 +135,7 @@ static int read_recipe(int argc, char **argv, PgEnhance *e, int *auto_rgb, int *
         else if (!strcmp(argv[i], "--auto-levels")) { *auto_lv = 1; any = 1; }
         else if (!strcmp(argv[i], "--auto-wavelets")) { *auto_wl = 1; any = 1; }
         else if (!strcmp(argv[i], "--hint")) { *hint = 1; any = 1; }
+        else if (!strcmp(argv[i], "--bold")) any = 1;
         else if (!strcmp(argv[i], "--auto")) { *auto_rgb = *auto_lv = *auto_wl = 1; any = 1; }
     }
     return any;
@@ -148,6 +156,27 @@ static void print_hint(const PgWaveletHint *h, const PgCheck *c, const PgEnhance
             c->rim, c->overall == 0 ? _("bien") : c->overall == 1 ? _("cuidado") : _("se está arruinando"));
 }
 
+/* Cuántas veces más grande que el cuadro es el apilado (drizzle, remuestreo): el píxel efectivo es
+ * más chico, y la pista lo tiene que saber. */
+static double g_upscale = 1;
+
+static double resample_arg(int argc, char **argv)
+{
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--resample")) return atof(argv[i + 1]);
+    return 1;
+}
+
+static void resample_pair(PmImage **img, PmImage **noise, double f)
+{
+    PmImage *r = pg_resample(*img, f);
+    if (r) { pm_image_free(*img); *img = r; }
+    if (noise && *noise) {
+        PmImage *n = pg_resample(*noise, f);
+        if (n) { pm_image_free(*noise); *noise = n; }
+    }
+}
+
 /* Aplica la receta (con los automáticos) a un apilado; devuelve la imagen final en [0, 1]. */
 static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance *e, int auto_rgb, int auto_wb, int auto_lv, int auto_wl,
                               int hint)
@@ -161,9 +190,16 @@ static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance
         if (!strcmp(g_argv[i], "--focal")) o.focal_mm = atof(g_argv[i + 1]);
         if (!strcmp(g_argv[i], "--pixel")) o.pixel_um = atof(g_argv[i + 1]);
     }
-    int have_hint = (auto_wl || hint) && !pg_wavelet_hint(st, noise, &o, &h);
+    o.pixel_um /= g_upscale;
+    int bold = 0;
+    for (int i = 1; i < g_argc; i++)
+        if (!strcmp(g_argv[i], "--bold")) bold = 1;
+    int have_hint = (auto_wl || hint) && !pg_wavelet_hint(st, noise, &o, &e->wl, bold, &h);
     if (auto_wl && have_hint)
+    {
         for (int k = 0; k < PG_WL_LAYERS; k++) { e->gain[k] = h.gain[k]; e->denoise[k] = h.denoise[k]; }
+        if (e->usm_amount <= 0) { e->usm_radius = h.usm_radius; e->usm_amount = h.usm_amount; e->usm_threshold = 0.004; }
+    }
     if (auto_rgb) pg_rgb_measure(st, e->shift);
     if (auto_wb) {
         PmImage *t = pm_image_copy(st);
@@ -173,7 +209,12 @@ static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance
     }
     if (auto_lv) {
         PmImage *t = pg_enhance_pre(st, e);
-        if (t) { pg_auto_levels(t, &e->black, &e->white); pm_image_free(t); }
+        double target = 0;
+        for (int i = 1; i + 1 < g_argc; i++) {
+            if (!strcmp(g_argv[i], "--card") || !strcmp(g_argv[i], "--planet")) target = pg_planet_brightness(g_argv[i + 1]);
+            if (!strcmp(g_argv[i], "--bright")) target = atof(g_argv[i + 1]) / 100;
+        }
+        if (t) { pg_auto_levels(t, target, &e->black, &e->white); pm_image_free(t); }
     }
     char txt[600];
     pg_enhance_to_text(e, txt, sizeof txt);
@@ -225,6 +266,8 @@ static int cmd_enhance(int argc, char **argv, const char *path)
             if (pm_load(argv[i + 1], &noise, msg, sizeof msg)) fprintf(stderr, "planetographia: %s\n", msg);
             else flip_rows(noise);
         }
+    double rs = resample_arg(argc, argv);
+    if (rs > 0 && rs != 1) { resample_pair(&img, &noise, rs); g_upscale = rs; }
     PgEnhance e;
     int ar, aw, al, awl, hint;
     read_recipe(argc, argv, &e, &ar, &aw, &al, &awl, &hint);
@@ -260,6 +303,9 @@ static int cmd_stack(int argc, char **argv, const char *path)
             i++;
         } else if (!strcmp(a, "--cfa") && b) { cfa = pg_cfa_parse(b); i++; }
         else if (!strcmp(a, "--no-weight")) p.weight = 0;
+        else if (!strcmp(a, "--interp") && b) { p.interp = !strcasecmp(b, "bilinear") ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS; i++; }
+        else if (!strcmp(a, "--drizzle") && b) { p.drizzle = atof(b); i++; }
+        else if (!strcmp(a, "--drop") && b) { p.drop = atof(b); i++; }
         else if (!strcmp(a, "--first") && b) { p.first = atoi(b) - 1; i++; }
         else if (!strcmp(a, "--last") && b) { p.last = atoi(b) - 1; i++; }
         else if (!strcmp(a, "-o") && b) { out_fits = b; i++; }
@@ -286,8 +332,16 @@ static int cmd_stack(int argc, char **argv, const char *path)
         free(fi);
         return 1;
     }
+    double fbits, bits = pg_stack_bits(res, noise, used, &fbits);
+    if (bits > 0)
+        fprintf(stderr, _("rango dinámico útil: %.1f bits (un cuadro solo, %.1f): guardar en FITS o TIFF de 16 bits para no perderlo\n"),
+                bits, fbits);
+    double rs = resample_arg(argc, argv);
+    if (rs > 0 && rs != 1) resample_pair(&res, &noise, rs);
+    g_upscale = (p.drizzle > 1.01 ? p.drizzle : 1) * (rs > 0 ? rs : 1);
     PgCard c;
     pg_card_init(&c);
+    c.upscale = g_upscale;
     if (planet) snprintf(c.planet, sizeof c.planet, "%s", planet);
     double s = 0, m = 0;
     for (int i = 0; i < n; i++)
@@ -305,7 +359,7 @@ static int cmd_stack(int argc, char **argv, const char *path)
     c.align = p.align;
     c.ref = p.ref;
     c.keep_pct = 100.0 * used / (n ? n : 1);
-    c.scale = pg_plate_scale(st.pixel_um, st.focal_mm * st.barlow);
+    c.scale = pg_plate_scale(st.pixel_um, st.focal_mm * st.barlow) / g_upscale;
     int r = 0;
     if (out_fits && pg_write_fits(out_fits, res, &c, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
     for (int i = 1; i + 1 < argc; i++)

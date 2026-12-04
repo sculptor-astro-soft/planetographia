@@ -20,6 +20,8 @@ typedef struct {
     char   last_dir[1024];
     int    graph;           /* gráfico de abajo: 0 calidad por cuadro, 1 ordenada, 2 deriva */
     PgParams p;             /* los últimos parámetros de apilado */
+    double resample;        /* ampliar el apilado con Lanczos (1: no) */
+    int    hint_bold;       /* la pista de las wavelets: 0 prudente, 1 al límite */
 } Settings;
 
 void settings_default(Settings *s);

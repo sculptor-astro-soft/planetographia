@@ -42,7 +42,10 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - **Referencia**: el mejor cuadro, el promedio de los mejores N, o uno elegido a mano (R).
 - **Alineado**: por centroide, o centroide más **correlación de fase** (FFT, con precisión de subpíxel). Para
   cada cuadro se ve cuánto se corrigió y la relación pico/lóbulo, que dice si el alineado es firme.
-- **Apilado** pesado por calidad, en un acumulador de doble precisión, en dos pasadas sobre el video.
+- **Apilado** pesado por calidad, en un acumulador de doble precisión, en dos pasadas sobre el video, con el
+  corrimiento subpíxel por **Lanczos-3** (o bilineal). **Drizzle** 1,5×, 2× o 3× y **ampliar** con Lanczos-3
+  (como el «resample» de AutoStakkert): con píxeles chicos a f/15 no agregan detalle (medido en
+  [`docs/DISENO.md`](docs/DISENO.md)), pero están.
 - **Escala de placa**: la teórica (píxel y focal con la barlow) y la **medida** con el disco del planeta y su
   diámetro aparente, que da la focal efectiva y cuánto aumenta de verdad la barlow.
 - **Guardar**: FITS de 32 bits flotante (con los parámetros en `HISTORY`), TIFF de 16 bits y PNG de 8 bits.
@@ -51,14 +54,23 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - **Realce** (receta guardada en la ficha, el apilado no se toca): wavelets de 6 capas con quitar ruido por capa,
   alinear R y B contra G, balance de blancos, niveles con histograma, gamma, brillo, contraste, giro y espejos. D
   muestra antes y después.
-- **Pista de las wavelets** (H la aplica): mide el ruido real del apilado (cuadros pares contra impares) y usa el
+- **Wavelets** en dos esquemas: diádico (capas de 1, 2, 4 … 32 px) o **lineal como RegiStax** (σ = primera,
+  primera + paso…, por omisión 1 a 6 px, todas en el detalle fino), con un deslizador y un «quitar ruido» por capa.
+- **Pista de las wavelets** (H la aplica), **prudente** o **al límite** (como un final afilado a mano hasta antes de
+  ver artefactos): mide el ruido real del apilado (cuadros pares contra impares) y usa el
   telescopio (abertura, focal, píxel) para saber hasta qué detalle llega la difracción. No realza las capas que
   están más allá del corte (solo hay ruido) y no pasa lo que la difracción atenuó (pasarse hace anillos). Un punto
   verde, amarillo o rojo por capa y avisos de grano, borde brillante, halo y quemado.
 - **Color**: alinear R y B contra G (automático), con la **dispersión atmosférica** medida en ″ y la altura del
-  planeta que le corresponde; **ajuste visual** (C) con una grilla de variantes de color como la de MaxIm DL.
+  planeta que le corresponde; **ajuste visual** (C) con una grilla 3 × 3 como la de MaxIm DL: la actual al centro y alrededor una variante hacia
+  cada color (rojo, naranja, amarillo, lima, verde, cian, azul, magenta), con cuánto cambia cada canal.
 - **Mi promedio** (U): cada ficha guardada con realce suma su receta al promedio de ese equipo (cámara + telescopio),
   que queda como segunda pista al lado de la física.
+- **Enfocar al final**: máscara de desenfoque como la de GIMP (radio, cantidad, umbral), después de las wavelets.
+- **Rango dinámico**: el apilado se guarda en 32 bits flotante; el panel dice cuántos bits útiles ganó (9 a 10 con
+  unos cientos de cuadros de 8 bits, contra 5 de un cuadro solo).
+- **Niveles automáticos por planeta**: lo más brillante del planeta llega al 68 % en Saturno, 72 % en Júpiter y
+  95 % en Venus (lineal), como en un final hecho a mano; se cambia en Ajustes.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
@@ -76,6 +88,8 @@ planetographia --stack Sat_*.ser --frames 400 --align phase --ref mean --png sat
 planetographia --stack Jup_031500.ser --cfa RGGB --card Júpiter --tags "GRS, buen seeing"
 planetographia --cards                     # las fichas guardadas
 planetographia --stack Sat_*.bmp --keep 25 --auto --hint --tiff saturno.tif   # con la pista de las wavelets
+planetographia --stack Jup_*.bmp --keep 50 --pixel 2.2 --auto --bold --png jupiter.png   # pista al límite
+planetographia --enhance jupiter.fits --resample 2 --recipe "wls=1,1,1;wl=3,2,1,0.5,0,0" --png j.png
 planetographia Jup_031500.ser              # abre la ventana con el video
 ```
 

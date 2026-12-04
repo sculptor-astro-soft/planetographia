@@ -13,7 +13,11 @@
 void pg_enhance_default(PgEnhance *e)
 {
     memset(e, 0, sizeof *e);
+    e->wl.type = PG_WL_DYADIC;
+    e->wl.first = 1;
+    e->wl.step = 1;
     e->wl_lum = 1;
+    e->usm_radius = 1.5;
     for (int c = 0; c < 3; c++) e->wb[c] = 1;
     e->saturation = 1;
     e->black = 0;
@@ -78,39 +82,108 @@ static void b3_smooth(const float *in, float *out, float *tmp, int w, int h, int
         }
 }
 
-/* Un plano: c ← residuo + Σ (1 + g_k)·umbral(w_k). */
-static void wavelet_plane(float *c, int w, int h, const double *gain, const double *denoise)
+/* Suavizado gaussiano separable (σ en px), con los bordes en espejo. */
+static void gauss_smooth(const float *in, float *out, float *tmp, int w, int h, double sigma)
+{
+    int R = (int)ceil(3 * sigma);
+    if (R < 1) R = 1;
+    double *K = malloc(sizeof(double) * (2 * R + 1)), s = 0;
+    if (!K) { memcpy(out, in, sizeof(float) * (size_t)w * h); return; }
+    for (int k = -R; k <= R; k++) { K[k + R] = exp(-0.5 * k * k / (sigma * sigma)); s += K[k + R]; }
+    for (int k = 0; k <= 2 * R; k++) K[k] /= s;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double acc = 0;
+            for (int k = -R; k <= R; k++) {
+                int xx = x + k;
+                while (xx < 0 || xx >= w) xx = xx < 0 ? -xx : 2 * (w - 1) - xx;
+                if (xx < 0) xx = 0;
+                acc += K[k + R] * in[(size_t)y * w + xx];
+            }
+            tmp[(size_t)y * w + x] = (float)acc;
+        }
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double acc = 0;
+            for (int k = -R; k <= R; k++) {
+                int yy = y + k;
+                while (yy < 0 || yy >= h) yy = yy < 0 ? -yy : 2 * (h - 1) - yy;
+                if (yy < 0) yy = 0;
+                acc += K[k + R] * tmp[(size_t)yy * w + x];
+            }
+            out[(size_t)y * w + x] = (float)acc;
+        }
+    free(K);
+}
+
+static double lin_sigma(const PgWlScheme *sc, int k)
+{
+    double f = sc->first > 0.3 ? sc->first : 0.3, st = sc->step > 0.1 ? sc->step : 0.1;
+    return f + k * st;
+}
+
+double pg_wl_layer_size(const PgWlScheme *sc, int k)
+{
+    if (sc && sc->type == PG_WL_LINEAR) return lin_sigma(sc, k);
+    return (double)(1 << k);
+}
+
+/* Las 6 capas de detalle y el residuo de un plano (lay[k] y res, cada uno w·h): in = res + Σ lay[k]. */
+static int wl_split(const float *in, int w, int h, const PgWlScheme *sc, float **lay, float *res)
 {
     size_t np = (size_t)w * h;
     float *cur = malloc(sizeof(float) * np), *nxt = malloc(sizeof(float) * np), *tmp = malloc(sizeof(float) * np);
-    float *acc = calloc(np, sizeof(float)), *d = malloc(sizeof(float) * np);
-    if (!cur || !nxt || !tmp || !acc || !d) { free(cur); free(nxt); free(tmp); free(acc); free(d); return; }
-    memcpy(cur, c, sizeof(float) * np);
+    if (!cur || !nxt || !tmp) { free(cur); free(nxt); free(tmp); return -1; }
+    memcpy(cur, in, sizeof(float) * np);
+    int lin = sc && sc->type == PG_WL_LINEAR;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
-        int step = 1 << k;
-        if (step * 4 >= (w < h ? w : h)) { /* capas más grandes que la imagen: quedan en el residuo */
-            for (size_t i = 0; i < np; i++) nxt[i] = cur[i];
-        } else b3_smooth(cur, nxt, tmp, w, h, step);
-        for (size_t i = 0; i < np; i++) d[i] = cur[i] - nxt[i];
-        double thr = 0;
-        if (denoise[k] > 0) {
-            /* σ de la capa con la desviación absoluta mediana: robusta frente al detalle real. */
-            for (size_t i = 0; i < np; i++) tmp[i] = fabsf(d[i]);
-            thr = denoise[k] * percentile(tmp, np, 0.5) / 0.6745;
+        if (lin) {
+            double sg = lin_sigma(sc, k);
+            if (6 * sg >= (w < h ? w : h)) memcpy(nxt, cur, sizeof(float) * np);
+            else gauss_smooth(in, nxt, tmp, w, h, sg);   /* cada nivel, del original: sin acumular errores */
+        } else {
+            int step = 1 << k;
+            if (step * 4 >= (w < h ? w : h)) memcpy(nxt, cur, sizeof(float) * np); /* más grande que la imagen */
+            else b3_smooth(cur, nxt, tmp, w, h, step);
         }
-        double g = 1 + gain[k];
-        for (size_t i = 0; i < np; i++) {
-            double v = d[i];
-            if (thr > 0) v = v > thr ? v - thr : v < -thr ? v + thr : 0;
-            acc[i] += (float)(g * v);
-        }
+        for (size_t i = 0; i < np; i++) lay[k][i] = cur[i] - nxt[i];
         float *t = cur; cur = nxt; nxt = t;
     }
-    for (size_t i = 0; i < np; i++) c[i] = cur[i] + acc[i];
-    free(cur); free(nxt); free(tmp); free(acc); free(d);
+    if (res) memcpy(res, cur, sizeof(float) * np);
+    free(cur); free(nxt); free(tmp);
+    return 0;
 }
 
-void pg_wavelets(PmImage *img, const double *gain, const double *denoise, int lum_only)
+/* Un plano: c ← residuo + Σ (1 + g_k)·umbral(w_k). */
+static void wavelet_plane(float *c, int w, int h, const PgWlScheme *sc, const double *gain, const double *denoise)
+{
+    size_t np = (size_t)w * h;
+    float *lay[PG_WL_LAYERS], *res = malloc(sizeof(float) * np), *tmp = malloc(sizeof(float) * np);
+    int ok = res && tmp;
+    for (int k = 0; k < PG_WL_LAYERS; k++) { lay[k] = malloc(sizeof(float) * np); if (!lay[k]) ok = 0; }
+    if (ok && !wl_split(c, w, h, sc, lay, res)) {
+        for (size_t i = 0; i < np; i++) c[i] = res[i];
+        for (int k = 0; k < PG_WL_LAYERS; k++) {
+            float *d = lay[k];
+            double thr = 0;
+            if (denoise[k] > 0) {
+                /* σ de la capa con la desviación absoluta mediana: robusta frente al detalle real. */
+                for (size_t i = 0; i < np; i++) tmp[i] = fabsf(d[i]);
+                thr = denoise[k] * percentile(tmp, np, 0.5) / 0.6745;
+            }
+            double g = 1 + gain[k];
+            for (size_t i = 0; i < np; i++) {
+                double v = d[i];
+                if (thr > 0) v = v > thr ? v - thr : v < -thr ? v + thr : 0;
+                c[i] += (float)(g * v);
+            }
+        }
+    }
+    for (int k = 0; k < PG_WL_LAYERS; k++) free(lay[k]);
+    free(res); free(tmp);
+}
+
+void pg_wavelets(PmImage *img, const PgWlScheme *sc, const double *gain, const double *denoise, int lum_only)
 {
     int any = 0;
     for (int k = 0; k < PG_WL_LAYERS; k++) if (gain[k] != 0 || denoise[k] > 0) any = 1;
@@ -118,7 +191,7 @@ void pg_wavelets(PmImage *img, const double *gain, const double *denoise, int lu
     int w = img->w, h = img->h;
     size_t np = (size_t)w * h;
     if (img->nchan < 3 || !lum_only) {
-        for (int c = 0; c < img->nchan; c++) wavelet_plane(pm_plane(img, c), w, h, gain, denoise);
+        for (int c = 0; c < img->nchan; c++) wavelet_plane(pm_plane(img, c), w, h, sc, gain, denoise);
         return;
     }
     /* Solo la luminancia: se realza Y y la diferencia se suma por igual a los tres canales. */
@@ -126,13 +199,50 @@ void pg_wavelets(PmImage *img, const double *gain, const double *denoise, int lu
     if (!L || !L0) { free(L); free(L0); return; }
     pg_luminance(img->data, w, h, 3, L);
     memcpy(L0, L, sizeof(float) * np);
-    wavelet_plane(L, w, h, gain, denoise);
+    wavelet_plane(L, w, h, sc, gain, denoise);
     for (int c = 0; c < 3; c++) {
         float *p = pm_plane(img, c);
         for (size_t i = 0; i < np; i++) p[i] += L[i] - L0[i];
     }
     free(L);
     free(L0);
+}
+
+/* Máscara de desenfoque (la de GIMP: radio, cantidad, umbral) sobre un plano. */
+static void usm_plane(float *c, int w, int h, double radius, double amount, double thr)
+{
+    size_t np = (size_t)w * h;
+    float *b = malloc(sizeof(float) * np), *tmp = malloc(sizeof(float) * np);
+    if (b && tmp) {
+        gauss_smooth(c, b, tmp, w, h, radius);
+        for (size_t i = 0; i < np; i++) {
+            double d = c[i] - b[i];
+            if (fabs(d) < thr) continue;
+            c[i] = (float)(c[i] + amount * d);
+        }
+    }
+    free(b); free(tmp);
+}
+
+void pg_unsharp(PmImage *img, double radius, double amount, double threshold, int lum_only)
+{
+    if (amount <= 0 || radius <= 0.1) return;
+    int w = img->w, h = img->h;
+    size_t np = (size_t)w * h;
+    if (img->nchan < 3 || !lum_only) {
+        for (int c = 0; c < img->nchan; c++) usm_plane(pm_plane(img, c), w, h, radius, amount, threshold);
+        return;
+    }
+    float *L = malloc(sizeof(float) * np), *L0 = malloc(sizeof(float) * np);
+    if (!L || !L0) { free(L); free(L0); return; }
+    pg_luminance(img->data, w, h, 3, L);
+    memcpy(L0, L, sizeof(float) * np);
+    usm_plane(L, w, h, radius, amount, threshold);
+    for (int c = 0; c < 3; c++) {
+        float *p = pm_plane(img, c);
+        for (size_t i = 0; i < np; i++) p[i] += L[i] - L0[i];
+    }
+    free(L); free(L0);
 }
 
 /* ------------------------------------------------------------------ color */
@@ -265,15 +375,26 @@ void pg_auto_wb(const PmImage *img, const double shift[3][2], double wb[3])
     for (int c = 0; c < 3; c++) wb[c] = s[c] > 0 ? s[1] / s[c] : 1;
 }
 
-void pg_auto_levels(const PmImage *norm, double *black, double *white)
+double pg_planet_brightness(const char *planet)
 {
+    static const struct { const char *p; double t; } T[] = {
+        { "Saturno", 0.68 }, { "Júpiter", 0.72 }, { "Marte", 0.80 }, { "Venus", 0.95 }, { "Mercurio", 0.85 },
+        { "Urano", 0.70 }, { "Neptuno", 0.70 }, { "Luna", 0.90 }, { "Sol", 0.90 } };
+    for (size_t i = 0; planet && i < sizeof T / sizeof T[0]; i++)
+        if (!strcmp(planet, T[i].p)) return T[i].t;
+    return 0.80;
+}
+
+void pg_auto_levels(const PmImage *norm, double target, double *black, double *white)
+{
+    if (target <= 0.05 || target > 1) target = 0.80;
     size_t np = (size_t)norm->w * norm->h;
     float *L = malloc(sizeof(float) * np);
     if (!L) { *black = 0; *white = 1; return; }
     pg_luminance(norm->data, norm->w, norm->h, norm->nchan, L);
     *black = percentile(L, np, 0.25);
     double top = percentile(L, np, 0.999);
-    *white = *black + (top - *black) / 0.80;
+    *white = *black + (top - *black) / target;
     if (*white <= *black + 1e-3) *white = *black + 1e-3;
     free(L);
 }
@@ -338,7 +459,8 @@ PmImage *pg_enhance_pre(const PmImage *stack, const PgEnhance *e)
     for (size_t i = 0; i < np * (size_t)nc; i++) img->data[i] = img->data[i] == img->data[i] ? (float)(img->data[i] / top) : 0;
     if (nc >= 3)
         for (int c = 0; c < 3; c++) pg_shift_channel(img, c, e->shift[c][0], e->shift[c][1]);
-    pg_wavelets(img, e->gain, e->denoise, e->wl_lum);
+    pg_wavelets(img, &e->wl, e->gain, e->denoise, e->wl_lum);
+    pg_unsharp(img, e->usm_radius, e->usm_amount, e->usm_threshold, e->wl_lum);
     if (nc >= 3) {
         for (int c = 0; c < 3; c++) {
             float *p = pm_plane(img, c);
@@ -381,10 +503,16 @@ PmImage *pg_enhance_apply(const PmImage *stack, const PgEnhance *e)
 
 void pg_enhance_to_text(const PgEnhance *e, char *out, size_t n)
 {
+    char sch[96] = "";
+    if (e->wl.type == PG_WL_LINEAR) snprintf(sch, sizeof sch, "wls=1,%g,%g;", e->wl.first, e->wl.step);
+    if (e->usm_amount > 0) {
+        size_t l = strlen(sch);
+        snprintf(sch + l, sizeof sch - l, "usm=%g,%g,%g;", e->usm_radius, e->usm_amount, e->usm_threshold);
+    }
     snprintf(out, n,
-             "wl=%g,%g,%g,%g,%g,%g;dn=%g,%g,%g,%g,%g,%g;lum=%d;shr=%.3f,%.3f;shb=%.3f,%.3f;wb=%.4f,%.4f,%.4f;sat=%g;"
+             "%swl=%g,%g,%g,%g,%g,%g;dn=%g,%g,%g,%g,%g,%g;lum=%d;shr=%.3f,%.3f;shb=%.3f,%.3f;wb=%.4f,%.4f,%.4f;sat=%g;"
              "black=%.4f;white=%.4f;gamma=%g;bright=%g;contrast=%g;rot=%g;fh=%d;fv=%d",
-             e->gain[0], e->gain[1], e->gain[2], e->gain[3], e->gain[4], e->gain[5], e->denoise[0], e->denoise[1],
+             sch, e->gain[0], e->gain[1], e->gain[2], e->gain[3], e->gain[4], e->gain[5], e->denoise[0], e->denoise[1],
              e->denoise[2], e->denoise[3], e->denoise[4], e->denoise[5], e->wl_lum, e->shift[0][0], e->shift[0][1],
              e->shift[2][0], e->shift[2][1], e->wb[0], e->wb[1], e->wb[2], e->saturation, e->black, e->white, e->gamma,
              e->brightness, e->contrast, e->rotate, e->flip_h, e->flip_v);
@@ -416,7 +544,9 @@ int pg_enhance_from_text(PgEnhance *e, const char *s)
         const char *v = eq + 1;
         double x[6];
         int n = nums(v, x, 6);
-        if (!strcmp(key, "wl")) for (int k = 0; k < n; k++) e->gain[k] = x[k];
+        if (!strcmp(key, "usm") && n == 3) { e->usm_radius = x[0]; e->usm_amount = x[1]; e->usm_threshold = x[2]; }
+        else if (!strcmp(key, "wls") && n == 3) { e->wl.type = (int)x[0]; e->wl.first = x[1]; e->wl.step = x[2]; }
+        else if (!strcmp(key, "wl")) for (int k = 0; k < n; k++) e->gain[k] = x[k];
         else if (!strcmp(key, "dn")) for (int k = 0; k < n; k++) e->denoise[k] = x[k];
         else if (!strcmp(key, "lum") && n) e->wl_lum = (int)x[0];
         else if (!strcmp(key, "shr") && n == 2) { e->shift[0][0] = x[0]; e->shift[0][1] = x[1]; }
@@ -438,24 +568,6 @@ int pg_enhance_from_text(PgEnhance *e, const char *s)
 }
 
 /* ------------------------------------------------------------------ la pista */
-
-/* Las capas de un plano: layers[k] (k < PG_WL_LAYERS), cada una w·h. */
-static int decompose(const float *in, int w, int h, float **layers)
-{
-    size_t np = (size_t)w * h;
-    float *cur = malloc(sizeof(float) * np), *nxt = malloc(sizeof(float) * np), *tmp = malloc(sizeof(float) * np);
-    if (!cur || !nxt || !tmp) { free(cur); free(nxt); free(tmp); return -1; }
-    memcpy(cur, in, sizeof(float) * np);
-    for (int k = 0; k < PG_WL_LAYERS; k++) {
-        int step = 1 << k;
-        if (step * 4 >= (w < h ? w : h)) memcpy(nxt, cur, sizeof(float) * np);
-        else b3_smooth(cur, nxt, tmp, w, h, step);
-        for (size_t i = 0; i < np; i++) layers[k][i] = cur[i] - nxt[i];
-        float *t = cur; cur = nxt; nxt = t;
-    }
-    free(cur); free(nxt); free(tmp);
-    return 0;
-}
 
 static double norm_scale(const PmImage *stack)
 {
@@ -497,7 +609,7 @@ static void measure_free(Measure *m)
     for (int k = 0; k < PG_WL_LAYERS; k++) { free(m->lay[k]); free(m->nlay[k]); }
 }
 
-static int measure(const PmImage *stack, const PmImage *noise, Measure *m)
+static int measure(const PmImage *stack, const PmImage *noise, const PgWlScheme *wls, Measure *m)
 {
     memset(m, 0, sizeof *m);
     int w = stack->w, h = stack->h;
@@ -528,14 +640,23 @@ static int measure(const PmImage *stack, const PmImage *noise, Measure *m)
         }
     if (cnt < 20) { measure_free(m); return -1; }
     m->B = sB / cnt;
-    decompose(m->L, w, h, m->lay);
-    decompose(m->N, w, h, m->nlay);
+    wl_split(m->L, w, h, wls, m->lay, NULL);
+    wl_split(m->N, w, h, wls, m->nlay, NULL);
     return 0;
 }
 
-/* Respuesta de la capa k (B3-spline à trous) a la frecuencia f (ciclos/px), sobre un eje. */
-static void layer_response(double f, double *L)
+/* Respuesta de la capa k a la frecuencia f (ciclos/px), sobre un eje. */
+static void layer_response(const PgWlScheme *sc, double f, double *L)
 {
+    if (sc && sc->type == PG_WL_LINEAR) {
+        double T0 = 1;
+        for (int k = 0; k < PG_WL_LAYERS; k++) {
+            double sg = lin_sigma(sc, k), T = exp(-2 * M_PI * M_PI * sg * sg * f * f);
+            L[k] = T0 - T;
+            T0 = T;
+        }
+        return;
+    }
     double C = 1;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         double hh = (1 + cos(2 * M_PI * f * (1 << k))) / 2;
@@ -554,7 +675,7 @@ static double mtf_circ(double nu)
 
 /* Lo que el telescopio le hace a cada capa: fracción más allá del corte, MTF media y el realce que la
  * compensa (inverso de la MTF, con tope ×3 y descontada la parte que está más allá del corte). */
-static void optics_layers(const PgOptics *o, PgWaveletHint *h)
+static void optics_layers(const PgOptics *o, const PgWlScheme *sc, double cap, PgWaveletHint *h)
 {
     double F = o->focal_mm / o->aperture_mm;
     double fc = o->pixel_um / (o->lambda_um * F);   /* ciclos por píxel */
@@ -565,7 +686,7 @@ static void optics_layers(const PgOptics *o, PgWaveletHint *h)
     double e_all[PG_WL_LAYERS] = { 0 }, e_out[PG_WL_LAYERS] = { 0 }, m_in[PG_WL_LAYERS] = { 0 }, e_in[PG_WL_LAYERS] = { 0 };
     for (int i = 1; i <= 500; i++) {
         double f = 0.5 * i / 500, L[PG_WL_LAYERS];
-        layer_response(f, L);
+        layer_response(sc, f, L);
         double m = mtf_circ(f / fc);
         for (int k = 0; k < PG_WL_LAYERS; k++) {
             double e = L[k] * L[k] * f;   /* en 2D, el anillo de frecuencia f pesa ∝ f */
@@ -577,18 +698,54 @@ static void optics_layers(const PgOptics *o, PgWaveletHint *h)
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         h->beyond[k] = e_all[k] > 0 ? e_out[k] / e_all[k] : 0;
         h->mtf[k] = e_in[k] > 0 ? m_in[k] / e_in[k] : 0;
-        double inv = 1 / fmax(h->mtf[k], 1.0 / 3);
+        double inv = 1 / fmax(h->mtf[k], 1.0 / cap);
         double g = (inv - 1) * (1 - h->beyond[k]);
         if (h->beyond[k] > 0.7) g = 0;
         h->optics_gain[k] = g;
     }
 }
 
-int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, PgWaveletHint *h)
+/* Cuánto baja el ruido blanco de una capa a otra con este esquema (relativo a la capa 1): para estimar el
+ * ruido cuando no hay medio apilado. */
+static void white_noise_ratio(const PgWlScheme *sc, double *r)
+{
+    int n = 96;
+    size_t np = (size_t)n * n;
+    float *img = malloc(sizeof(float) * np), *lay[PG_WL_LAYERS];
+    unsigned char *mk = malloc(np);
+    int ok = img && mk;
+    for (int k = 0; k < PG_WL_LAYERS; k++) { lay[k] = malloc(sizeof(float) * np); if (!lay[k]) ok = 0; }
+    for (int k = 0; k < PG_WL_LAYERS; k++) r[k] = 1.0 / pow(2.0, k);
+    if (ok) {
+        unsigned st = 12345;
+        for (size_t i = 0; i < np; i++) {
+            double u = 0;
+            for (int j = 0; j < 12; j++) { st = st * 1103515245u + 12345u; u += (st >> 8) / 16777216.0; }
+            img[i] = (float)(u - 6);
+            int x = (int)(i % n), y = (int)(i / n);
+            mk[i] = x > 20 && x < n - 20 && y > 20 && y < n - 20;
+        }
+        if (!wl_split(img, n, n, sc, lay, NULL)) {
+            double s0 = masked_std(lay[0], mk, np);
+            for (int k = 0; k < PG_WL_LAYERS && s0 > 0; k++) r[k] = masked_std(lay[k], mk, np) / s0;
+        }
+    }
+    for (int k = 0; k < PG_WL_LAYERS; k++) free(lay[k]);
+    free(img); free(mk);
+}
+
+static int edge_metrics(const PmImage *stack, const PgEnhance *e, const Measure *m, double *halo, double *rimv);
+
+/* Presupuestos de la pista «al límite»: calibrados con los finales de RegiStax del usuario, que llegan a
+ * ~0,8–1 % de grano por capa y ~1,3 % en total sin artefactos que él vea. */
+static const double GRAIN_BOLD = 0.014, GRAIN_BOLD_TOTAL = 0.019;
+
+int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgWlScheme *sc, int bold,
+                    PgWaveletHint *h)
 {
     memset(h, 0, sizeof *h);
     Measure m;
-    if (measure(stack, noise, &m)) return -1;
+    if (measure(stack, noise, sc, &m)) return -1;
     h->brightness = m.B;
     h->have_noise = noise != NULL;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
@@ -600,28 +757,79 @@ int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *
         h->snr[k] = n > 0 ? h->signal[k] / n : 99;
     }
     if (!noise) {
-        /* Sin medio apilado: el ruido de la capa 1 es casi todo lo que tiene; las demás, a escala
-         * (el ruido blanco baja a la mitad por capa en la B3-spline, aproximadamente). */
-        double n1 = masked_std(m.lay[0], m.mask, m.np) * 0.7;
+        /* Sin medio apilado: el ruido de la capa 1 es casi todo lo que tiene; las demás, a escala de lo
+         * que el esquema le hace al ruido blanco. */
+        double n1 = masked_std(m.lay[0], m.mask, m.np) * 0.7, r[PG_WL_LAYERS];
+        white_noise_ratio(sc, r);
         for (int k = 0; k < PG_WL_LAYERS; k++) {
-            h->noise[k] = n1 / pow(2.0, k);
+            h->noise[k] = n1 * r[k];
+            h->signal[k] = sqrt(fmax(pow(masked_std(m.lay[k], m.mask, m.np), 2) - h->noise[k] * h->noise[k], 0));
             h->snr[k] = h->noise[k] > 0 ? h->signal[k] / h->noise[k] : 99;
         }
     }
     int opt = optics && optics->aperture_mm > 0 && optics->focal_mm > 0 && optics->pixel_um > 0 && optics->lambda_um > 0;
-    if (opt) optics_layers(optics, h);
+    if (opt) optics_layers(optics, sc, bold ? 8 : 3, h);
+    h->usm_radius = 1.5;
+    h->usm_amount = bold ? 1.2 : 0.6;
+    int lin = sc && sc->type == PG_WL_LINEAR;
+    double t2 = 0;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
-        /* Hasta dónde se puede subir sin que se vea el grano. */
-        double F = h->noise[k] > 0 ? GRAIN_LAYER * m.B / h->noise[k] : 1e9;
-        /* Hasta dónde conviene: con el telescopio, lo que la difracción atenuó; sin él, los topes. */
-        double top = opt ? 1 + h->optics_gain[k] : CAP[k];
+        int beyond = opt && h->beyond[k] > 0.7;
+        if (!bold) {
+            /* Prudente: hasta dónde se puede subir sin que se vea el grano, y hasta lo que la difracción atenuó. */
+            double F = h->noise[k] > 0 ? GRAIN_LAYER * m.B / h->noise[k] : 1e9;
+            double top = opt ? 1 + h->optics_gain[k] : lin ? 2.5 : CAP[k];
+            if (F > top) F = top;
+            if (F < 1) F = 1;
+            /* Una capa sin detalle (S/R < 1) no se realza: solo subiría ruido. */
+            if (h->snr[k] < 1) F = 1;
+            h->gain[k] = floor((F - 1) * 10 + 0.5) / 10;
+            if (beyond) h->denoise[k] = 1.5;   /* más allá del telescopio: solo ruido */
+            else h->denoise[k] = h->gain[k] > 0 && h->snr[k] < 4 ? (k == 0 ? 1.0 : 0.5) : 0;
+            continue;
+        }
+        /* Al límite: quitar ruido donde la señal es pobre (deja pasar lo fuerte: bordes, bandas) y subir
+         * hasta el presupuesto de grano con lo que queda; la difracción da el tope (×6 de lo atenuado), y
+         * la capa más allá del corte se realza solo con quitar ruido fuerte (su parte dentro del corte es
+         * la más atenuada de todas). */
+        double dn = beyond ? 1.0 : h->snr[k] < 4 ? 1.0 : h->snr[k] < 10 ? 0.5 : 0;
+        double nk = h->noise[k] * fmax(0.15, 1 - 0.6 * dn);
+        double F = nk > 0 ? GRAIN_BOLD * m.B / nk : 1e9;
+        /* Más allá del corte, lo que queda de la capa dentro del corte es lo más atenuado de todo; se
+         * devuelve en proporción a cuánto de la capa cae ahí (con el 11 % de la NexImage a f/15, ×7;
+         * con el 1,4 % de la SV205, ×3,5: lo que hace el usuario a mano). */
+        double top = !opt ? (lin ? 6 : CAP[k] * 2)
+                   : beyond ? 1 + (1 / fmax(h->mtf[k], 0.02) - 1) * 4 * sqrt(1 - h->beyond[k])
+                   : 1 + h->optics_gain[k] * (h->beyond[k] > 0.02 ? 1.25 : 1);
+        /* (la capa que toca el corte: ahí el seeing residual y el apilado atenúan más que la difracción sola) */
         if (F > top) F = top;
         if (F < 1) F = 1;
-        /* Una capa sin detalle (S/R < 1) no se realza: solo subiría ruido. */
-        if (h->snr[k] < 1) F = 1;
-        h->gain[k] = floor((F - 1) * 10 + 0.5) / 10;
-        if (opt && h->beyond[k] > 0.7) h->denoise[k] = 1.5;   /* más allá del telescopio: solo ruido */
-        else h->denoise[k] = h->gain[k] > 0 && h->snr[k] < 4 ? (k == 0 ? 1.0 : 0.5) : 0;
+        if (h->snr[k] < 0.5) F = 1;
+        h->gain[k] = F - 1;
+        h->denoise[k] = h->gain[k] > 0 || beyond ? dn : 0;
+        double gk = F * nk / fmax(m.B, 1e-9);
+        t2 += gk * gk;
+    }
+    if (bold) {
+        /* Grano total: si se pasa, se baja todo en proporción. */
+        double t = sqrt(t2), sc2 = t > GRAIN_BOLD_TOTAL ? GRAIN_BOLD_TOTAL / t : 1;
+        for (int k = 0; k < PG_WL_LAYERS; k++) h->gain[k] *= sc2;
+        /* Bordes: si el limbo (o el borde de los anillos) se pone brillante o aparece halo, se baja
+         * hasta que quede justo antes del rojo de los controles: «hasta antes de ver artefactos». */
+        PgEnhance e, e0;
+        pg_enhance_default(&e);
+        if (sc) e.wl = *sc;
+        e0 = e;
+        double h0, r0;
+        if (!edge_metrics(stack, &e0, &m, &h0, &r0))
+            for (int it = 0; it < 10; it++) {
+                for (int k = 0; k < PG_WL_LAYERS; k++) { e.gain[k] = h->gain[k]; e.denoise[k] = h->denoise[k]; }
+                double h1, r1;
+                if (edge_metrics(stack, &e, &m, &h1, &r1)) break;
+                if (h1 - h0 <= 3.8 && r1 - r0 <= 15.5) break;
+                for (int k = 0; k < PG_WL_LAYERS; k++) h->gain[k] *= 0.85;
+            }
+        for (int k = 0; k < PG_WL_LAYERS; k++) h->gain[k] = floor(h->gain[k] * 10 + 0.5) / 10;
     }
     measure_free(&m);
     return 0;
@@ -712,9 +920,9 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
 {
     memset(c, 0, sizeof *c);
     Measure m;
-    if (measure(stack, noise, &m)) return;
+    if (measure(stack, noise, &e->wl, &m)) return;
     PgWaveletHint h;
-    pg_wavelet_hint(stack, noise, optics, &h);
+    pg_wavelet_hint(stack, noise, optics, &e->wl, PG_HINT_SAFE, &h);
     double g2 = 0;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         double F = 1 + e->gain[k];
@@ -723,7 +931,7 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         double gk = F * nk / fmax(m.B, 1e-9) * 100;
         c->layer_grain[k] = gk;
         g2 += gk * gk;
-        int lv = gk > 1.2 ? 2 : gk > 0.6 ? 1 : 0;
+        int lv = gk > 1.8 ? 2 : gk > 0.7 ? 1 : 0;
         if (h.have_optics) {
             /* Más realce que lo que el telescopio atenuó: anillos y bordes falsos. Realzar una capa
              * que está más allá del corte: no hay detalle, solo ruido. */
@@ -741,8 +949,8 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         if (lv > c->overall) c->overall = lv;
     }
     c->grain = sqrt(g2);
-    if (c->grain > 1.5) c->overall = 2;
-    else if (c->grain > 0.9 && c->overall < 1) c->overall = 1;
+    if (c->grain > 2.2) c->overall = 2;
+    else if (c->grain > 1.0 && c->overall < 1) c->overall = 1;
     /* Halo y borde, comparados con la misma receta sin wavelets (el planeta tiene bordes propios: el
      * oscurecimiento al limbo, la sombra de los anillos de Saturno). */
     PgEnhance e0 = *e;

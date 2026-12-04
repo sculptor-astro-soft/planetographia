@@ -45,7 +45,12 @@ typedef struct {
     double min_q;        /* además, descartar los de calidad relativa menor (0–1; 0 nada) */
     int    weight;       /* pesar por calidad */
     int    first, last;  /* rango de cuadros (last < 0: hasta el final) */
+    int    interp;       /* corrimiento subpíxel al apilar: PG_INTERP_BILINEAR o PG_INTERP_LANCZOS */
+    double drizzle;      /* 1: sin drizzle; 1.5, 2 o 3: el apilado sale esa cantidad de veces más grande */
+    double drop;         /* drizzle: lado de la gota en píxeles de entrada (0,3–1; «pixfrac») */
 } PgParams;
+
+enum { PG_INTERP_BILINEAR = 0, PG_INTERP_LANCZOS = 1 };
 
 typedef struct {
     float q;             /* nitidez medida */
@@ -106,6 +111,18 @@ int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmIm
 /* Recorta la ventana roi × roi del cuadro (nch planos) centrada en (cx, cy), con interpolación
  * bilineal; los píxeles fuera del cuadro quedan en NaN. */
 void pg_crop(const float *frame, int w, int h, int nch, double cx, double cy, int roi, float *out);
+/* Lo mismo con Lanczos-3 (6×6 vecinos): el corrimiento de una fracción de píxel no suaviza el detalle fino
+ * como el bilineal (que con medio píxel deja pasar solo el 71 % a un período de 4 px). */
+void pg_crop_lanczos(const float *frame, int w, int h, int nch, double cx, double cy, int roi, float *out);
+/* Rango dinámico útil del apilado, en bits: log2(lo más brillante del planeta / ruido del apilado), con el ruido
+ * del medio apilado (pg_stack_noise). El acumulador es de doble precisión y el FITS de 32 bits flotante: el
+ * promedio de N cuadros de 8 bits toma valores entre los niveles enteros (el ruido de cada cuadro hace de
+ * «dither») y el ruido baja √N. frame_bits (puede ser NULL): lo mismo para un cuadro solo (ruido × √n). −1 si no se
+ * puede medir. */
+double pg_stack_bits(const PmImage *stack, const PmImage *noise, int n, double *frame_bits);
+
+/* Una imagen ampliada (o reducida) factor veces con Lanczos-3; los NaN quedan como 0. */
+PmImage *pg_resample(const PmImage *in, double factor);
 
 /* Escala de placa teórica (″/px) con el tamaño del píxel (µm) y la focal efectiva (mm). */
 double pg_plate_scale(double pixel_um, double focal_mm);

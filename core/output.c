@@ -91,6 +91,7 @@ void pg_card_init(PgCard *c)
 {
     memset(c, 0, sizeof *c);
     c->jd = NAN;
+    c->upscale = 1;
     snprintf(c->planet, sizeof c->planet, "%s", PG_PLANETS[0]);
 }
 
@@ -157,7 +158,8 @@ int pg_card_save(const PgCard *c, char *msg, size_t msglen)
     fprintf(f, "  \"width\": %d,\n  \"height\": %d,\n  \"channels\": %d,\n", c->width, c->height, c->channels);
     fprintf(f, "  \"quality\": %d,\n  \"align\": %d,\n  \"reference\": %d,\n  \"keep_pct\": %.2f,\n", c->quality, c->align,
             c->ref, c->keep_pct);
-    fprintf(f, "  \"scale\": %.5f,\n  \"seeing\": %.1f\n}\n", c->scale, c->seeing);
+    fprintf(f, "  \"scale\": %.5f,\n  \"upscale\": %g,\n  \"seeing\": %.1f\n}\n", c->scale, c->upscale > 0 ? c->upscale : 1,
+            c->seeing);
     if (fclose(f) || rename(tmp, p)) { snprintf(msg, msglen, _("no se pudo escribir %s"), p); return -1; }
     return 0;
 }
@@ -202,6 +204,8 @@ int pg_card_load(const char *dir, PgCard *c, char *msg, size_t msglen)
     c->ref = (int)json_num(json_get(o, "reference"), 0);
     c->keep_pct = json_num(json_get(o, "keep_pct"), 0);
     c->scale = json_num(json_get(o, "scale"), 0);
+    c->upscale = json_num(json_get(o, "upscale"), 1);
+    if (c->upscale <= 0) c->upscale = 1;
     c->seeing = json_num(json_get(o, "seeing"), 0);
     json_free(o);
     return 0;
