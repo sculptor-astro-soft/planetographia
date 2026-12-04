@@ -5,6 +5,10 @@
 #include "settings.h"
 #include "version.h"
 #include "i18n.h"
+#include "../core/enhance.h"
+#include "../core/fits.h"
+#include "../core/habits.h"
+#include "../core/load.h"
 #include "../core/output.h"
 #include "../core/stack.h"
 #include "../core/video.h"
@@ -15,7 +19,10 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *CMDS[] = { "--info", "--stack", "--cards", "--help", "-h", "--version", NULL };
+static int g_argc;
+static char **g_argv;
+
+static const char *CMDS[] = { "--info", "--stack", "--enhance", "--cards", "--help", "-h", "--version", NULL };
 
 int pg_cli_wants(int argc, char **argv)
 {
@@ -41,12 +48,24 @@ static void usage(void)
              "  --ref R           best, mean (promedio de los 10 mejores) o el número de un cuadro\n"
              "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
              "  --no-weight       sin pesar por calidad\n"
+             "  --first N, --last N   solo esos cuadros (en el orden del video)\n"
              "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
              "  --tiff ARCHIVO    TIFF de 16 bits\n"
              "  --png ARCHIVO     PNG de 8 bits\n"
              "  --card PLANETA    guardar también como ficha (Júpiter, Saturno, Marte…)\n"
              "  --tags \"a, b\"     etiquetas de la ficha\n"
              "  --data DIR        carpeta de las fichas\n"));
+    printf(_("\nRealce (con --stack, o con --enhance APILADO.fits|.tif):\n"
+             "  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   la receta (ver docs/DISENO.md)\n"
+             "  --auto-rgb        alinear R y B contra G\n"
+             "  --auto-wb         balance de blancos sobre el planeta\n"
+             "  --auto-levels     negro en el fondo, blanco en el planeta\n"
+             "  --auto-wavelets   las wavelets que sugiere la pista (medidas con el ruido del apilado)\n"
+             "  --hint            mostrar la pista de las wavelets y cómo queda la receta\n"
+             "  --noise ARCHIVO   con --stack, guardar el ruido (medio apilado); con --enhance, leerlo\n"
+             "  --auto            alinear R y B, wavelets sugeridas y niveles\n"
+             "  --aperture MM, --focal MM, --pixel UM   el telescopio (si no, el de Preferencias)\n"
+             "  Con receta, --png y --tiff guardan la imagen final; -o sigue guardando el apilado.\n"));
 }
 
 static int progress(int k, int n, const char *what, void *d)
@@ -93,6 +112,131 @@ static int cmd_cards(void)
     return 0;
 }
 
+
+/* La receta de realce de la línea de comandos: --recipe, y los automáticos. */
+static int read_recipe(int argc, char **argv, PgEnhance *e, int *auto_rgb, int *auto_wb, int *auto_lv, int *auto_wl, int *hint)
+{
+    pg_enhance_default(e);
+    *auto_rgb = *auto_wb = *auto_lv = *auto_wl = *hint = 0;
+    int any = 0;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--recipe") && i + 1 < argc) {
+            if (!pg_enhance_from_text(e, argv[++i])) fprintf(stderr, _("planetographia: receta con algo que no se entiende: %s\n"), argv[i]);
+            any = 1;
+        } else if (!strcmp(argv[i], "--auto-rgb")) { *auto_rgb = 1; any = 1; }
+        else if (!strcmp(argv[i], "--auto-wb")) { *auto_wb = 1; any = 1; }
+        else if (!strcmp(argv[i], "--auto-levels")) { *auto_lv = 1; any = 1; }
+        else if (!strcmp(argv[i], "--auto-wavelets")) { *auto_wl = 1; any = 1; }
+        else if (!strcmp(argv[i], "--hint")) { *hint = 1; any = 1; }
+        else if (!strcmp(argv[i], "--auto")) { *auto_rgb = *auto_lv = *auto_wl = 1; any = 1; }
+    }
+    return any;
+}
+
+static void print_hint(const PgWaveletHint *h, const PgCheck *c, const PgEnhance *e)
+{
+    fprintf(stderr, _("Wavelets — brillo del planeta %.3f%s\n"), h->brightness, h->have_noise ? "" : _(" (ruido estimado, sin medio apilado)"));
+    if (h->have_optics)
+        fprintf(stderr, _("Telescopio: detalle más fino posible %.1f px (%.2f″); muestreo %.1f veces el de Nyquist\n"), h->cutoff_px,
+                h->cutoff_arcsec, h->oversampling);
+    fprintf(stderr, _("capa  detalle    ruido    S/R   sugerida  quitar ruido   actual  grano\n"));
+    static const char *L[] = { "  ", " !", "!!" };
+    for (int k = 0; k < PG_WL_LAYERS; k++)
+        fprintf(stderr, "  %d  %8.5f %8.5f %6.1f   %5.1f     %4.1f        %5.1f  %4.2f %% %s\n", k + 1, h->signal[k], h->noise[k],
+                h->snr[k], h->gain[k], h->denoise[k], e->gain[k], c->layer_grain[k], L[c->level[k]]);
+    fprintf(stderr, _("grano total %.2f %% · quemado %.2f %% · halo %.1f %% · borde %+.1f %% · %s\n"), c->grain, c->clip, c->halo,
+            c->rim, c->overall == 0 ? _("bien") : c->overall == 1 ? _("cuidado") : _("se está arruinando"));
+}
+
+/* Aplica la receta (con los automáticos) a un apilado; devuelve la imagen final en [0, 1]. */
+static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance *e, int auto_rgb, int auto_wb, int auto_lv, int auto_wl,
+                              int hint)
+{
+    PgWaveletHint h;
+    Settings ss;
+    settings_load(&ss);
+    PgOptics o = { ss.aperture_mm, ss.focal_mm * ss.barlow, ss.pixel_um, 0.55 };
+    for (int i = 1; i + 1 < g_argc; i++) {
+        if (!strcmp(g_argv[i], "--aperture")) o.aperture_mm = atof(g_argv[i + 1]);
+        if (!strcmp(g_argv[i], "--focal")) o.focal_mm = atof(g_argv[i + 1]);
+        if (!strcmp(g_argv[i], "--pixel")) o.pixel_um = atof(g_argv[i + 1]);
+    }
+    int have_hint = (auto_wl || hint) && !pg_wavelet_hint(st, noise, &o, &h);
+    if (auto_wl && have_hint)
+        for (int k = 0; k < PG_WL_LAYERS; k++) { e->gain[k] = h.gain[k]; e->denoise[k] = h.denoise[k]; }
+    if (auto_rgb) pg_rgb_measure(st, e->shift);
+    if (auto_wb) {
+        PmImage *t = pm_image_copy(st);
+        for (int c = 0; c < 3 && t->nchan >= 3; c++) pg_shift_channel(t, c, e->shift[c][0], e->shift[c][1]);
+        pg_auto_wb(t, e->shift, e->wb);
+        pm_image_free(t);
+    }
+    if (auto_lv) {
+        PmImage *t = pg_enhance_pre(st, e);
+        if (t) { pg_auto_levels(t, &e->black, &e->white); pm_image_free(t); }
+    }
+    char txt[600];
+    pg_enhance_to_text(e, txt, sizeof txt);
+    fprintf(stderr, _("receta: %s\n"), txt);
+    if (have_hint && hint) {
+        PgCheck c;
+        pg_enhance_check(st, noise, &o, e, &c);
+        print_hint(&h, &c, e);
+    }
+    return pg_enhance_apply(st, e);
+}
+
+static int write_final(const PmImage *fin, const char *png, const char *tiff, char *msg, size_t msglen)
+{
+    int r = 0;
+    if (png && imgio_write_png(png, fin, 0, 1, 1.0, msg, msglen)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
+    if (tiff && pg_write_tiff16(tiff, fin, 1.0, msg, msglen)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
+    return r;
+}
+
+static void flip_rows(PmImage *img)
+{
+    for (int c = 0; c < img->nchan; c++) {
+        float *pl = pm_plane(img, c);
+        for (int y = 0; y < img->h / 2; y++)
+            for (int x = 0; x < img->w; x++) {
+                float t = pl[(size_t)y * img->w + x];
+                pl[(size_t)y * img->w + x] = pl[(size_t)(img->h - 1 - y) * img->w + x];
+                pl[(size_t)(img->h - 1 - y) * img->w + x] = t;
+            }
+    }
+}
+
+static int cmd_enhance(int argc, char **argv, const char *path)
+{
+    const char *png = NULL, *tiff = NULL;
+    for (int i = 1; i + 1 < argc; i++) {
+        if (!strcmp(argv[i], "--png")) png = argv[i + 1];
+        if (!strcmp(argv[i], "--tiff")) tiff = argv[i + 1];
+    }
+    char msg[512];
+    PmImage *img = NULL;
+    if (pm_load(path, &img, msg, sizeof msg) || !img) { fprintf(stderr, "planetographia: %s\n", msg); return 1; }
+    /* Los FITS se guardan con la fila 1 abajo: se dan vuelta para trabajar como en el video. */
+    if (pm_fits_probe(path)) flip_rows(img);
+    PmImage *noise = NULL;
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--noise")) {
+            if (pm_load(argv[i + 1], &noise, msg, sizeof msg)) fprintf(stderr, "planetographia: %s\n", msg);
+            else flip_rows(noise);
+        }
+    PgEnhance e;
+    int ar, aw, al, awl, hint;
+    read_recipe(argc, argv, &e, &ar, &aw, &al, &awl, &hint);
+    PmImage *fin = enhance_stack(img, noise, &e, ar, aw, al, awl, hint);
+    pm_image_free(noise);
+    int r = fin ? write_final(fin, png, tiff, msg, sizeof msg) : 1;
+    if (!png && !tiff) fprintf(stderr, _("(sin --png ni --tiff: no se guardó nada)\n"));
+    pm_image_free(fin);
+    pm_image_free(img);
+    return r;
+}
+
 static int cmd_stack(int argc, char **argv, const char *path)
 {
     Settings st;
@@ -116,6 +260,8 @@ static int cmd_stack(int argc, char **argv, const char *path)
             i++;
         } else if (!strcmp(a, "--cfa") && b) { cfa = pg_cfa_parse(b); i++; }
         else if (!strcmp(a, "--no-weight")) p.weight = 0;
+        else if (!strcmp(a, "--first") && b) { p.first = atoi(b) - 1; i++; }
+        else if (!strcmp(a, "--last") && b) { p.last = atoi(b) - 1; i++; }
         else if (!strcmp(a, "-o") && b) { out_fits = b; i++; }
         else if (!strcmp(a, "--tiff") && b) { out_tiff = b; i++; }
         else if (!strcmp(a, "--png") && b) { out_png = b; i++; }
@@ -133,8 +279,8 @@ static int cmd_stack(int argc, char **argv, const char *path)
     int used = pg_select(&p, fi, n), empty = 0, edge = 0;
     for (int i = 0; i < n; i++) { if (fi[i].flags & PG_F_EMPTY) empty++; else if (fi[i].flags & PG_F_EDGE) edge++; }
     fprintf(stderr, _("%d cuadros, %d sin planeta, %d en el borde; se apilan %d (ventana de %d px)\n"), n, empty, edge, used, roi);
-    PmImage *res = NULL;
-    if (pg_stack(v, &p, roi, fi, &res, progress, NULL, msg, sizeof msg) || !res) {
+    PmImage *res = NULL, *noise = NULL;
+    if (pg_stack_noise(v, &p, roi, fi, &res, &noise, progress, NULL, msg, sizeof msg) || !res) {
         fprintf(stderr, "planetographia: %s\n", msg);
         pg_video_close(v);
         free(fi);
@@ -162,18 +308,43 @@ static int cmd_stack(int argc, char **argv, const char *path)
     c.scale = pg_plate_scale(st.pixel_um, st.focal_mm * st.barlow);
     int r = 0;
     if (out_fits && pg_write_fits(out_fits, res, &c, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
-    if (out_tiff && pg_write_tiff16(out_tiff, res, 0, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
-    if (out_png && imgio_write_png(out_png, res, 0, 0, 1.0, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--noise") && noise && pg_write_fits(argv[i + 1], noise, NULL, msg, sizeof msg)) r = 1;
+    PgEnhance e;
+    int ar, aw, al, awl, hint;
+    if (read_recipe(argc, argv, &e, &ar, &aw, &al, &awl, &hint)) {
+        /* Con receta, el PNG y el TIFF son la imagen final; el FITS sigue siendo el apilado. */
+        PmImage *fin = enhance_stack(res, noise, &e, ar, aw, al, awl, hint);
+        if (fin) { if (write_final(fin, out_png, out_tiff, msg, sizeof msg)) r = 1; pm_image_free(fin); }
+        pg_enhance_to_text(&e, c.recipe, sizeof c.recipe);
+    } else {
+        if (out_tiff && pg_write_tiff16(out_tiff, res, 0, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
+        if (out_png && imgio_write_png(out_png, res, 0, 0, 1.0, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
+    }
     if (planet) {
         if (pg_card_create(&c, res, msg, sizeof msg)) { fprintf(stderr, "planetographia: %s\n", msg); r = 1; }
         else {
             char tp[1200];
             pg_card_path(&c, "thumb.png", tp, sizeof tp);
             imgio_write_thumb(tp, res, 64);
+            if (c.recipe[0]) {
+                PgEnhance he;
+                pg_enhance_default(&he);
+                pg_enhance_from_text(&he, c.recipe);
+                char key[200];
+                pg_habit_key(c.camera, c.instrument, key, sizeof key);
+                pg_habit_add(key, c.id, &he);
+            }
             printf(_("ficha %s\n"), c.dir);
         }
     }
     if (!out_fits && !out_tiff && !out_png && !planet) fprintf(stderr, _("(sin -o, --tiff, --png ni --card: no se guardó nada)\n"));
+    if (planet && noise) {
+        char np_[1200];
+        pg_card_path(&c, "noise.fits", np_, sizeof np_);
+        pg_write_fits(np_, noise, NULL, msg, sizeof msg);
+    }
+    pm_image_free(noise);
     pm_image_free(res);
     pg_video_close(v);
     free(fi);
@@ -182,6 +353,8 @@ static int cmd_stack(int argc, char **argv, const char *path)
 
 int pg_cli_run(int argc, char **argv)
 {
+    g_argc = argc;
+    g_argv = argv;
     pg_video_set_loader(imgio_pixbuf_loader);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) pg_set_data_dir(argv[i + 1]);
@@ -192,6 +365,10 @@ int pg_cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--info")) {
             if (i + 1 >= argc) { usage(); return 2; }
             return cmd_info(argv[i + 1]);
+        }
+        if (!strcmp(argv[i], "--enhance")) {
+            if (i + 1 >= argc) { usage(); return 2; }
+            return cmd_enhance(argc, argv, argv[i + 1]);
         }
         if (!strcmp(argv[i], "--stack")) {
             if (i + 1 >= argc) { usage(); return 2; }

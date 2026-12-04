@@ -20,6 +20,7 @@ void settings_default(Settings *s)
     s->pixel_um = 1.45;     /* SVBony SV205 */
     s->focal_mm = 1200;     /* refractor 80 mm f/15 */
     s->barlow = 1;
+    s->aperture_mm = 80;
     pg_params_default(&s->p);
     snprintf(s->observer, sizeof s->observer, "%s", g_get_real_name());
     if (!strcmp(s->observer, "Unknown")) s->observer[0] = 0;
@@ -70,6 +71,7 @@ void settings_load(Settings *s)
         s->pixel_um = getd(k, "equipo", "pixel_um", s->pixel_um);
         s->focal_mm = getd(k, "equipo", "focal_mm", s->focal_mm);
         s->barlow = getd(k, "equipo", "barlow", s->barlow);
+        s->aperture_mm = getd(k, "equipo", "aperture_mm", s->aperture_mm);
         PgParams *q = &s->p;
         q->roi = geti(k, "apilado", "roi", q->roi);
         q->track = geti(k, "apilado", "track", q->track);
@@ -109,6 +111,7 @@ void settings_save(const Settings *s)
     g_key_file_set_double(k, "equipo", "pixel_um", s->pixel_um);
     g_key_file_set_double(k, "equipo", "focal_mm", s->focal_mm);
     g_key_file_set_double(k, "equipo", "barlow", s->barlow);
+    g_key_file_set_double(k, "equipo", "aperture_mm", s->aperture_mm);
     const PgParams *q = &s->p;
     g_key_file_set_integer(k, "apilado", "roi", q->roi);
     g_key_file_set_integer(k, "apilado", "track", q->track);

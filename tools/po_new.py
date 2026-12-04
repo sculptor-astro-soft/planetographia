@@ -300,6 +300,7 @@ T = [
      "  --ref R           best, mean (promedio de los 10 mejores) o el número de un cuadro\n"
      "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
      "  --no-weight       sin pesar por calidad\n"
+     "  --first N, --last N   solo esos cuadros (en el orden del video)\n"
      "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
      "  --tiff ARCHIVO    TIFF de 16 bits\n"
      "  --png ARCHIVO     PNG de 8 bits\n"
@@ -320,6 +321,7 @@ T = [
      "  --ref R           best, mean (mean of the 10 best) or a frame number\n"
      "  --cfa M           mosaic: mono, RGGB, GRBG, GBRG, BGGR\n"
      "  --no-weight       do not weight by quality\n"
+     "  --first N, --last N   only those frames (in video order)\n"
      "  -o FILE.fits      the stack as a 32-bit FITS\n"
      "  --tiff FILE       16-bit TIFF\n"
      "  --png FILE        8-bit PNG\n"
@@ -340,6 +342,7 @@ T = [
      "  --ref R           best, mean (moyenne des 10 meilleures) ou le numéro d’une image\n"
      "  --cfa M           mosaïque : mono, RGGB, GRBG, GBRG, BGGR\n"
      "  --no-weight       sans pondérer par la qualité\n"
+     "  --first N, --last N   seulement ces images (dans l’ordre de la vidéo)\n"
      "  -o FICHIER.fits   l’empilement en FITS 32 bits\n"
      "  --tiff FICHIER    TIFF 16 bits\n"
      "  --png FICHIER     PNG 8 bits\n"
@@ -360,6 +363,7 @@ T = [
      "  --ref R           best, mean (média dos 10 melhores) ou o número de um quadro\n"
      "  --cfa M           mosaico: mono, RGGB, GRBG, GBRG, BGGR\n"
      "  --no-weight       sem ponderar pela qualidade\n"
+     "  --first N, --last N   só esses quadros (na ordem do vídeo)\n"
      "  -o ARQUIVO.fits   o empilhamento em FITS de 32 bits\n"
      "  --tiff ARQUIVO    TIFF de 16 bits\n"
      "  --png ARQUIVO     PNG de 8 bits\n"
@@ -424,6 +428,227 @@ T = [
      "Sculptor Astro Soft · suíte Sculptor Observatorium · software livre, GPL v3 ou posterior.\nNúcleo FITS e FFT do Photometria."),
     ("no se pudo leer %s: %s", "could not read %s: %s", "impossible de lire %s : %s", "não foi possível ler %s: %s"),
     ("no se pudo guardar %s: %s", "could not save %s: %s", "impossible d’enregistrer %s : %s", "não foi possível salvar %s: %s"),
+]
+
+T += [
+    ("apilado sin realce (D vuelve al realce)", "stack without enhancement (D goes back)", "empilement sans renforcement (D pour revenir)", "empilhamento sem realce (D volta ao realce)"),
+    ("Primero hace falta un apilado.", "A stack is needed first.", "Il faut d’abord un empilement.", "Primeiro é preciso um empilhamento."),
+    ("<b>Sugerencia</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n", "<b>Suggestion</b> (H applies it): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Suggestion</b> (H l’applique) : %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n", "<b>Sugestão</b> (H a aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"),
+    ("Señal/ruido por capa: %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n", "Signal/noise per layer: %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n",
+     "Signal/bruit par couche : %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n", "Sinal/ruído por camada: %.0f · %.0f · %.0f · %.0f · %.0f · %.0f%s\n"),
+    (" (estimado)", " (estimated)", " (estimé)", " (estimado)"),
+    ("<small>La capa 1 es casi todo ruido: subirla da grano. Conviene apilar más cuadros, o quitar ruido en la capa 1 y realzar desde la 2.</small>\n",
+     "<small>Layer 1 is almost all noise: raising it gives grain. Better stack more frames, or denoise layer 1 and sharpen from layer 2.</small>\n",
+     "<small>La couche 1 n’est presque que du bruit : la monter donne du grain. Mieux vaut empiler plus d’images, ou débruiter la couche 1 et renforcer à partir de la 2.</small>\n",
+     "<small>A camada 1 é quase só ruído: subi-la dá grão. Convém empilhar mais quadros, ou tirar ruído da camada 1 e realçar a partir da 2.</small>\n"),
+    ("<small>Las capas 1 a 3 tienen el detalle fino (bandas, divisiones): ahí se realza. Las grandes (4 a 6) casi no se tocan: hacen halos y anillos alrededor del planeta.</small>\n",
+     "<small>Layers 1 to 3 hold the fine detail (belts, divisions): that is where to sharpen. The large ones (4 to 6) are barely touched: they make halos and rings around the planet.</small>\n",
+     "<small>Les couches 1 à 3 portent le détail fin (bandes, divisions) : c’est là qu’on renforce. Les grandes (4 à 6) se touchent à peine : elles font des halos et des anneaux autour de la planète.</small>\n",
+     "<small>As camadas 1 a 3 têm o detalhe fino (faixas, divisões): é ali que se realça. As grandes (4 a 6) quase não se tocam: fazem halos e anéis em volta do planeta.</small>\n"),
+    ("bien", "fine", "bien", "bem"),
+    ("cuidado", "careful", "attention", "cuidado"),
+    ("se está arruinando", "it is getting ruined", "elle est en train de s’abîmer", "está se estragando"),
+    ("<span foreground='%s'>●</span> <b>%s</b>\ngrano %.2f %% · borde %+.0f %% · halo %.1f %% · quemado %.1f %%",
+     "<span foreground='%s'>●</span> <b>%s</b>\ngrain %.2f %% · edge %+.0f %% · halo %.1f %% · burnt %.1f %%",
+     "<span foreground='%s'>●</span> <b>%s</b>\ngrain %.2f %% · bord %+.0f %% · halo %.1f %% · brûlé %.1f %%",
+     "<span foreground='%s'>●</span> <b>%s</b>\ngrão %.2f %% · borda %+.0f %% · halo %.1f %% · estourado %.1f %%"),
+    ("\n<small>· El grano se nota: bajar las capas 1 y 2 o subir «quitar ruido».</small>", "\n<small>· The grain shows: lower layers 1 and 2 or raise “noise”.</small>",
+     "\n<small>· Le grain se voit : baisser les couches 1 et 2 ou monter « bruit ».</small>", "\n<small>· O grão aparece: baixar as camadas 1 e 2 ou subir «ruído».</small>"),
+    ("\n<small>· El borde del planeta queda más brillante que el interior: bajar las capas 3 y 4.</small>",
+     "\n<small>· The planet's edge is brighter than its inside: lower layers 3 and 4.</small>",
+     "\n<small>· Le bord de la planète est plus brillant que l’intérieur : baisser les couches 3 et 4.</small>",
+     "\n<small>· A borda do planeta fica mais brilhante que o interior: baixar as camadas 3 e 4.</small>"),
+    ("\n<small>· Hay un halo oscuro alrededor: bajar las capas grandes.</small>", "\n<small>· There is a dark halo around it: lower the large layers.</small>",
+     "\n<small>· Il y a un halo sombre autour : baisser les grandes couches.</small>", "\n<small>· Há um halo escuro em volta: baixar as camadas grandes.</small>"),
+    ("\n<small>· Parte del planeta queda quemada: subir el blanco en Ajustes.</small>", "\n<small>· Part of the planet is burnt out: raise the white in Adjust.</small>",
+     "\n<small>· Une partie de la planète est brûlée : monter le blanc dans Réglages.</small>", "\n<small>· Parte do planeta fica estourada: subir o branco em Ajustes.</small>"),
+    ("Wavelets sugeridas según el ruido del apilado. Mirar el resultado con D (antes y después).",
+     "Wavelets suggested from the noise of the stack. Check the result with D (before and after).",
+     "Ondelettes suggérées d’après le bruit de l’empilement. Vérifier le résultat avec D (avant et après).",
+     "Wavelets sugeridas segundo o ruído do empilhamento. Conferir o resultado com D (antes e depois)."),
+    ("R corrido %+.2f %+.2f px y B %+.2f %+.2f px respecto de G.", "R shifted %+.2f %+.2f px and B %+.2f %+.2f px from G.",
+     "R décalé de %+.2f %+.2f px et B de %+.2f %+.2f px par rapport à G.", "R deslocado %+.2f %+.2f px e B %+.2f %+.2f px em relação a G."),
+    ("La extensión elige el formato: .tif (16 bits) y .png (8 bits) guardan la imagen con el realce; .fits (32 bits flotante), el apilado.",
+     "The extension picks the format: .tif (16-bit) and .png (8-bit) save the enhanced image; .fits (32-bit float), the stack.",
+     "L’extension choisit le format : .tif (16 bits) et .png (8 bits) enregistrent l’image renforcée ; .fits (32 bits flottant), l’empilement.",
+     "A extensão escolhe o formato: .tif (16 bits) e .png (8 bits) salvam a imagem com realce; .fits (32 bits flutuante), o empilhamento."),
+    ("Wavelets", "Wavelets", "Ondelettes", "Wavelets"),
+    ("<small>capa</small>", "<small>layer</small>", "<small>couche</small>", "<small>camada</small>"),
+    ("<small>realce</small>", "<small>boost</small>", "<small>renfort</small>", "<small>realce</small>"),
+    ("<small>ruido</small>", "<small>noise</small>", "<small>bruit</small>", "<small>ruído</small>"),
+    ("Quitar ruido de la capa: umbral en desviaciones del ruido (0 nada, 1 suave, 2 fuerte)", "Denoise the layer: threshold in noise deviations (0 none, 1 mild, 2 strong)",
+     "Débruiter la couche : seuil en écarts du bruit (0 rien, 1 doux, 2 fort)", "Tirar ruído da camada: limiar em desvios do ruído (0 nada, 1 suave, 2 forte)"),
+    ("Capas (1 la más fina)", "Layers (1 the finest)", "Couches (1 la plus fine)", "Camadas (1 a mais fina)"),
+    ("Realzar solo el brillo", "Sharpen brightness only", "Renforcer la luminosité seule", "Realçar só o brilho"),
+    ("Las wavelets van sobre la luminancia: no levantan el ruido de color", "The wavelets work on luminance: they do not raise colour noise",
+     "Les ondelettes agissent sur la luminance : elles ne font pas monter le bruit de couleur", "As wavelets atuam na luminância: não levantam o ruído de cor"),
+    ("Sugerir (H)", "Suggest (H)", "Suggérer (H)", "Sugerir (H)"),
+    ("En cero", "All zero", "À zéro", "Em zero"),
+    ("Cómo viene", "How it looks", "Où on en est", "Como está"),
+    ("Pista", "Hint", "Conseil", "Dica"),
+    ("<small>Cada capa es el detalle de un tamaño: la 1 de un píxel, la 2 de dos, la 3 de cuatro… El realce multiplica ese detalle por 1 + el valor. Ir de a poco y comparar con D (antes y después). El punto de cada capa se pone amarillo o rojo cuando empieza a levantar grano o halos.</small>",
+     "<small>Each layer is the detail of one size: layer 1 of one pixel, layer 2 of two, layer 3 of four… The boost multiplies that detail by 1 + the value. Go slowly and compare with D (before and after). The dot of each layer turns yellow or red when it starts raising grain or halos.</small>",
+     "<small>Chaque couche est le détail d’une taille : la 1 d’un pixel, la 2 de deux, la 3 de quatre… Le renfort multiplie ce détail par 1 + la valeur. Aller doucement et comparer avec D (avant et après). Le point de chaque couche passe au jaune ou au rouge quand elle commence à faire monter le grain ou des halos.</small>",
+     "<small>Cada camada é o detalhe de um tamanho: a 1 de um pixel, a 2 de dois, a 3 de quatro… O realce multiplica esse detalhe por 1 + o valor. Ir aos poucos e comparar com D (antes e depois). O ponto de cada camada fica amarelo ou vermelho quando começa a levantar grão ou halos.</small>"),
+    ("Color", "Colour", "Couleur", "Cor"),
+    ("R (x, y):", "R (x, y):", "R (x, y) :", "R (x, y):"),
+    ("B (x, y):", "B (x, y):", "B (x, y) :", "B (x, y):"),
+    ("Alinear R y B con G", "Align R and B with G", "Aligner R et B sur G", "Alinhar R e B com G"),
+    ("Corrimiento de los canales (px)", "Channel shift (px)", "Décalage des canaux (px)", "Deslocamento dos canais (px)"),
+    ("<small>La atmósfera separa los colores: cerca del horizonte el planeta tiene un borde azul de un lado y rojo del otro. Alinear los canales lo corrige, a fracciones de píxel.</small>",
+     "<small>The atmosphere splits the colours: near the horizon the planet has a blue edge on one side and a red one on the other. Aligning the channels corrects it, to fractions of a pixel.</small>",
+     "<small>L’atmosphère sépare les couleurs : près de l’horizon la planète a un bord bleu d’un côté et rouge de l’autre. Aligner les canaux le corrige, à une fraction de pixel près.</small>",
+     "<small>A atmosfera separa as cores: perto do horizonte o planeta tem uma borda azul de um lado e vermelha do outro. Alinhar os canais corrige isso, a frações de pixel.</small>"),
+    ("Rojo (×):", "Red (×):", "Rouge (×) :", "Vermelho (×):"),
+    ("Verde (×):", "Green (×):", "Vert (×) :", "Verde (×):"),
+    ("Azul (×):", "Blue (×):", "Bleu (×) :", "Azul (×):"),
+    ("Saturación (×):", "Saturation (×):", "Saturation (×) :", "Saturação (×):"),
+    ("Planeta neutro", "Neutral planet", "Planète neutre", "Planeta neutro"),
+    ("Ganancias para que el planeta salga gris en promedio", "Gains that make the planet grey on average", "Gains pour que la planète soit grise en moyenne",
+     "Ganhos para que o planeta saia cinza em média"),
+    ("Como la cámara", "As the camera", "Comme la caméra", "Como a câmera"),
+    ("Balance de blancos", "White balance", "Balance des blancs", "Balanço de branco"),
+    ("Ajustes", "Adjust", "Réglages", "Ajustes"),
+    ("Histograma", "Histogram", "Histogramme", "Histograma"),
+    ("Negro (%):", "Black (%):", "Noir (%) :", "Preto (%):"),
+    ("Blanco (%):", "White (%):", "Blanc (%) :", "Branco (%):"),
+    ("Brillo (%):", "Brightness (%):", "Luminosité (%) :", "Brilho (%):"),
+    ("Contraste (×):", "Contrast (×):", "Contraste (×) :", "Contraste (×):"),
+    ("Automático (L)", "Automatic (L)", "Automatique (L)", "Automático (L)"),
+    ("Sin ajustes", "No adjustments", "Sans réglages", "Sem ajustes"),
+    ("Niveles", "Levels", "Niveaux", "Níveis"),
+    ("Girar (°):", "Rotate (°):", "Tourner (°) :", "Girar (°):"),
+    ("Espejo ↔", "Mirror ↔", "Miroir ↔", "Espelho ↔"),
+    ("Espejo ↕", "Mirror ↕", "Miroir ↕", "Espelho ↕"),
+    ("Orientación", "Orientation", "Orientation", "Orientação"),
+    ("<small>Los niveles se aplican después de las wavelets: el negro y el blanco son porcentajes del apilado normalizado (lo más brillante = 100). Las marcas naranjas del histograma los muestran.</small>",
+     "<small>Levels are applied after the wavelets: black and white are percentages of the normalised stack (the brightest = 100). The orange marks on the histogram show them.</small>",
+     "<small>Les niveaux s’appliquent après les ondelettes : le noir et le blanc sont des pourcentages de l’empilement normalisé (le plus brillant = 100). Les repères orange de l’histogramme les montrent.</small>",
+     "<small>Os níveis se aplicam depois das wavelets: o preto e o branco são porcentagens do empilhamento normalizado (o mais brilhante = 100). As marcas laranja do histograma os mostram.</small>"),
+    ("planetographia: receta con algo que no se entiende: %s\n", "planetographia: recipe with something not understood: %s\n",
+     "planetographia : recette avec quelque chose d’incompréhensible : %s\n", "planetographia: receita com algo que não se entende: %s\n"),
+    ("Wavelets — brillo del planeta %.3f%s\n", "Wavelets — planet brightness %.3f%s\n", "Ondelettes — luminosité de la planète %.3f%s\n", "Wavelets — brilho do planeta %.3f%s\n"),
+    (" (ruido estimado, sin medio apilado)", " (estimated noise, no half stack)", " (bruit estimé, sans demi-empilement)", " (ruído estimado, sem meio empilhamento)"),
+    ("capa  detalle    ruido    S/R   sugerida  quitar ruido   actual  grano\n", "layer  detail     noise    S/N   suggested  denoise       now     grain\n",
+     "couche détail     bruit    S/B   suggérée   débruitage    actuelle grain\n", "camada detalhe   ruído    S/R   sugerida   tirar ruído   atual   grão\n"),
+    ("grano total %.2f %% · quemado %.2f %% · halo %.1f %% · borde %+.1f %% · %s\n", "total grain %.2f %% · burnt %.2f %% · halo %.1f %% · edge %+.1f %% · %s\n",
+     "grain total %.2f %% · brûlé %.2f %% · halo %.1f %% · bord %+.1f %% · %s\n", "grão total %.2f %% · estourado %.2f %% · halo %.1f %% · borda %+.1f %% · %s\n"),
+    ("receta: %s\n", "recipe: %s\n", "recette : %s\n", "receita: %s\n"),
+    ("(sin --png ni --tiff: no se guardó nada)\n", "(no --png or --tiff: nothing was saved)\n", "(ni --png ni --tiff : rien n’a été enregistré)\n",
+     "(sem --png nem --tiff: nada foi salvo)\n"),
+    ("aplicar las wavelets sugeridas", "apply the suggested wavelets", "appliquer les ondelettes suggérées", "aplicar as wavelets sugeridas"),
+    ("el resultado antes y después del realce", "the result before and after enhancement", "le résultat avant et après le renforcement",
+     "o resultado antes e depois do realce"),
+    ("niveles automáticos", "automatic levels", "niveaux automatiques", "níveis automáticos"),
+    ("\nRealce (con --stack, o con --enhance APILADO.fits|.tif):\n"
+     "  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   la receta (ver docs/DISENO.md)\n"
+     "  --auto-rgb        alinear R y B contra G\n"
+     "  --auto-wb         balance de blancos sobre el planeta\n"
+     "  --auto-levels     negro en el fondo, blanco en el planeta\n"
+     "  --auto-wavelets   las wavelets que sugiere la pista (medidas con el ruido del apilado)\n"
+     "  --hint            mostrar la pista de las wavelets y cómo queda la receta\n"
+     "  --noise ARCHIVO   con --stack, guardar el ruido (medio apilado); con --enhance, leerlo\n"
+     "  --auto            alinear R y B, wavelets sugeridas y niveles\n"
+     "  --aperture MM, --focal MM, --pixel UM   el telescopio (si no, el de Preferencias)\n"
+     "  Con receta, --png y --tiff guardan la imagen final; -o sigue guardando el apilado.\n",
+     "\nEnhancement (with --stack, or with --enhance STACK.fits|.tif):\n"
+     "  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   the recipe (see docs/DISENO.md)\n"
+     "  --auto-rgb        align R and B to G\n"
+     "  --auto-wb         white balance on the planet\n"
+     "  --auto-levels     black on the sky, white on the planet\n"
+     "  --auto-wavelets   the wavelets the hint suggests (measured with the stack's noise)\n"
+     "  --hint            show the wavelet hint and how the recipe looks\n"
+     "  --noise FILE      with --stack, save the noise (half stack); with --enhance, read it\n"
+     "  --auto            align R and B, suggested wavelets and levels\n"
+     "  --aperture MM, --focal MM, --pixel UM   the telescope (otherwise the one in Preferences)\n"
+     "  With a recipe, --png and --tiff save the final image; -o still saves the stack.\n",
+     "\nRenforcement (avec --stack, ou avec --enhance EMPILEMENT.fits|.tif) :\n"
+     "  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   la recette (voir docs/DISENO.md)\n"
+     "  --auto-rgb        aligner R et B sur G\n"
+     "  --auto-wb         balance des blancs sur la planète\n"
+     "  --auto-levels     noir sur le fond, blanc sur la planète\n"
+     "  --auto-wavelets   les ondelettes suggérées (mesurées avec le bruit de l’empilement)\n"
+     "  --hint            afficher le conseil des ondelettes et l’état de la recette\n"
+     "  --noise FICHIER   avec --stack, enregistrer le bruit (demi-empilement) ; avec --enhance, le lire\n"
+     "  --auto            aligner R et B, ondelettes suggérées et niveaux\n"
+     "  --aperture MM, --focal MM, --pixel UM   le télescope (sinon celui des Préférences)\n"
+     "  Avec une recette, --png et --tiff enregistrent l’image finale ; -o enregistre toujours l’empilement.\n",
+     "\nRealce (com --stack, ou com --enhance EMPILHAMENTO.fits|.tif):\n"
+     "  --recipe \"wl=3,1.8,0.6,0.3,0,0;gamma=0.8\"   a receita (ver docs/DISENO.md)\n"
+     "  --auto-rgb        alinhar R e B com G\n"
+     "  --auto-wb         balanço de branco sobre o planeta\n"
+     "  --auto-levels     preto no fundo, branco no planeta\n"
+     "  --auto-wavelets   as wavelets que a dica sugere (medidas com o ruído do empilhamento)\n"
+     "  --hint            mostrar a dica das wavelets e como está a receita\n"
+     "  --noise ARQUIVO   com --stack, salvar o ruído (meio empilhamento); com --enhance, lê-lo\n"
+     "  --auto            alinhar R e B, wavelets sugeridas e níveis\n"
+     "  --aperture MM, --focal MM, --pixel UM   o telescópio (senão o das Preferências)\n"
+     "  Com receita, --png e --tiff salvam a imagem final; -o continua salvando o empilhamento.\n"),
+]
+
+T += [
+    ("Abertura del telescopio (mm):", "Telescope aperture (mm):", "Ouverture du télescope (mm) :", "Abertura do telescópio (mm):"),
+    ("<b>Telescopio</b>: el detalle más fino posible mide %.1f px (%.2f″). ", "<b>Telescope</b>: the finest possible detail is %.1f px (%.2f″). ",
+     "<b>Télescope</b> : le détail le plus fin possible mesure %.1f px (%.2f″). ", "<b>Telescópio</b>: o detalhe mais fino possível mede %.1f px (%.2f″). "),
+    ("La capa 1 está más allá: es solo ruido, no se realza (se le quita ruido). ", "Layer 1 lies beyond it: it is only noise, it is not boosted (it is denoised). ",
+     "La couche 1 est au-delà : ce n’est que du bruit, on ne la renforce pas (on la débruite). ", "A camada 1 está além: é só ruído, não se realça (tira-se o ruído). "),
+    ("Las capas 1 a %d están más allá: son solo ruido, no se realzan. ", "Layers 1 to %d lie beyond it: they are only noise, they are not boosted. ",
+     "Les couches 1 à %d sont au-delà : ce n’est que du bruit, on ne les renforce pas. ", "As camadas 1 a %d estão além: são só ruído, não se realçam. "),
+    ("Muestreo %.1f veces el necesario: la capa 2 es el borde de lo real.\n", "Sampling %.1f times what is needed: layer 2 is the edge of what is real.\n",
+     "Échantillonnage %.1f fois le nécessaire : la couche 2 est la limite du réel.\n", "Amostragem %.1f vezes a necessária: a camada 2 é a borda do real.\n"),
+    ("Lo que la difracción atenuó, por capa: %.1f · %.1f · %.1f · %.1f · %.1f\n", "What diffraction attenuated, per layer: %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "Ce que la diffraction a atténué, par couche : %.1f · %.1f · %.1f · %.1f · %.1f\n", "O que a difração atenuou, por camada: %.1f · %.1f · %.1f · %.1f · %.1f\n"),
+    ("\n<small>· La capa %d está más allá de lo que resuelve el telescopio: realzarla inventa detalle que no existe.</small>",
+     "\n<small>· Layer %d lies beyond what the telescope resolves: boosting it invents detail that does not exist.</small>",
+     "\n<small>· La couche %d est au-delà de ce que résout le télescope : la renforcer invente un détail qui n’existe pas.</small>",
+     "\n<small>· A camada %d está além do que o telescópio resolve: realçá-la inventa detalhe que não existe.</small>"),
+    ("\n<small>· La capa %d tiene más realce que lo que la difracción atenuó: aparecen anillos junto a los bordes.</small>",
+     "\n<small>· Layer %d is boosted more than diffraction attenuated it: rings appear next to the edges.</small>",
+     "\n<small>· La couche %d est plus renforcée que ce que la diffraction a atténué : des anneaux apparaissent près des bords.</small>",
+     "\n<small>· A camada %d tem mais realce do que a difração atenuou: aparecem anéis junto às bordas.</small>"),
+    ("Telescopio: detalle más fino posible %.1f px (%.2f″); muestreo %.1f veces el de Nyquist\n",
+     "Telescope: finest possible detail %.1f px (%.2f″); sampling %.1f times Nyquist\n",
+     "Télescope : détail le plus fin possible %.1f px (%.2f″) ; échantillonnage %.1f fois celui de Nyquist\n",
+     "Telescópio: detalhe mais fino possível %.1f px (%.2f″); amostragem %.1f vezes a de Nyquist\n"),
+]
+
+T += [
+    ("<b>Tu promedio</b> con este equipo (%d fichas, U lo aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Your average</b> with this equipment (%d cards, U applies it): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Ta moyenne</b> avec cet équipement (%d fiches, U l’applique) : %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Sua média</b> com este equipamento (%d fichas, U a aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"),
+    ("R y B están alineados con G.", "R and B are aligned with G.", "R et B sont alignés sur G.", "R e B estão alinhados com G."),
+    ("R y B separados %.2f px = %.2f″, hacia %.0f°.\n", "R and B %.2f px apart = %.2f″, towards %.0f°.\n",
+     "R et B séparés de %.2f px = %.2f″, vers %.0f°.\n", "R e B separados %.2f px = %.2f″, rumo a %.0f°.\n"),
+    ("Esa dispersión corresponde a un planeta a ~%.0f° de altura (1013 hPa, 15 °C).", "That dispersion matches a planet at ~%.0f° altitude (1013 hPa, 15 °C).",
+     "Cette dispersion correspond à une planète à ~%.0f° de hauteur (1013 hPa, 15 °C).", "Essa dispersão corresponde a um planeta a ~%.0f° de altura (1013 hPa, 15 °C)."),
+    ("\nA %.0f° se esperan %.2f″ (%.1f px): medido %+.0f %%.", "\nAt %.0f° one expects %.2f″ (%.1f px): measured %+.0f %%.",
+     "\nÀ %.0f° on attend %.2f″ (%.1f px) : mesuré %+.0f %%.", "\nA %.0f° esperam-se %.2f″ (%.1f px): medido %+.0f %%."),
+    ("Todavía no hay fichas con realce de este equipo.", "There are no enhanced cards for this equipment yet.",
+     "Pas encore de fiches renforcées pour cet équipement.", "Ainda não há fichas com realce deste equipamento."),
+    ("Tu promedio con %s (%d fichas): wavelets, color y gamma.", "Your average with %s (%d cards): wavelets, colour and gamma.",
+     "Ta moyenne avec %s (%d fiches) : ondelettes, couleur et gamma.", "Sua média com %s (%d fichas): wavelets, cor e gama."),
+    ("Verde", "Green", "Vert", "Verde"), ("Amarillo", "Yellow", "Jaune", "Amarelo"), ("Cian", "Cyan", "Cyan", "Ciano"),
+    ("Actual", "Current", "Actuel", "Atual"), ("Rojo", "Red", "Rouge", "Vermelho"), ("Original", "Original", "Original", "Original"),
+    ("Azul", "Blue", "Bleu", "Azul"), ("Magenta", "Magenta", "Magenta", "Magenta"),
+    ("Hace falta un resultado en color.", "A colour result is needed.", "Il faut un résultat en couleur.", "É preciso um resultado em cor."),
+    ("Ajuste de color", "Colour adjustment", "Réglage des couleurs", "Ajuste de cor"),
+    ("Ritmo de cambio (%):", "Rate of change (%):", "Pas de changement (%) :", "Ritmo de mudança (%):"),
+    ("<small>Clic en la variante que se vea\nmás natural: pasa a ser la\nactual y se arman las\nvariantes de nuevo. Bajar el\nritmo para afinar.</small>",
+     "<small>Click the variant that looks\nmost natural: it becomes the\ncurrent one and the variants\nare rebuilt. Lower the rate\nto fine-tune.</small>",
+     "<small>Cliquer sur la variante la\nplus naturelle : elle devient\nl’actuelle et les variantes\nsont refaites. Baisser le pas\npour affiner.</small>",
+     "<small>Clique na variante que pareça\nmais natural: ela passa a ser\na atual e as variantes são\nrefeitas. Baixar o ritmo\npara afinar.</small>"),
+    ("Mi promedio (U)", "My average (U)", "Ma moyenne (U)", "Minha média (U)"),
+    ("El promedio de las recetas que guardaste con esta cámara y este telescopio", "The average of the recipes you saved with this camera and telescope",
+     "La moyenne des recettes que tu as enregistrées avec cette caméra et ce télescope", "A média das receitas que você salvou com esta câmera e este telescópio"),
+    ("Altura del planeta (°, 0 no sé):", "Planet altitude (°, 0 unknown):", "Hauteur de la planète (°, 0 inconnue) :", "Altura do planeta (°, 0 não sei):"),
+    ("Ajuste visual de color… (C)", "Visual colour adjustment… (C)", "Réglage visuel des couleurs… (C)", "Ajuste visual de cor… (C)"),
+    ("Variantes de color lado a lado: elegir la más natural", "Colour variants side by side: pick the most natural",
+     "Variantes de couleur côte à côte : choisir la plus naturelle", "Variantes de cor lado a lado: escolher a mais natural"),
+    ("tu promedio de recetas con este equipo", "your average recipe with this equipment", "ta recette moyenne avec cet équipement", "sua receita média com este equipamento"),
+    ("ajuste de color visual (variantes lado a lado)", "visual colour adjustment (variants side by side)", "réglage visuel des couleurs (variantes côte à côte)",
+     "ajuste visual de cor (variantes lado a lado)"),
 ]
 
 

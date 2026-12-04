@@ -475,76 +475,127 @@ static int read_seq(PgVideo *v, int i, float *out, int planes, char *msg, size_t
         return PM_ERR_FMT;
     }
     size_t np = (size_t)v->w * v->h;
-    for (int c = 0; c < planes; c++)
-        memcpy(out + c * np, pm_plane(img, c < img->nchan ? c : 0), sizeof(float) * np);
+    /* El núcleo de Photometria lee BMP y FITS con la fila 0 abajo (como FITS); los videos y gdk-pixbuf,
+     * con la fila 0 arriba. Aquí todo va con la fila 0 arriba: BMP y FITS se dan vuelta. */
+    int flip = pm_fits_probe(v->files[i]) || pm_bmp_probe(v->files[i]);
+    for (int c = 0; c < planes; c++) {
+        const float *src = pm_plane(img, c < img->nchan ? c : 0);
+        if (!flip) { memcpy(out + c * np, src, sizeof(float) * np); continue; }
+        for (int y = 0; y < v->h; y++)
+            memcpy(out + c * np + (size_t)y * v->w, src + (size_t)(v->h - 1 - y) * v->w, sizeof(float) * (size_t)v->w);
+    }
     pm_image_free(img);
     return 0;
 }
 
-/* Parte de un nombre: prefijo, número y extensión ("jup_0012.bmp" → "jup_", 12, ".bmp"). */
-static int split_numbered(const char *name, char *pre, size_t npre, long *num, char *ext, size_t next)
+/* El «esqueleto» de un nombre: cada grupo de cifras pasa a ser '#', y las letras a minúsculas.
+ * Las imágenes de una secuencia comparten esqueleto aunque el número no esté al final
+ * ("Saturno__000123__22-55-01__data_crop.bmp", "jup_0012.bmp"). Devuelve cuántos grupos de cifras hay. */
+static int skeleton(const char *name, char *out, size_t n)
 {
-    const char *dot = strrchr(name, '.');
-    if (!dot) dot = name + strlen(name);
-    const char *d = dot;
-    while (d > name && isdigit((unsigned char)d[-1])) d--;
-    if (d == dot) return 0;
-    snprintf(pre, npre, "%.*s", (int)(d - name), name);
-    *num = strtol(d, NULL, 10);
-    snprintf(ext, next, "%s", dot);
-    return 1;
+    size_t k = 0;
+    int groups = 0;
+    for (const char *p = name; *p && k + 1 < n; p++) {
+        if (isdigit((unsigned char)*p)) {
+            while (isdigit((unsigned char)p[1])) p++;
+            out[k++] = '#';
+            groups++;
+        } else out[k++] = (char)tolower((unsigned char)*p);
+    }
+    out[k] = 0;
+    return groups;
 }
 
-typedef struct { long num; char *path; } NumPath;
-static int cmp_num(const void *a, const void *b)
+/* Orden natural: los grupos de cifras se comparan como números ("2" antes que "10"). */
+static int natcmp(const char *a, const char *b)
 {
-    const NumPath *p = a, *q = b;
-    return p->num < q->num ? -1 : p->num > q->num;
+    while (*a && *b) {
+        if (isdigit((unsigned char)*a) && isdigit((unsigned char)*b)) {
+            while (*a == '0') a++;
+            while (*b == '0') b++;
+            const char *ea = a, *eb = b;
+            while (isdigit((unsigned char)*ea)) ea++;
+            while (isdigit((unsigned char)*eb)) eb++;
+            if (ea - a != eb - b) return (ea - a) < (eb - b) ? -1 : 1;
+            int c = strncmp(a, b, (size_t)(ea - a));
+            if (c) return c;
+            a = ea;
+            b = eb;
+        } else {
+            if (*a != *b) return (unsigned char)*a - (unsigned char)*b;
+            a++;
+            b++;
+        }
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
+
+/* La hora HH-MM-SS del nombre (FireCapture y SharpCap la ponen en cada cuadro), en segundos; −1 si no.
+ * Sirve para ordenar varias capturas juntas cuya numeración vuelve a empezar. */
+static int name_time(const char *n)
+{
+    for (const char *p = n; *p; p++) {
+        if (p > n && isdigit((unsigned char)p[-1])) continue;
+        int h, m, s;
+        if (isdigit((unsigned char)p[0]) && isdigit((unsigned char)p[1]) && (p[2] == '-' || p[2] == '.' || p[2] == '_') &&
+            isdigit((unsigned char)p[3]) && isdigit((unsigned char)p[4]) && p[5] == p[2] && isdigit((unsigned char)p[6]) &&
+            isdigit((unsigned char)p[7]) && !isdigit((unsigned char)p[8])) {
+            h = (p[0] - '0') * 10 + p[1] - '0';
+            m = (p[3] - '0') * 10 + p[4] - '0';
+            s = (p[6] - '0') * 10 + p[7] - '0';
+            if (h < 24 && m < 60 && s < 61) return h * 3600 + m * 60 + s;
+        }
+    }
+    return -1;
+}
+
+static int cmp_nat(const void *x, const void *y)
+{
+    const char *a = *(char *const *)x, *b = *(char *const *)y;
+    const char *sa = strrchr(a, '/'), *sb = strrchr(b, '/');
+    sa = sa ? sa + 1 : a;
+    sb = sb ? sb + 1 : b;
+    int ta = name_time(sa), tb = name_time(sb);
+    if (ta >= 0 && tb >= 0 && ta != tb) return ta < tb ? -1 : 1;
+    return natcmp(sa, sb);
 }
 
 static PgVideo *open_numbered(const char *path, char *msg, size_t msglen)
 {
-    char dir[1024], pre[512], ext[32], pre2[512], ext2[32];
+    char dir[1024], sk[512], sk2[512];
     const char *slash = strrchr(path, '/');
     const char *name = slash ? slash + 1 : path;
     if (slash) snprintf(dir, sizeof dir, "%.*s", (int)(slash - path), path);
     else snprintf(dir, sizeof dir, ".");
-    long num;
-    NumPath *list = NULL;
+    char **list = NULL;
     int n = 0, cap = 0;
-    if (split_numbered(name, pre, sizeof pre, &num, ext, sizeof ext)) {
+    if (skeleton(name, sk, sizeof sk) > 0) {
         DIR *d = opendir(dir);
         struct dirent *e;
         while (d && (e = readdir(d))) {
-            long k;
-            if (!split_numbered(e->d_name, pre2, sizeof pre2, &k, ext2, sizeof ext2)) continue;
-            if (strcmp(pre, pre2) || strcasecmp(ext, ext2)) continue;
+            if (e->d_name[0] == '.' || !skeleton(e->d_name, sk2, sizeof sk2) || strcmp(sk, sk2)) continue;
             if (n == cap) {
                 cap = cap ? cap * 2 : 256;
-                NumPath *p = realloc(list, sizeof *list * (size_t)cap);
+                char **p = realloc(list, sizeof *list * (size_t)cap);
                 if (!p) break;
                 list = p;
             }
-            list[n].num = k;
             size_t len = strlen(dir) + strlen(e->d_name) + 2;
-            list[n].path = malloc(len);
-            snprintf(list[n].path, len, "%s/%s", dir, e->d_name);
+            list[n] = malloc(len);
+            snprintf(list[n], len, "%s/%s", dir, e->d_name);
             n++;
         }
         if (d) closedir(d);
     }
     PgVideo *v;
     if (n > 1) {
-        qsort(list, (size_t)n, sizeof *list, cmp_num);
-        char **paths = malloc(sizeof(char *) * (size_t)n);
-        for (int i = 0; i < n; i++) paths[i] = list[i].path;
-        v = pg_video_open_list(paths, n, msg, msglen);
-        free(paths);
+        qsort(list, (size_t)n, sizeof *list, cmp_nat);
+        v = pg_video_open_list(list, n, msg, msglen);
     } else {
         char *p = (char *)path;
         v = pg_video_open_list(&p, 1, msg, msglen);
     }
-    for (int i = 0; i < n; i++) free(list[i].path);
+    for (int i = 0; i < n; i++) free(list[i]);
     free(list);
     return v;
 }

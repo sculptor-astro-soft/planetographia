@@ -7,6 +7,7 @@
 #include "../core/video.h"
 #include "../core/stack.h"
 #include "../core/output.h"
+#include "../core/enhance.h"
 #include "settings.h"
 
 enum { VIEW_VIDEO = 0, VIEW_RESULT = 1 };
@@ -31,8 +32,13 @@ typedef struct {
     /* apilado */
     GtkWidget *pct_radio, *count_radio, *pct_spin, *count_spin, *minq_spin, *align_combo, *ref_combo, *refn_spin,
               *weight_check, *stack_label;
+    /* wavelets, color, ajustes */
+    GtkWidget *wl_scale[PG_WL_LAYERS], *wl_dn[PG_WL_LAYERS], *wl_dot[PG_WL_LAYERS], *wl_lum_check, *hint_label, *check_label;
+    GtkWidget *sh_spin[2][2], *wb_spin[3], *sat_spin;
+    GtkWidget *black_spin, *white_spin, *gamma2_spin, *bright_spin, *contrast_spin, *rot_spin, *fliph_check, *flipv_check;
+    GtkWidget *hist;
     /* escala */
-    GtkWidget *pixel_spin, *focal_spin, *barlow_spin, *scale_label, *diam_spin, *measure_label;
+    GtkWidget *aperture_spin, *pixel_spin, *focal_spin, *barlow_spin, *scale_label, *diam_spin, *measure_label;
     /* presentación */
     GtkWidget *gamma_spin, *auto_check;
     /* ficha */
@@ -51,6 +57,18 @@ typedef struct {
     int    ref;             /* cuadro de referencia, −1 */
     PmImage *frame;         /* el cuadro actual */
     PmImage *result;        /* el apilado (o la ficha abierta) */
+    PmImage *noise;         /* su ruido: medio apilado de pares menos impares (o NULL) */
+    PmImage *final;         /* el apilado con la receta de realce */
+    PgEnhance enh;
+    PgWaveletHint hint;
+    int    have_hint;
+    PgCheck check;
+    PgEnhance habit;        /* el promedio de las recetas de este equipo */
+    int    habit_n;
+    char   habit_key[200];
+    GtkWidget *habit_btn, *disp_label, *alt_spin;
+    int    show_raw;        /* D: ver el apilado sin realce */
+    guint  final_id;
     PgCard card;            /* la ficha del resultado (dir vacío si todavía no se guardó) */
     int    have_card;
     double measured_scale;  /* ″/px medida con el diámetro del planeta, 0 si no */

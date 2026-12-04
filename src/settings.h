@@ -16,6 +16,7 @@ typedef struct {
     double pixel_um;        /* tamaño del píxel de la cámara */
     double focal_mm;        /* focal del telescopio */
     double barlow;          /* factor de la barlow o del proyector (1 sin barlow) */
+    double aperture_mm;     /* abertura del telescopio (para el corte de la difracción) */
     char   last_dir[1024];
     int    graph;           /* gráfico de abajo: 0 calidad por cuadro, 1 ordenada, 2 deriva */
     PgParams p;             /* los últimos parámetros de apilado */
