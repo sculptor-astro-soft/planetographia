@@ -70,6 +70,7 @@ typedef struct {
     int hint_bold;                 /* la pista «al límite» */
     GtkWidget *bold_combo, *scheme_combo, *wl_first_spin, *wl_step_spin, *wl_size[PG_WL_LAYERS];
     GtkWidget *interp_combo, *drizzle_combo, *resample_combo;
+    GtkWidget *target_spin;        /* brillo del planeta para los niveles automáticos */
     double upscale;                /* el resultado, cuántas veces más grande que el cuadro */
     int    show_raw;        /* D: ver el apilado sin realce */
     guint  final_id;

@@ -148,27 +148,41 @@ de los deslizadores.
 La pista prudente (sin grano visible) quedaba muy por debajo de los finales del usuario. «Al límite» (por
 omisión en la ventana; `--bold` en la línea de comandos):
 
-- quitar ruido 1,0 donde la S/R de la capa es < 4 (0,5 hasta 10) y subir hasta un grano de 1 % del brillo por capa
-  y 1,3 % en total;
-- tope de la difracción: 1/MTF hasta ×6 (×3 en la prudente);
+- quitar ruido 1,0 donde la S/R de la capa es < 4 (0,5 hasta 10) y subir hasta un grano de 1,4 % del brillo por capa
+  y 1,9 % en total (el usuario pidió más: su procesamiento «es conservador»);
+- tope de la difracción: 1/MTF hasta ×8 (×3 en la prudente), y ×1,25 en la capa que toca el corte (ahí el seeing
+  residual y el apilado atenúan más que la difracción sola);
 - la capa que cae más allá del corte se realza (con quitar ruido) en proporción a la raíz de lo que le queda
-  dentro: 1 + (1/MTF − 1)·3·√(1 − fracción afuera): ×9,8 con la NexImage, ×4,7 con la SV205;
-- después baja todo de a 15 % mientras el halo pase de 3,5 % o el borde brillante de 14 %: justo antes del rojo.
+  dentro: 1 + (1/MTF − 1)·4·√(1 − fracción afuera);
+- después baja todo de a 15 % mientras el halo pase de 3,8 % o el borde brillante de 15,5 %: justo antes del rojo.
+
+Los controles se aflojaron en la misma medida: grano de una capa amarillo > 0,7 %, rojo > 1,8 %; total amarillo
+> 1,0 %, rojo > 2,2 %. Los deslizadores van de 0 a 15.
 
 Factor efectivo por capa (desviación de la capa en el planeta, final sobre apilado), contra los finales del
 usuario:
 
 | | al límite | RegiStax del usuario |
 |---|---|---|
-| Júpiter v3 | 4,1 · 2,3 · 1,75 · 1,28 | 9,3 · 2,9 · 1,9 · 1,3 |
-| Júpiter v8 | 5,7 · 2,2 · 1,67 · 1,22 | 7,1 · 2,4 · 1,6 · 1,1 |
-| Saturno | 2,1 · 1,8 · 1,5 · 1,3 | 2,8 · 2,1 · 1,5 · 1,2 |
-| Venus | 2,7 · 2,0 · 1,5 · 1,1 | 2,2 · 1,2 · 1,1 · 1,0 |
+| Júpiter v3 | 5,2 · 2,6 · 1,9 · 1,3 | 9,3 · 2,9 · 1,9 · 1,3 |
+| Júpiter v8 | 7,3 · 2,5 · 1,8 · 1,3 | 7,1 · 2,4 · 1,6 · 1,1 |
+| Saturno | 2,4 · 2,0 · 1,6 · 1,3 | 2,8 · 2,1 · 1,5 · 1,2 |
+| Venus | 3,1 · 2,1 · 1,5 · 1,1 | 2,2 · 1,2 · 1,1 · 1,0 |
 
 Las capas 2 a 4 quedan cerca; la capa 1 de Júpiter, por debajo (el JPEG de RegiStax infla esa capa, y el usuario
 acepta más grano que el presupuesto). En Venus el usuario casi no afila (no hay detalle); la pista sí, porque el
 terminador da S/R alta: queda para la receta propia y «Mi promedio». Con la capa 1 muy alta aparece el patrón fijo
 del sensor (rayas verticales en Júpiter v8): el medio apilado no lo ve porque es igual en todos los cuadros.
+
+### Brillo del planeta en los niveles automáticos
+
+Comparando la curva de tonos (percentiles de la luminancia del planeta) del apilado con los finales del usuario:
+no hay gamma (la relación es lineal), cambia el blanco. Lo más brillante del planeta (percentil 99,5) queda en su
+Saturno al 56 %, en su Júpiter al 68 % y en su Venus al 95 %; los niveles automáticos lo ponían siempre al 80 %,
+y Saturno se veía demasiado brillante. Ahora el blanco depende del planeta de la ficha («Planeta hasta (%)» en
+Ajustes, `--planet` o `--bright` en la línea de comandos): Saturno 68 % y Júpiter 72 % (el intermedio que pidió el
+usuario: su Saturno le quedó algo oscuro), Venus 95 %, Marte 80 %. El histograma marca con una línea punteada
+hasta dónde llega el planeta.
 
 ### Corrimiento, drizzle y remuestreo (4-dic-2026)
 

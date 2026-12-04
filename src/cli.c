@@ -69,6 +69,8 @@ static void usage(void)
              "  --hint            mostrar la pista de las wavelets y cómo queda la receta\n"
              "  --noise ARCHIVO   con --stack, guardar el ruido (medio apilado); con --enhance, leerlo\n"
              "  --auto            alinear R y B, wavelets sugeridas y niveles\n"
+             "  --planet P        con --enhance, el planeta: fija el brillo de --auto-levels (Saturno 68 %%)\n"
+             "  --bright P        lo más brillante del planeta en P %% del blanco (por planeta; 80)\n"
              "  --aperture MM, --focal MM, --pixel UM   el telescopio (si no, el de Preferencias)\n"
              "  Con receta, --png y --tiff guardan la imagen final; -o sigue guardando el apilado.\n"));
 }
@@ -204,7 +206,12 @@ static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance
     }
     if (auto_lv) {
         PmImage *t = pg_enhance_pre(st, e);
-        if (t) { pg_auto_levels(t, &e->black, &e->white); pm_image_free(t); }
+        double target = 0;
+        for (int i = 1; i + 1 < g_argc; i++) {
+            if (!strcmp(g_argv[i], "--card") || !strcmp(g_argv[i], "--planet")) target = pg_planet_brightness(g_argv[i + 1]);
+            if (!strcmp(g_argv[i], "--bright")) target = atof(g_argv[i + 1]) / 100;
+        }
+        if (t) { pg_auto_levels(t, target, &e->black, &e->white); pm_image_free(t); }
     }
     char txt[600];
     pg_enhance_to_text(e, txt, sizeof txt);

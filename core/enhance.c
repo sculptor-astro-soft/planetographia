@@ -337,15 +337,26 @@ void pg_auto_wb(const PmImage *img, const double shift[3][2], double wb[3])
     for (int c = 0; c < 3; c++) wb[c] = s[c] > 0 ? s[1] / s[c] : 1;
 }
 
-void pg_auto_levels(const PmImage *norm, double *black, double *white)
+double pg_planet_brightness(const char *planet)
 {
+    static const struct { const char *p; double t; } T[] = {
+        { "Saturno", 0.68 }, { "Júpiter", 0.72 }, { "Marte", 0.80 }, { "Venus", 0.95 }, { "Mercurio", 0.85 },
+        { "Urano", 0.70 }, { "Neptuno", 0.70 }, { "Luna", 0.90 }, { "Sol", 0.90 } };
+    for (size_t i = 0; planet && i < sizeof T / sizeof T[0]; i++)
+        if (!strcmp(planet, T[i].p)) return T[i].t;
+    return 0.80;
+}
+
+void pg_auto_levels(const PmImage *norm, double target, double *black, double *white)
+{
+    if (target <= 0.05 || target > 1) target = 0.80;
     size_t np = (size_t)norm->w * norm->h;
     float *L = malloc(sizeof(float) * np);
     if (!L) { *black = 0; *white = 1; return; }
     pg_luminance(norm->data, norm->w, norm->h, norm->nchan, L);
     *black = percentile(L, np, 0.25);
     double top = percentile(L, np, 0.999);
-    *white = *black + (top - *black) / 0.80;
+    *white = *black + (top - *black) / target;
     if (*white <= *black + 1e-3) *white = *black + 1e-3;
     free(L);
 }
@@ -683,7 +694,7 @@ static int edge_metrics(const PmImage *stack, const PgEnhance *e, const Measure 
 
 /* Presupuestos de la pista «al límite»: calibrados con los finales de RegiStax del usuario, que llegan a
  * ~0,8–1 % de grano por capa y ~1,3 % en total sin artefactos que él vea. */
-static const double GRAIN_BOLD = 0.010, GRAIN_BOLD_TOTAL = 0.013;
+static const double GRAIN_BOLD = 0.014, GRAIN_BOLD_TOTAL = 0.019;
 
 int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgWlScheme *sc, int bold,
                     PgWaveletHint *h)
@@ -713,7 +724,7 @@ int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *
         }
     }
     int opt = optics && optics->aperture_mm > 0 && optics->focal_mm > 0 && optics->pixel_um > 0 && optics->lambda_um > 0;
-    if (opt) optics_layers(optics, sc, bold ? 6 : 3, h);
+    if (opt) optics_layers(optics, sc, bold ? 8 : 3, h);
     int lin = sc && sc->type == PG_WL_LINEAR;
     double t2 = 0;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
@@ -742,8 +753,9 @@ int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *
          * devuelve en proporción a cuánto de la capa cae ahí (con el 11 % de la NexImage a f/15, ×7;
          * con el 1,4 % de la SV205, ×3,5: lo que hace el usuario a mano). */
         double top = !opt ? (lin ? 6 : CAP[k] * 2)
-                   : beyond ? 1 + (1 / fmax(h->mtf[k], 0.02) - 1) * 3 * sqrt(1 - h->beyond[k])
-                   : 1 + h->optics_gain[k];
+                   : beyond ? 1 + (1 / fmax(h->mtf[k], 0.02) - 1) * 4 * sqrt(1 - h->beyond[k])
+                   : 1 + h->optics_gain[k] * (h->beyond[k] > 0.02 ? 1.25 : 1);
+        /* (la capa que toca el corte: ahí el seeing residual y el apilado atenúan más que la difracción sola) */
         if (F > top) F = top;
         if (F < 1) F = 1;
         if (h->snr[k] < 0.5) F = 1;
@@ -768,7 +780,7 @@ int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *
                 for (int k = 0; k < PG_WL_LAYERS; k++) { e.gain[k] = h->gain[k]; e.denoise[k] = h->denoise[k]; }
                 double h1, r1;
                 if (edge_metrics(stack, &e, &m, &h1, &r1)) break;
-                if (h1 - h0 <= 3.5 && r1 - r0 <= 14) break;
+                if (h1 - h0 <= 3.8 && r1 - r0 <= 15.5) break;
                 for (int k = 0; k < PG_WL_LAYERS; k++) h->gain[k] *= 0.85;
             }
         for (int k = 0; k < PG_WL_LAYERS; k++) h->gain[k] = floor(h->gain[k] * 10 + 0.5) / 10;
@@ -873,7 +885,7 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         double gk = F * nk / fmax(m.B, 1e-9) * 100;
         c->layer_grain[k] = gk;
         g2 += gk * gk;
-        int lv = gk > 1.2 ? 2 : gk > 0.6 ? 1 : 0;
+        int lv = gk > 1.8 ? 2 : gk > 0.7 ? 1 : 0;
         if (h.have_optics) {
             /* Más realce que lo que el telescopio atenuó: anillos y bordes falsos. Realzar una capa
              * que está más allá del corte: no hay detalle, solo ruido. */
@@ -891,8 +903,8 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         if (lv > c->overall) c->overall = lv;
     }
     c->grain = sqrt(g2);
-    if (c->grain > 1.5) c->overall = 2;
-    else if (c->grain > 0.9 && c->overall < 1) c->overall = 1;
+    if (c->grain > 2.2) c->overall = 2;
+    else if (c->grain > 1.0 && c->overall < 1) c->overall = 1;
     /* Halo y borde, comparados con la misma receta sin wavelets (el planeta tiene bordes propios: el
      * oscurecimiento al limbo, la sombra de los anillos de Saturno). */
     PgEnhance e0 = *e;

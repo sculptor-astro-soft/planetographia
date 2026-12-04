@@ -879,6 +879,7 @@ static void card_to_ui(App *a)
     int k = 0;
     for (int i = 0; PG_PLANETS[i]; i++) if (!strcmp(PG_PLANETS[i], c->planet)) k = i;
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->planet_combo), k);
+    spin_set(a->target_spin, 100 * pg_planet_brightness(c->planet));
     char iso[40], tags[400];
     pg_jd_iso(c->jd, iso, sizeof iso);
     gtk_entry_set_text(GTK_ENTRY(a->date_entry), iso);
@@ -1342,12 +1343,21 @@ static void auto_levels(App *a)
 {
     if (!a->result) return;
     PmImage *t = pg_enhance_pre(a->result, &a->enh);
-    if (t) { pg_auto_levels(t, &a->enh.black, &a->enh.white); pm_image_free(t); }
+    if (t) { pg_auto_levels(t, spin_get(a->target_spin) / 100, &a->enh.black, &a->enh.white); pm_image_free(t); }
     enh_to_ui(a);
     final_changed(a, 1);
 }
 
 static void on_auto_levels(GtkWidget *w, App *a) { (void)w; auto_levels(a); }
+
+/* Otro planeta: otro brillo para los niveles automáticos (Saturno más tenue que Venus). */
+static void on_planet_changed(GtkWidget *w, App *a)
+{
+    (void)w;
+    if (a->filling) return;
+    int k = gtk_combo_box_get_active(GTK_COMBO_BOX(a->planet_combo));
+    if (k >= 0 && k < pg_planet_count()) spin_set(a->target_spin, 100 * pg_planet_brightness(PG_PLANETS[k]));
+}
 
 static void on_levels_reset(GtkWidget *w, App *a)
 {
@@ -1395,6 +1405,16 @@ static gboolean on_hist_expose(GtkWidget *w, GdkEventExpose *e, App *a)
             cairo_move_to(cr, xb, 0); cairo_line_to(cr, xb, al.height);
             cairo_move_to(cr, xw, 0); cairo_line_to(cr, xw, al.height);
             cairo_stroke(cr);
+            /* Hasta dónde llega el planeta con «Automático»: el percentil 99.9 de la entrada. */
+            double tg = spin_get(a->target_spin) / 100;
+            if (tg > 0) {
+                double xt = (a->enh.black + tg * (a->enh.white - a->enh.black)) / 1.25 * al.width;
+                double dash[] = { 3, 3 };
+                cairo_set_dash(cr, dash, 2, 0);
+                ink(a, cr, 0.4, 0.75, 1.0, 1);
+                cairo_move_to(cr, xt, 0); cairo_line_to(cr, xt, al.height);
+                cairo_stroke(cr);
+            }
         }
     }
     cairo_destroy(cr);
@@ -2358,7 +2378,7 @@ static void build_right(App *a)
         a->wl_dot[k] = gtk_label_new("");
         gtk_misc_set_alignment(GTK_MISC(a->wl_dot[k]), 0, 0.5);
         gtk_table_attach(GTK_TABLE(t), a->wl_dot[k], 0, 1, k + 1, k + 2, GTK_FILL, GTK_FILL, 2, 0);
-        a->wl_scale[k] = gtk_hscale_new_with_range(0, 10, 0.1);
+        a->wl_scale[k] = gtk_hscale_new_with_range(0, 15, 0.1);
         gtk_scale_set_digits(GTK_SCALE(a->wl_scale[k]), 1);
         gtk_scale_set_value_pos(GTK_SCALE(a->wl_scale[k]), GTK_POS_RIGHT);
         gtk_widget_set_can_focus(a->wl_scale[k], FALSE);
@@ -2476,12 +2496,16 @@ static void build_right(App *a)
     gtk_widget_set_size_request(a->hist, -1, 70);
     CONNECT(a->hist, "expose-event", on_hist_expose);
     gtk_box_pack_start(GTK_BOX(v), frame_box(_("Histograma"), a->hist), FALSE, FALSE, 0);
-    t = gtk_table_new(5, 2, FALSE);
+    t = gtk_table_new(6, 2, FALSE);
     a->black_spin = trow(t, 0, _("Negro (%):"), spin(-20, 100, 0.5, 1));
     a->white_spin = trow(t, 1, _("Blanco (%):"), spin(1, 300, 0.5, 1));
     a->gamma2_spin = trow(t, 2, _("Gamma:"), spin(0.2, 5, 0.05, 2));
     a->bright_spin = trow(t, 3, _("Brillo (%):"), spin(-50, 50, 1, 0));
     a->contrast_spin = trow(t, 4, _("Contraste (×):"), spin(0.2, 3, 0.05, 2));
+    a->target_spin = trow(t, 5, _("Planeta hasta (%):"), spin(20, 100, 1, 0));
+    spin_set(a->target_spin, 80);
+    gtk_widget_set_tooltip_text(a->target_spin, _("Para «Automático»: hasta dónde llega lo más brillante del planeta (lineal). "
+                                                  "Cambia con el planeta de la ficha: Saturno 68 %, Júpiter 72 %, Venus 95 %"));
     cv = gtk_vbox_new(FALSE, 3);
     gtk_box_pack_start(GTK_BOX(cv), t, FALSE, FALSE, 0);
     hb = gtk_hbox_new(TRUE, 2);
@@ -2539,6 +2563,7 @@ static void build_right(App *a)
     v = page(a->right_nb, _("Ficha"));
     t = gtk_table_new(6, 2, FALSE);
     a->planet_combo = trow(t, 0, _("Planeta:"), combo(PG_PLANETS, pg_planet_count(), 1));
+    CONNECT(a->planet_combo, "changed", on_planet_changed);
     a->date_entry = trow(t, 1, _("Fecha (UTC):"), gtk_entry_new());
     a->instr_entry = trow(t, 2, _("Instrumento:"), gtk_entry_new());
     a->camera_entry = trow(t, 3, _("Cámara:"), gtk_entry_new());

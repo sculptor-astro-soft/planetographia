@@ -67,9 +67,13 @@ void pg_shift_channel(PmImage *img, int c, double dx, double dy);
 int  pg_rgb_measure(const PmImage *img, double shift[3][2]);
 /* Balance de blancos automático: el planeta (lo que pasa la mitad del brillo) sale gris en promedio. */
 void pg_auto_wb(const PmImage *img, const double shift[3][2], double wb[3]);
-/* Negro y blanco automáticos: el fondo en 0 y el planeta (percentil 99.9) en 0,80, sin quemar los colores. Sobre la imagen
- * ya con wavelets y balance, normalizada. */
-void pg_auto_levels(const PmImage *norm, double *black, double *white);
+/* Negro y blanco automáticos: el fondo en 0 y lo más brillante del planeta (percentil 99.9) en target (0–1; 0: 0,80),
+ * lineal (gamma 1). Sobre la imagen ya con wavelets y balance, normalizada. */
+void pg_auto_levels(const PmImage *norm, double target, double *black, double *white);
+/* Hasta dónde llega lo más brillante del planeta en la imagen final, por planeta (clave en español). En los finales
+ * del usuario: Saturno 0,56, Júpiter 0,68, Venus 0,95; un Saturno a 0,80 se ve demasiado brillante y el del usuario,
+ * algo oscuro (según él): se usa el intermedio, Saturno 0,68, Júpiter 0,72. */
+double pg_planet_brightness(const char *planet);
 
 /* La pista para las wavelets.
  * Con el apilado y su ruido (la mitad de la diferencia entre los apilados de cuadros pares e impares,
