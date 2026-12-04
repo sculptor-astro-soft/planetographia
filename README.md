@@ -55,6 +55,10 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
   telescopio (abertura, focal, píxel) para saber hasta qué detalle llega la difracción. No realza las capas que
   están más allá del corte (solo hay ruido) y no pasa lo que la difracción atenuó (pasarse hace anillos). Un punto
   verde, amarillo o rojo por capa y avisos de grano, borde brillante, halo y quemado.
+- **Color**: alinear R y B contra G (automático), con la **dispersión atmosférica** medida en ″ y la altura del
+  planeta que le corresponde; **ajuste visual** (C) con una grilla de variantes de color como la de MaxIm DL.
+- **Mi promedio** (U): cada ficha guardada con realce suma su receta al promedio de ese equipo (cámara + telescopio),
+  que queda como segunda pista al lado de la física.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
@@ -85,7 +89,10 @@ planetographia Jup_031500.ser              # abre la ventana con el video
   20261215-031500-jupiter/
     card.json      la ficha: planeta, fecha, instrumento, cámara, filtro, etiquetas, notas, de dónde salió y cómo
     stack.fits     el apilado, en float de 32 bits
+    noise.fits     el ruido del apilado (pares contra impares), para la pista
+    final.png      la imagen final con la receta
     thumb.png      la miniatura de la ficha
+~/.local/share/planetographia/recetas.json  las recetas por equipo, para «Mi promedio»
 ```
 
 Sin base de datos: la lista de fichas se arma recorriendo las carpetas. El video no se copia; la ficha guarda su

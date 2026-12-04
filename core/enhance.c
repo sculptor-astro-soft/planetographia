@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "enhance.h"
 #include "stack.h"
+#include "fft.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -159,12 +160,61 @@ void pg_shift_channel(PmImage *img, int c, double dx, double dy)
     free(o);
 }
 
+/* Corrimiento de b respecto de a (n×n) por correlación cruzada común (sin blanquear el espectro): con
+ * cámaras color, los tres canales comparten el ruido del debayer en el mismo lugar, y la correlación de
+ * fase se queda con ese pico en cero. Cada canal se usa recortado sobre su propio umbral (solo el
+ * planeta) y normalizado por su máximo. */
+static int xcorr_shift(const float *ca, const float *cb, int n, double *dx, double *dy)
+{
+    int N = 16;
+    while (N < n) N <<= 1;
+    size_t NN = (size_t)N * N;
+    float *A = calloc(2 * NN, sizeof(float)), *B = calloc(2 * NN, sizeof(float));
+    if (!A || !B) { free(A); free(B); return -1; }
+    const float *src[2] = { ca, cb };
+    float *dst[2] = { A, B };
+    for (int q = 0; q < 2; q++) {
+        double mx = 0;
+        for (size_t i = 0; i < (size_t)n * n; i++) if (src[q][i] > mx) mx = src[q][i];
+        double t = 0.15 * mx, sc = mx > t ? 1 / (mx - t) : 1, mean = 0;
+        for (size_t i = 0; i < (size_t)n * n; i++) mean += src[q][i] > t ? (src[q][i] - t) * sc : 0;
+        mean /= (double)n * n;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++) {
+                float v = src[q][(size_t)y * n + x];
+                dst[q][2 * ((size_t)y * N + x)] = (float)((v > t ? (v - t) * sc : 0) - mean);
+            }
+    }
+    if (pm_fft2d(A, N, N, 0) || pm_fft2d(B, N, N, 0)) { free(A); free(B); return -1; }
+    for (size_t k = 0; k < NN; k++) {
+        double ar = A[2 * k], ai = A[2 * k + 1], br = B[2 * k], bi = B[2 * k + 1];
+        A[2 * k] = (float)(br * ar + bi * ai);
+        A[2 * k + 1] = (float)(bi * ar - br * ai);
+    }
+    free(B);
+    pm_fft2d(A, N, N, 1);
+    size_t best = 0;
+    for (size_t k = 1; k < NN; k++) if (A[2 * k] > A[2 * best]) best = k;
+    int px = (int)(best % N), py = (int)(best / N);
+#define AT(x, y) A[2 * ((size_t)((((y) % N) + N) % N) * N + (size_t)((((x) % N) + N) % N))]
+    double c = AT(px, py), l = AT(px - 1, py), r = AT(px + 1, py), u = AT(px, py - 1), d = AT(px, py + 1);
+#undef AT
+    double fx = fabs(l - 2 * c + r) > 1e-20 ? 0.5 * (l - r) / (l - 2 * c + r) : 0;
+    double fy = fabs(u - 2 * c + d) > 1e-20 ? 0.5 * (u - d) / (u - 2 * c + d) : 0;
+    double sx = px + fx, sy = py + fy;
+    if (sx > N / 2) sx -= N;
+    if (sy > N / 2) sy -= N;
+    *dx = sx;
+    *dy = sy;
+    free(A);
+    return 0;
+}
+
 int pg_rgb_measure(const PmImage *img, double shift[3][2])
 {
     for (int c = 0; c < 3; c++) shift[c][0] = shift[c][1] = 0;
     if (img->nchan < 3) return -1;
     int w = img->w, h = img->h, n = w < h ? w : h;
-    /* Ventana cuadrada central. */
     int ox = (w - n) / 2, oy = (h - n) / 2;
     float *g = malloc(sizeof(float) * (size_t)n * n), *o = malloc(sizeof(float) * (size_t)n * n);
     if (!g || !o) { free(g); free(o); return -1; }
@@ -179,8 +229,8 @@ int pg_rgb_measure(const PmImage *img, double shift[3][2])
                 float v = pm_plane(img, c)[(size_t)(y + oy) * w + x + ox];
                 o[(size_t)y * n + x] = v == v ? v : 0;
             }
-        double dx, dy, pk;
-        if (!pg_phase_shift(g, o, n, &dx, &dy, &pk) && fabs(dx) < n / 8.0 && fabs(dy) < n / 8.0) {
+        double dx, dy;
+        if (!xcorr_shift(g, o, n, &dx, &dy) && fabs(dx) < n / 8.0 && fabs(dy) < n / 8.0) {
             shift[c][0] = dx;
             shift[c][1] = dy;
         }
@@ -428,7 +478,9 @@ static double masked_std(const float *v, const unsigned char *m, size_t n)
 /* Presupuesto de grano por capa (fracción del brillo del planeta) y topes de la ganancia total
  * (1 + g) por capa. Los topes salen de un Saturno real (80 mm f/15, SV205, 314 cuadros de 1256)
  * procesado en AutoStakkert y RegiStax, comparado capa por capa con el apilado de Planetographia al
- * mismo brillo: equivale a ganancias de ~3, ~1.8, ~0.5 y ~0.2 en las capas 1 a 4, y nada en las grandes. */
+ * mismo brillo: equivale a ganancias de ~3, ~1.8, ~0.5 y ~0.2 en las capas 1 a 4, y nada en las grandes.
+ * Los avisos de grano (0,6 % amarillo, 1,2 % rojo por capa) dejan los finales del usuario de Saturno y
+ * Júpiter (NexImage 5, capa 1 a ×9) en amarillo: «al límite», que es su criterio. */
 static const double GRAIN_LAYER = 0.006;
 static const double CAP[PG_WL_LAYERS] = { 4.0, 2.8, 1.6, 1.25, 1.05, 1.0 };
 
@@ -671,23 +723,26 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         double gk = F * nk / fmax(m.B, 1e-9) * 100;
         c->layer_grain[k] = gk;
         g2 += gk * gk;
-        int lv = gk > 0.6 ? 2 : gk > 0.35 ? 1 : 0;
+        int lv = gk > 1.2 ? 2 : gk > 0.6 ? 1 : 0;
         if (h.have_optics) {
             /* Más realce que lo que el telescopio atenuó: anillos y bordes falsos. Realzar una capa
              * que está más allá del corte: no hay detalle, solo ruido. */
             double over = (1 + e->gain[k]) / (1 + h.optics_gain[k]);
-            if (h.beyond[k] > 0.7 && e->gain[k] > 0.5) lv = 2;
-            else if (h.beyond[k] > 0.7 && e->gain[k] > 0.2 && lv < 1) lv = 1;
-            else if (over > 1.8) lv = 2;
-            else if (over > 1.3 && lv < 1) lv = 1;
+            if (h.beyond[k] > 0.7) {
+                /* Más allá del corte no hay detalle nuevo: realzarla da nitidez aparente y grano. Aviso,
+                 * no error: el límite lo pone el grano (calibrado con los finales de RegiStax del usuario,
+                 * que llevan esa capa a ×3–×9 sin artefactos visibles). */
+                if (e->gain[k] > 0.5 && lv < 1) lv = 1;
+            } else if (over > 2.2) lv = 2;
+            else if (over > 1.5 && lv < 1) lv = 1;
         } else if (k >= 3 && e->gain[k] > 1.0) lv = 2;
         else if (k >= 3 && e->gain[k] > 0.4 && lv < 1) lv = 1;
         c->level[k] = lv;
         if (lv > c->overall) c->overall = lv;
     }
     c->grain = sqrt(g2);
-    if (c->grain > 1.0) c->overall = 2;
-    else if (c->grain > 0.6 && c->overall < 1) c->overall = 1;
+    if (c->grain > 1.5) c->overall = 2;
+    else if (c->grain > 0.9 && c->overall < 1) c->overall = 1;
     /* Halo y borde, comparados con la misma receta sin wavelets (el planeta tiene bordes propios: el
      * oscurecimiento al limbo, la sombra de los anillos de Saturno). */
     PgEnhance e0 = *e;
@@ -718,4 +773,27 @@ void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics
         pm_image_free(fin);
     }
     measure_free(&m);
+}
+
+/* ------------------------------------------------------------------ dispersión atmosférica */
+
+static double air_n1(double lambda_um, double p_hpa, double t_c)
+{
+    double s2 = 1 / (lambda_um * lambda_um);
+    double n1 = (8342.54 + 2406147 / (130 - s2) + 15998 / (38.9 - s2)) * 1e-8;
+    return n1 * (p_hpa / 1013.25) * (288.15 / (273.15 + t_c));
+}
+
+double pg_dispersion(double alt_deg, double lambda1, double lambda2, double p_hpa, double t_c)
+{
+    if (alt_deg <= 0.5 || alt_deg >= 90) return alt_deg >= 90 ? 0 : -1;
+    double z = (90 - alt_deg) * M_PI / 180;
+    return fabs(air_n1(lambda1, p_hpa, t_c) - air_n1(lambda2, p_hpa, t_c)) * tan(z) * 206264.806;
+}
+
+double pg_dispersion_altitude(double sep_arcsec, double p_hpa, double t_c)
+{
+    double k = fabs(air_n1(PG_LAMBDA_B, p_hpa, t_c) - air_n1(PG_LAMBDA_R, p_hpa, t_c)) * 206264.806;
+    if (sep_arcsec <= 0 || k <= 0) return -1;
+    return 90 - atan(sep_arcsec / k) * 180 / M_PI;
 }

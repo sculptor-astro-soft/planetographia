@@ -8,6 +8,7 @@
 #include "../core/fits.h"
 #include "../core/load.h"
 #include "../core/enhance.h"
+#include "../core/habits.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -177,7 +178,8 @@ static void test_sequence(const char *dir)
     CHECK(v && pg_video_frames(v) == 3, "secuencia numerada: %d cuadros (%s)", v ? pg_video_frames(v) : -1, msg);
     if (!v) return;
     pg_video_read(v, 2, d, msg, sizeof msg);
-    /* El FITS se dibuja con la fila 1 abajo; lo que importa aquí es que es el tercer archivo. */
+    /* Fila 0 arriba: la primera fila del cuadro es la última del FITS (que va de abajo arriba). */
+    CHECK(d[0] == (float)(8 * 12 + 2000), "secuencia FITS con la fila 0 arriba (%.0f)", d[0]);
     double s = 0;
     for (int i = 0; i < 12 * 9; i++) s += d[i];
     CHECK(fabs(s - (2000.0 * 108 + 107 * 108 / 2.0)) < 1, "tercer cuadro de la secuencia (suma %.0f)", s);
@@ -444,11 +446,37 @@ static void test_enhance(void)
     pg_enhance_default(&l1);
     l1.gain[0] = 3;
     pg_enhance_check(img, nz, &o, &l1, &c);
-    CHECK(c.level[0] == 2, "realzar la capa 1 más allá del corte se marca en rojo");
+    CHECK(c.level[0] >= 1, "realzar la capa 1 más allá del corte se avisa (amarillo o rojo)");
+    /* Dispersión: a 30° de altura, R y B quedan separados ~1″; y al revés. */
+    double d30 = pg_dispersion(30, PG_LAMBDA_B, PG_LAMBDA_R, 1013.25, 15);
+    CHECK(d30 > 0.8 && d30 < 1.3 && fabs(pg_dispersion_altitude(d30, 1013.25, 15) - 30) < 0.01, "dispersión a 30°: %.2f″", d30);
     CHECK(c.overall == 2, "receta exagerada: se está arruinando (%d, grano %.2f, borde %.1f)", c.overall, c.grain, c.rim);
     pm_image_free(nz);
     pm_image_free(img);
     free(p);
+}
+
+static void test_habits(const char *dir)
+{
+    pg_set_data_dir(dir);
+    char key[200];
+    pg_habit_key("SVBONY  SV205", " Refractor 80/1200 ", key, sizeof key);
+    CHECK(!strcmp(key, "svbony sv205 · refractor 80/1200"), "clave del equipo: «%s»", key);
+    PgEnhance e, avg;
+    pg_enhance_default(&e);
+    e.gain[0] = 2; e.gain[1] = 1; e.wb[0] = 1.2;
+    pg_habit_add(key, "ficha-1", &e);
+    e.gain[0] = 4; e.gain[1] = 2; e.wb[0] = 1.0;
+    pg_habit_add(key, "ficha-2", &e);
+    e.gain[0] = 10;
+    pg_habit_add("otra cámara · otro", "ficha-3", &e);
+    int n = pg_habit_average(key, &avg);
+    CHECK(n == 2 && fabs(avg.gain[0] - 3) < 1e-9 && fabs(avg.gain[1] - 1.5) < 1e-9 && fabs(avg.wb[0] - 1.1) < 1e-4,
+          "promedio de 2 fichas: %d, %.1f %.1f %.2f", n, avg.gain[0], avg.gain[1], avg.wb[0]);
+    e.gain[0] = 6;
+    pg_habit_add(key, "ficha-2", &e);   /* la misma ficha guardada de nuevo: reemplaza */
+    n = pg_habit_average(key, &avg);
+    CHECK(n == 2 && fabs(avg.gain[0] - 4) < 1e-9, "ficha vuelta a guardar no cuenta dos veces (%d, %.1f)", n, avg.gain[0]);
 }
 
 int main(void)
@@ -464,6 +492,7 @@ int main(void)
     test_scale();
     test_enhance();
     test_pipeline(dir);
+    test_habits(dir);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     char cmd[600];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);

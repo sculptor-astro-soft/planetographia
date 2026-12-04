@@ -613,6 +613,44 @@ T += [
      "Telescópio: detalhe mais fino possível %.1f px (%.2f″); amostragem %.1f vezes a de Nyquist\n"),
 ]
 
+T += [
+    ("<b>Tu promedio</b> con este equipo (%d fichas, U lo aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Your average</b> with this equipment (%d cards, U applies it): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Ta moyenne</b> avec cet équipement (%d fiches, U l’applique) : %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n",
+     "<b>Sua média</b> com este equipamento (%d fichas, U a aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"),
+    ("R y B están alineados con G.", "R and B are aligned with G.", "R et B sont alignés sur G.", "R e B estão alinhados com G."),
+    ("R y B separados %.2f px = %.2f″, hacia %.0f°.\n", "R and B %.2f px apart = %.2f″, towards %.0f°.\n",
+     "R et B séparés de %.2f px = %.2f″, vers %.0f°.\n", "R e B separados %.2f px = %.2f″, rumo a %.0f°.\n"),
+    ("Esa dispersión corresponde a un planeta a ~%.0f° de altura (1013 hPa, 15 °C).", "That dispersion matches a planet at ~%.0f° altitude (1013 hPa, 15 °C).",
+     "Cette dispersion correspond à une planète à ~%.0f° de hauteur (1013 hPa, 15 °C).", "Essa dispersão corresponde a um planeta a ~%.0f° de altura (1013 hPa, 15 °C)."),
+    ("\nA %.0f° se esperan %.2f″ (%.1f px): medido %+.0f %%.", "\nAt %.0f° one expects %.2f″ (%.1f px): measured %+.0f %%.",
+     "\nÀ %.0f° on attend %.2f″ (%.1f px) : mesuré %+.0f %%.", "\nA %.0f° esperam-se %.2f″ (%.1f px): medido %+.0f %%."),
+    ("Todavía no hay fichas con realce de este equipo.", "There are no enhanced cards for this equipment yet.",
+     "Pas encore de fiches renforcées pour cet équipement.", "Ainda não há fichas com realce deste equipamento."),
+    ("Tu promedio con %s (%d fichas): wavelets, color y gamma.", "Your average with %s (%d cards): wavelets, colour and gamma.",
+     "Ta moyenne avec %s (%d fiches) : ondelettes, couleur et gamma.", "Sua média com %s (%d fichas): wavelets, cor e gama."),
+    ("Verde", "Green", "Vert", "Verde"), ("Amarillo", "Yellow", "Jaune", "Amarelo"), ("Cian", "Cyan", "Cyan", "Ciano"),
+    ("Actual", "Current", "Actuel", "Atual"), ("Rojo", "Red", "Rouge", "Vermelho"), ("Original", "Original", "Original", "Original"),
+    ("Azul", "Blue", "Bleu", "Azul"), ("Magenta", "Magenta", "Magenta", "Magenta"),
+    ("Hace falta un resultado en color.", "A colour result is needed.", "Il faut un résultat en couleur.", "É preciso um resultado em cor."),
+    ("Ajuste de color", "Colour adjustment", "Réglage des couleurs", "Ajuste de cor"),
+    ("Ritmo de cambio (%):", "Rate of change (%):", "Pas de changement (%) :", "Ritmo de mudança (%):"),
+    ("<small>Clic en la variante que se vea\nmás natural: pasa a ser la\nactual y se arman las\nvariantes de nuevo. Bajar el\nritmo para afinar.</small>",
+     "<small>Click the variant that looks\nmost natural: it becomes the\ncurrent one and the variants\nare rebuilt. Lower the rate\nto fine-tune.</small>",
+     "<small>Cliquer sur la variante la\nplus naturelle : elle devient\nl’actuelle et les variantes\nsont refaites. Baisser le pas\npour affiner.</small>",
+     "<small>Clique na variante que pareça\nmais natural: ela passa a ser\na atual e as variantes são\nrefeitas. Baixar o ritmo\npara afinar.</small>"),
+    ("Mi promedio (U)", "My average (U)", "Ma moyenne (U)", "Minha média (U)"),
+    ("El promedio de las recetas que guardaste con esta cámara y este telescopio", "The average of the recipes you saved with this camera and telescope",
+     "La moyenne des recettes que tu as enregistrées avec cette caméra et ce télescope", "A média das receitas que você salvou com esta câmera e este telescópio"),
+    ("Altura del planeta (°, 0 no sé):", "Planet altitude (°, 0 unknown):", "Hauteur de la planète (°, 0 inconnue) :", "Altura do planeta (°, 0 não sei):"),
+    ("Ajuste visual de color… (C)", "Visual colour adjustment… (C)", "Réglage visuel des couleurs… (C)", "Ajuste visual de cor… (C)"),
+    ("Variantes de color lado a lado: elegir la más natural", "Colour variants side by side: pick the most natural",
+     "Variantes de couleur côte à côte : choisir la plus naturelle", "Variantes de cor lado a lado: escolher a mais natural"),
+    ("tu promedio de recetas con este equipo", "your average recipe with this equipment", "ta recette moyenne avec cet équipement", "sua receita média com este equipamento"),
+    ("ajuste de color visual (variantes lado a lado)", "visual colour adjustment (variants side by side)", "réglage visuel des couleurs (variantes côte à côte)",
+     "ajuste visual de cor (variantes lado a lado)"),
+]
+
 
 def esc(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'

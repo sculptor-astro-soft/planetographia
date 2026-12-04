@@ -7,6 +7,7 @@
 #include "i18n.h"
 #include "../core/enhance.h"
 #include "../core/fits.h"
+#include "../core/habits.h"
 #include "../core/load.h"
 #include "../core/output.h"
 #include "../core/stack.h"
@@ -326,6 +327,14 @@ static int cmd_stack(int argc, char **argv, const char *path)
             char tp[1200];
             pg_card_path(&c, "thumb.png", tp, sizeof tp);
             imgio_write_thumb(tp, res, 64);
+            if (c.recipe[0]) {
+                PgEnhance he;
+                pg_enhance_default(&he);
+                pg_enhance_from_text(&he, c.recipe);
+                char key[200];
+                pg_habit_key(c.camera, c.instrument, key, sizeof key);
+                pg_habit_add(key, c.id, &he);
+            }
             printf(_("ficha %s\n"), c.dir);
         }
     }

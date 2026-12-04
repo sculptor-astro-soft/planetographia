@@ -98,6 +98,8 @@ void pg_keys_dialog(App *a)
         { "H", N_("aplicar las wavelets sugeridas") },
         { "D", N_("el resultado antes y después del realce") },
         { "L", N_("niveles automáticos") },
+        { "U", N_("tu promedio de recetas con este equipo") },
+        { "C", N_("ajuste de color visual (variantes lado a lado)") },
         { "G", N_("gráfico: calidad, calidad ordenada, deriva") },
         { "F", N_("guardar el resultado como ficha") },
         { "+ / − / 0", N_("acercar / alejar / todo; la rueda también acerca") },

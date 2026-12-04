@@ -109,6 +109,17 @@ typedef struct {
 int  pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, PgWaveletHint *h);
 void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgEnhance *e, PgCheck *c);
 
+/* Dispersión atmosférica: la atmósfera separa los colores en la vertical, más cuanto más bajo está el
+ * planeta. Índice del aire de Edlén (1966), corregido por presión y temperatura; refracción ≈ (n − 1)·tan z.
+ * Longitudes de onda efectivas de los canales de una cámara color: R 0,60, G 0,53, B 0,47 µm. */
+#define PG_LAMBDA_R 0.60
+#define PG_LAMBDA_G 0.53
+#define PG_LAMBDA_B 0.47
+/* Separación (″) entre dos longitudes de onda (µm) a la altura alt (grados). */
+double pg_dispersion(double alt_deg, double lambda1, double lambda2, double p_hpa, double t_c);
+/* La altura (grados) a la que la separación entre R y B sería sep (″); −1 si no se puede. */
+double pg_dispersion_altitude(double sep_arcsec, double p_hpa, double t_c);
+
 /* Histograma de la luminancia (n casillas sobre [0, 1]) de una imagen en [0, 1]. */
 void pg_histogram(const PmImage *img, int n, unsigned *h);
 

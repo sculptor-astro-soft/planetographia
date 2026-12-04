@@ -63,6 +63,10 @@ typedef struct {
     PgWaveletHint hint;
     int    have_hint;
     PgCheck check;
+    PgEnhance habit;        /* el promedio de las recetas de este equipo */
+    int    habit_n;
+    char   habit_key[200];
+    GtkWidget *habit_btn, *disp_label, *alt_spin;
     int    show_raw;        /* D: ver el apilado sin realce */
     guint  final_id;
     PgCard card;            /* la ficha del resultado (dir vacío si todavía no se guardó) */

@@ -475,8 +475,15 @@ static int read_seq(PgVideo *v, int i, float *out, int planes, char *msg, size_t
         return PM_ERR_FMT;
     }
     size_t np = (size_t)v->w * v->h;
-    for (int c = 0; c < planes; c++)
-        memcpy(out + c * np, pm_plane(img, c < img->nchan ? c : 0), sizeof(float) * np);
+    /* El núcleo de Photometria lee BMP y FITS con la fila 0 abajo (como FITS); los videos y gdk-pixbuf,
+     * con la fila 0 arriba. Aquí todo va con la fila 0 arriba: BMP y FITS se dan vuelta. */
+    int flip = pm_fits_probe(v->files[i]) || pm_bmp_probe(v->files[i]);
+    for (int c = 0; c < planes; c++) {
+        const float *src = pm_plane(img, c < img->nchan ? c : 0);
+        if (!flip) { memcpy(out + c * np, src, sizeof(float) * np); continue; }
+        for (int y = 0; y < v->h; y++)
+            memcpy(out + c * np + (size_t)y * v->w, src + (size_t)(v->h - 1 - y) * v->w, sizeof(float) * (size_t)v->w);
+    }
     pm_image_free(img);
     return 0;
 }
