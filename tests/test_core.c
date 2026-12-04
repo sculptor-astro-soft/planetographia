@@ -441,7 +441,7 @@ static void test_enhance(void)
     pg_enhance_to_text(&et, tx, sizeof tx);
     pg_enhance_default(&eb);
     pg_enhance_from_text(&eb, tx);
-    CHECK(fabs(eb.usm_amount - 0.8) < 1e-9 && fabs(eb.usm_radius - 2) < 1e-9, "el enfoque va en la receta");
+    CHECK(fabs(eb.usm_amount - 0.8) < 1e-9 && fabs(eb.usm_radius - 1.5) < 1e-9, "el enfoque va en la receta");
     /* Bits útiles: planeta de 100 con ruido 0,1 → log2(1000) ≈ 10; un cuadro solo de 100 apilados, 3,3 bits menos. */
     {
         PmImage *pl = pm_image_new(64, 64, 1), *nzz = pm_image_new(64, 64, 1);

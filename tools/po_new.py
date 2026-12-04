@@ -816,6 +816,13 @@ T += [
      'Nitidez final'),
 ]
 
+T += [
+    ('<b>Sugerencia al límite</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f, y enfocar al final 1,5 px × 1,2\n',
+     '<b>To-the-limit suggestion</b> (H applies it): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f, and final sharpening 1.5 px × 1.2\n',
+     '<b>Suggestion à la limite</b> (H l’applique) : %.1f · %.1f · %.1f · %.1f · %.1f · %.1f, et netteté finale 1,5 px × 1,2\n',
+     '<b>Sugestão no limite</b> (H a aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f, e nitidez final 1,5 px × 1,2\n'),
+]
+
 
 def esc(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'

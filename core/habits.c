@@ -136,6 +136,9 @@ int pg_habit_average(const char *key, PgEnhance *avg)
         for (int c = 0; c < 3; c++) s.wb[c] += e.wb[c];
         s.saturation += e.saturation;
         s.gamma += e.gamma;
+        s.usm_radius += e.usm_radius;
+        s.usm_amount += e.usm_amount;
+        s.usm_threshold += e.usm_threshold;
         m++;
     }
     free(v);
@@ -148,5 +151,8 @@ int pg_habit_average(const char *key, PgEnhance *avg)
     for (int c = 0; c < 3; c++) avg->wb[c] = s.wb[c] / m;
     avg->saturation = s.saturation / m;
     avg->gamma = s.gamma / m;
+    avg->usm_radius = s.usm_radius / m;
+    avg->usm_amount = (double)(long)(s.usm_amount / m * 10 + 0.5) / 10;
+    avg->usm_threshold = s.usm_threshold / m;
     return m;
 }

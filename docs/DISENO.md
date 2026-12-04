@@ -187,9 +187,12 @@ hasta dónde llega el planeta.
 ### Enfocar al final
 
 Máscara de desenfoque como «Enfocar» de GIMP (radio σ, cantidad, umbral), después de las wavelets y sobre la
-luminancia si «Realzar solo el brillo» está marcado (`usm=radio,cantidad,umbral` en la receta). En Saturno, radio
-1,5–2 px y cantidad 0,6–1 sobre la pista al límite marca algo más la división y el borde de los anillos; el halo y
-el borde de «Cómo viene» la incluyen (el grano no).
+luminancia si «Realzar solo el brillo» está marcado (`usm=radio,cantidad,umbral` en la receta). Con la grilla de
+radio 1–3 px y cantidad 0–1,6 sobre Saturno y Júpiter, el usuario eligió **radio 1,5 px y cantidad 1,2** (umbral
+0,4 %): la pista al límite lo sugiere junto con las wavelets (la prudente, cantidad 0,6). Va al final porque el
+quitar ruido de las capas y el umbral de la máscara no son lineales: enfocar antes agranda el ruido que después
+hay que quitar; sin esos umbrales el orden daría igual. El halo y el borde de «Cómo viene» lo incluyen (el grano
+no). «Mi promedio» también promedia el enfoque.
 
 ### Bits del apilado
 

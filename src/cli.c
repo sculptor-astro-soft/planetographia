@@ -196,7 +196,10 @@ static PmImage *enhance_stack(const PmImage *st, const PmImage *noise, PgEnhance
         if (!strcmp(g_argv[i], "--bold")) bold = 1;
     int have_hint = (auto_wl || hint) && !pg_wavelet_hint(st, noise, &o, &e->wl, bold, &h);
     if (auto_wl && have_hint)
+    {
         for (int k = 0; k < PG_WL_LAYERS; k++) { e->gain[k] = h.gain[k]; e->denoise[k] = h.denoise[k]; }
+        if (e->usm_amount <= 0) { e->usm_radius = h.usm_radius; e->usm_amount = h.usm_amount; e->usm_threshold = 0.004; }
+    }
     if (auto_rgb) pg_rgb_measure(st, e->shift);
     if (auto_wb) {
         PmImage *t = pm_image_copy(st);

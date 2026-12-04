@@ -17,7 +17,7 @@ void pg_enhance_default(PgEnhance *e)
     e->wl.first = 1;
     e->wl.step = 1;
     e->wl_lum = 1;
-    e->usm_radius = 2;
+    e->usm_radius = 1.5;
     for (int c = 0; c < 3; c++) e->wb[c] = 1;
     e->saturation = 1;
     e->black = 0;
@@ -769,6 +769,8 @@ int pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *
     }
     int opt = optics && optics->aperture_mm > 0 && optics->focal_mm > 0 && optics->pixel_um > 0 && optics->lambda_um > 0;
     if (opt) optics_layers(optics, sc, bold ? 8 : 3, h);
+    h->usm_radius = 1.5;
+    h->usm_amount = bold ? 1.2 : 0.6;
     int lin = sc && sc->type == PG_WL_LINEAR;
     double t2 = 0;
     for (int k = 0; k < PG_WL_LAYERS; k++) {

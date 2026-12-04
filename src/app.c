@@ -1130,7 +1130,7 @@ static void refresh_hint(App *a)
             g_string_append_printf(g, _("Lo que la difracción atenuó, por capa: %.1f · %.1f · %.1f · %.1f · %.1f\n"), h->optics_gain[0],
                                    h->optics_gain[1], h->optics_gain[2], h->optics_gain[3], h->optics_gain[4]);
         }
-        g_string_append_printf(g, a->hint_bold ? _("<b>Sugerencia al límite</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n")
+        g_string_append_printf(g, a->hint_bold ? _("<b>Sugerencia al límite</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f, y enfocar al final 1,5 px × 1,2\n")
                                                : _("<b>Sugerencia</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"), h->gain[0], h->gain[1],
                                h->gain[2], h->gain[3], h->gain[4], h->gain[5]);
         if (a->habit_n)
@@ -1259,6 +1259,9 @@ static void apply_habit(App *a)
     }
     a->enh.saturation = a->habit.saturation;
     a->enh.gamma = a->habit.gamma;
+    a->enh.usm_radius = a->habit.usm_radius;
+    a->enh.usm_amount = a->habit.usm_amount;
+    a->enh.usm_threshold = a->habit.usm_threshold;
     enh_to_ui(a);
     final_changed(a, 1);
     status(a, _("Tu promedio con %s (%d fichas): wavelets, color y gamma."), a->habit_key, a->habit_n);
@@ -1277,6 +1280,9 @@ static void suggest_wavelets(App *a)
 {
     if (!a->have_hint) { status(a, _("Primero hace falta un apilado.")); return; }
     for (int k = 0; k < PG_WL_LAYERS; k++) { a->enh.gain[k] = a->hint.gain[k]; a->enh.denoise[k] = a->hint.denoise[k]; }
+    a->enh.usm_radius = a->hint.usm_radius;
+    a->enh.usm_amount = a->hint.usm_amount;
+    if (a->enh.usm_threshold <= 0) a->enh.usm_threshold = 0.004;
     enh_to_ui(a);
     final_changed(a, 1);
     status(a, _("Wavelets sugeridas según el ruido del apilado. Mirar el resultado con D (antes y después)."));

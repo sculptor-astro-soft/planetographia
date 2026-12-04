@@ -111,6 +111,7 @@ typedef struct {
     double beyond[PG_WL_LAYERS];   /* fracción de la capa más allá del corte (solo ruido) */
     double mtf[PG_WL_LAYERS];      /* cuánto deja pasar el telescopio en esa escala (0–1) */
     double optics_gain[PG_WL_LAYERS]; /* el realce que devuelve lo que el telescopio atenuó, sin pasarse */
+    double usm_radius, usm_amount; /* enfocar al final sugerido (el usuario eligió 1,5 px y 1,2 al límite) */
 } PgWaveletHint;
 
 /* Cómo queda una receta: medidas para avisar antes de que la imagen se arruine. */
