@@ -156,6 +156,7 @@ static void read_params(App *a)
     p->mode = gtk_combo_box_get_active(GTK_COMBO_BOX(a->mode_combo)) == 1 ? PG_MODE_SURFACE : PG_MODE_DISC;
     p->ap_size = (int)spin_get(a->ap_spin);
     p->mono = toggle_get(a->mono_check);
+    p->dust = toggle_get(a->dust_check);
     p->interp = gtk_combo_box_get_active(GTK_COMBO_BOX(a->interp_combo)) == 1 ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS;
     static const double ZF[] = { 1, 1.5, 2, 3 };
     int dzi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->drizzle_combo)), rsi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->resample_combo));
@@ -192,6 +193,7 @@ static void params_to_ui(App *a)
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->mode_combo), p->mode == PG_MODE_SURFACE);
     spin_set(a->ap_spin, p->ap_size);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->mono_check), p->mono);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->dust_check), p->dust);
     gtk_widget_set_sensitive(a->ap_spin, p->mode == PG_MODE_SURFACE);
     int tk = 0;
     for (int k = 0; k < pg_planet_count(); k++) if (!strcmp(PG_PLANETS[k], a->st.target)) tk = k;
@@ -520,7 +522,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
             int x, y;
             pg_surface_ap(&a->surf, c, &x, &y);
             double sx, sy;
-            img_to_screen(a, x + f->dx, y + f->dy, &sx, &sy);
+            img_to_screen(a, x + f->dx - a->surf.ox, y + f->dy - a->surf.oy, &sx, &sy);
             cairo_rectangle(cr, sx - h, sy - h, 2 * h, 2 * h);
         }
         cairo_stroke(cr);
@@ -2383,7 +2385,7 @@ static void build_right(App *a)
 
     /* Calidad */
     v = page(a->right_nb, _("Calidad"));
-    t = gtk_table_new(4, 2, FALSE);
+    t = gtk_table_new(5, 2, FALSE);
     a->target_combo = trow(t, 0, _("Objetivo:"), combo(PG_PLANETS, pg_planet_count(), 1));
     gtk_widget_set_tooltip_text(a->target_combo, _("Cada objetivo recuerda los últimos parámetros con que se apiló. "
                                                    "Sol y Luna empiezan en superficie, con puntos de alineado"));
@@ -2398,6 +2400,12 @@ static void build_right(App *a)
                                                  "Gasta un tercio de memoria"));
     gtk_widget_set_can_focus(a->mono_check, FALSE);
     gtk_table_attach(GTK_TABLE(t), a->mono_check, 0, 2, 3, 4, GTK_FILL, GTK_FILL, 2, 2);
+    a->dust_check = gtk_check_button_new_with_label(_("Quitar el polvo del sensor"));
+    gtk_widget_set_tooltip_text(a->dust_check, _("Superficie: mide las motas de polvo en el promedio de los cuadros y las divide. "
+                                                 "Hace falta cuando el Sol cruza el cuadro sin seguimiento: si no, el polvo, que "
+                                                 "no se mueve, atrae el alineado"));
+    gtk_widget_set_can_focus(a->dust_check, FALSE);
+    gtk_table_attach(GTK_TABLE(t), a->dust_check, 0, 2, 4, 5, GTK_FILL, GTK_FILL, 2, 2);
     gtk_box_pack_start(GTK_BOX(v), frame_box(_("Objetivo"), t), FALSE, FALSE, 0);
     t = gtk_table_new(5, 2, FALSE);
     a->roi_spin = trow(t, 0, _("Ventana (px, 0 auto):"), spin(0, 4096, 16, 0));
@@ -2715,6 +2723,7 @@ static void build_right(App *a)
             CONNECT(a->mode_combo, "changed", on_mode);
             CONNECT(a->ap_spin, "value-changed", on_mode);
             CONNECT(a->mono_check, "toggled", on_select_param);
+            CONNECT(a->dust_check, "toggled", on_mode);
             CONNECT(a->usm_r_spin, "value-changed", on_enh_param);
             CONNECT(a->usm_a_spin, "value-changed", on_enh_param);
             CONNECT(a->usm_t_spin, "value-changed", on_enh_param);

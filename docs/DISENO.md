@@ -109,8 +109,31 @@ tardó ~7 min en el mismo video del usuario).
 - Los niveles automáticos dejan el negro en 0 cuando el «fondo» es brillante (el objeto llena la imagen): antes
   subían el negro hasta la fotósfera y las manchas quedaban en negro puro.
 
+**Video del usuario: Sol en luz blanca con filtro atenuador** (AVI de 5,8 GB, 571 cuadros UYVY de 2592 × 1944, sin
+seguimiento: el Sol cruza el campo a ~13 px por cuadro y el usuario lo recentra varias veces, saltos de ~1000 px):
+
+- **AVI UYVY**: SharpCap por DirectShow graba YUV 4:2:2 sin comprimir. Ahora se leen UYVY, YUY2, I420 y YV12
+  (BT.601, rango 16–235).
+- **AVI más allá del RIFF**: el archivo declaraba un RIFF de 1,46 GB (145 cuadros) y seguía con 426 cuadros «00dc»
+  pegados sin abrir un RIFF AVIX: por eso AutoStakkert y RegiStax no lo abren. Se recuperan los cuadros del mismo
+  tamaño que siguen al último indexado.
+- **Corrimiento global para cruces grandes**: correlación de fase de la imagen entera reducida ×8 y suavizada
+  (rellenada a un cuadrado, bordes apagados) contra el cuadro anterior, corregida contra el primero a menos de
+  3 px reducidos (si el pico pasa de 8) y afinada reducida ×4. El lienzo es la mediana de las posiciones (donde
+  más estuvo el campo), y la nitidez de las celdas se mide en la grilla fija del cuadro y se traduce al lienzo
+  (interpolada entre las cuatro vecinas).
+- **Polvo del sensor**: las motas no se mueven con el Sol y atraían la correlación a «corrimiento cero» (100
+  cuadros pegados en 0). Se mide en el promedio de 48 cuadros repartidos, cada uno llevado a su brillo, sobre su
+  versión suavizada (σ 6 px), y cada cuadro se divide por eso antes de alinear. Al apilar se divide solo si el
+  Sol recorrió más del 30 % del cuadro: si se movió poco (el video en continuo), el promedio todavía tiene las
+  manchas y dividir les sacaba un 6–8 % de contraste. El apilado sale sin polvo.
+- **Brillo por cuadro**: bruma y el limbo que entra y sale cambian el brillo; cada cuadro se lleva a la mediana
+  antes de sumar (si no, quedaban parches entre celdas).
+- Resultado: 9,6 bits útiles (un cuadro: 5,5), el par de manchas y las fáculas junto al limbo. Sin AutoStakkert
+  ni RegiStax para comparar (no abren el archivo). ~5,5 min.
+
 **Objetivos**: cada objetivo (los de la lista de planetas de la ficha, con Sol y Luna) tiene parámetros de fábrica
-(`pg_params_for_target`: Sol en superficie, puntos de 200 px, un plano, 50 %; Luna en superficie, 150 px, 25 %;
+(`pg_params_for_target`: Sol en superficie, puntos de 200 px, un plano, quitar el polvo, 50 %; Luna en superficie, 150 px, 25 %;
 planetas en disco, 25 %) y la ventana recuerda los últimos usados con cada uno (`objetivos.ini`, grupo
 `objetivo <nombre>`). En la línea de comandos: `--target Sol`, `--surface`, `--ap`, `--mono`, `--min-bright`.
 

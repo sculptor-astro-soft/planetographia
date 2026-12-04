@@ -217,6 +217,7 @@ void settings_target_load(const char *target, PgParams *p)
         p->ap_size = geti(k, grp, "ap", p->ap_size);
         p->ap_min_bright = getd(k, grp, "min_bright", p->ap_min_bright);
         p->mono = geti(k, grp, "mono", p->mono);
+        p->dust = geti(k, grp, "dust", p->dust);
         p->by_count = geti(k, grp, "by_count", p->by_count);
         p->keep_pct = getd(k, grp, "keep_pct", p->keep_pct);
         p->keep_n = geti(k, grp, "keep_n", p->keep_n);
@@ -242,6 +243,7 @@ void settings_target_save(const char *target, const PgParams *p)
     g_key_file_set_integer(k, grp, "ap", p->ap_size);
     g_key_file_set_double(k, grp, "min_bright", p->ap_min_bright);
     g_key_file_set_integer(k, grp, "mono", p->mono);
+    g_key_file_set_integer(k, grp, "dust", p->dust);
     g_key_file_set_integer(k, grp, "by_count", p->by_count);
     g_key_file_set_double(k, grp, "keep_pct", p->keep_pct);
     g_key_file_set_integer(k, grp, "keep_n", p->keep_n);

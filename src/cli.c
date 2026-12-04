@@ -57,6 +57,7 @@ static void usage(void)
              "  --ap N            lado de cada punto de alineado en px (200; implica --surface)\n"
              "  --min-bright F    superficie: zonas más oscuras que F × la mediana no tienen detalle (0.5)\n"
              "  --mono            apilar solo el brillo (un plano)\n"
+             "  --dust, --no-dust superficie: quitar el polvo del sensor (con --target Sol, sí)\n"
              "  --resample F      ampliar el apilado F veces con Lanczos-3 (también con --enhance)\n"
              "  --first N, --last N   solo esos cuadros (en el orden del video)\n"
              "  -o ARCHIVO.fits   el apilado en FITS de 32 bits\n"
@@ -317,6 +318,8 @@ static int cmd_stack(int argc, char **argv, const char *path)
         else if (!strcmp(a, "--ap") && b) { p.ap_size = atoi(b); p.mode = PG_MODE_SURFACE; i++; }
         else if (!strcmp(a, "--min-bright") && b) { p.ap_min_bright = atof(b); i++; }
         else if (!strcmp(a, "--mono")) p.mono = 1;
+        else if (!strcmp(a, "--dust")) p.dust = 1;
+        else if (!strcmp(a, "--no-dust")) p.dust = 0;
         else if (!strcmp(a, "--interp") && b) { p.interp = !strcasecmp(b, "bilinear") ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS; i++; }
         else if (!strcmp(a, "--drizzle") && b) { p.drizzle = atof(b); i++; }
         else if (!strcmp(a, "--drop") && b) { p.drop = atof(b); i++; }

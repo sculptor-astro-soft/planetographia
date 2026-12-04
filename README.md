@@ -24,7 +24,7 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 ## Qué hace (versión 0.1, en desarrollo)
 
 - **Entrada**: videos **SER** (mono, Bayer o RGB, 8 a 16 bits, también de más de 4 GB, con los tiempos de cada
-  cuadro), **AVI sin comprimir** (8 bits gris, 16 bits gris, 24 o 32 bits color, también OpenDML de más de 1 GB)
+  cuadro), **AVI sin comprimir (RGB, gris o YUV: UYVY, YUY2, I420; también los que siguen grabando pasado el RIFF)** (8 bits gris, 16 bits gris, 24 o 32 bits color, también OpenDML de más de 1 GB)
   y **secuencias** de BMP, PNG, TIFF, JPG o FITS (una imagen numerada abre toda la secuencia; también una lista
   `.txt`). El orden de bytes de los SER de 16 bits se decide mirando los datos, porque muchos programas de
   captura graban mal ese campo.
@@ -56,7 +56,8 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
   muestra antes y después.
 - **Superficie con puntos de alineado** (Sol, Luna): cada zona del campo se alinea por su cuenta y se queda con sus
   mejores cuadros, como el modo «Surface» de AutoStakkert. **Objetivos** con parámetros de fábrica (Sol en
-  superficie, un plano, puntos de 200 px) que recuerdan lo último que usaste con cada uno.
+  superficie, un plano, puntos de 200 px, sin el polvo del sensor) que recuerdan lo último que usaste con cada
+  uno. Sigue al Sol aunque cruce el campo sin seguimiento y se recentre a mano.
 - **Wavelets** en dos esquemas: diádico (capas de 1, 2, 4 … 32 px) o **lineal como RegiStax** (σ = primera,
   primera + paso…, por omisión 1 a 6 px, todas en el detalle fino), con un deslizador y un «quitar ruido» por capa.
 - **Pista de las wavelets** (H la aplica), **prudente** o **al límite** (como un final afilado a mano hasta antes de
