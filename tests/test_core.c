@@ -310,6 +310,17 @@ static void test_pipeline(const char *dir)
         double e = rms_error(st, cx, cy, R);
         /* Un cuadro solo tiene ruido 6 y además está borroso; el apilado tiene que quedar bastante cerca del modelo nítido. */
         CHECK(e < 6.0, "error del apilado contra el modelo: %.2f", e);
+        PgParams pd = pr;
+        pd.drizzle = 2;
+        PmImage *sd = NULL;
+        pg_stack(v, &pd, roi, fi, &sd, NULL, NULL, msg, sizeof msg);
+        CHECK(sd && sd->w == 2 * roi, "drizzle ×2: %d px (ventana %d)", sd ? sd->w : 0, roi);
+        if (sd) {
+            double dcx, dcy, dma, dmi, dang;
+            pg_disc_measure(sd, &dcx, &dcy, &dma, &dmi, &dang);
+            CHECK(fabs(dma - 4 * R) < 5, "drizzle: el disco mide el doble (%.1f, 160)", dma);
+            pm_image_free(sd);
+        }
         PgParams pc = pr;
         pc.align = PG_ALIGN_CENTROID;
         PmImage *s2 = NULL;
@@ -387,16 +398,49 @@ static void test_enhance(void)
     CHECK(!pg_enhance_active(&e), "la receta por defecto no hace nada");
     PmImage *a = pm_image_copy(img);
     double g[6] = { 0 }, d[6] = { 0 };
-    pg_wavelets(a, g, d, 0);
+    pg_wavelets(a, NULL, g, d, 0);
     double md = 0;
     for (int i = 0; i < 3 * n * n; i++) md = fmax(md, fabs(a->data[i] - img->data[i]));
     CHECK(md < 1e-3, "wavelets en cero devuelven la imagen (%.2g)", md);
     /* Con ganancia, la capa 1 crece; la suma de las capas sigue reconstruyendo la imagen. */
     g[0] = 2;
-    pg_wavelets(a, g, d, 1);
+    pg_wavelets(a, NULL, g, d, 1);
     double s0 = pg_sharpness(img->data, n, PG_Q_LAPLACE, 0), s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
     CHECK(s1 > s0 * 2, "la capa 1 por 3 sube la nitidez (%.1f → %.1f)", s0, s1);
     pm_image_free(a);
+    /* Esquema lineal (como RegiStax): las capas reconstruyen la imagen y la primera realza. */
+    PgWlScheme lin = { PG_WL_LINEAR, 1, 1 };
+    a = pm_image_copy(img);
+    double gz[6] = { 1e-9, 0, 0, 0, 0, 0 };
+    pg_wavelets(a, &lin, gz, d, 0);
+    md = 0;
+    for (int i = 0; i < 3 * n * n; i++) md = fmax(md, fabs(a->data[i] - img->data[i]));
+    CHECK(md < 1e-3, "esquema lineal en cero devuelve la imagen (%.2g)", md);
+    pg_wavelets(a, &lin, g, d, 1);
+    s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
+    CHECK(s1 > s0 * 1.5, "lineal: la capa de σ 1 px sube la nitidez (%.1f → %.1f)", s0, s1);
+    CHECK(fabs(pg_wl_layer_size(&lin, 5) - 6) < 1e-9 && pg_wl_layer_size(NULL, 5) == 32, "tamaños de capa: lineal 6 px, diádico 32 px");
+    PgEnhance et;
+    pg_enhance_default(&et);
+    et.wl = lin;
+    et.wl.first = 0.7;
+    char tx[600];
+    pg_enhance_to_text(&et, tx, sizeof tx);
+    PgEnhance eb;
+    pg_enhance_default(&eb);
+    pg_enhance_from_text(&eb, tx);
+    CHECK(eb.wl.type == PG_WL_LINEAR && fabs(eb.wl.first - 0.7) < 1e-9, "el esquema va en la receta («%.40s»)", tx);
+    pm_image_free(a);
+    /* Remuestreo Lanczos: una imagen pareja sigue pareja, y el tamaño se multiplica. */
+    PmImage *r2 = pg_resample(img, 2);
+    CHECK(r2 && r2->w == 2 * n && r2->h == 2 * n, "remuestrear ×2: %d px", r2 ? r2->w : 0);
+    if (r2) {
+        double f0 = 0, f1 = 0;
+        for (int i = 0; i < n * n; i++) f0 += img->data[i];
+        for (int i = 0; i < 4 * n * n; i++) f1 += r2->data[i];
+        CHECK(fabs(f1 / 4 / f0 - 1) < 0.01, "remuestrear conserva el brillo (%.4f)", f1 / 4 / f0);
+        pm_image_free(r2);
+    }
     /* Canales corridos: R 1.3 px a la derecha, B 0.7 px arriba. */
     a = pm_image_copy(img);
     render(pm_plane(a, 0), n, n, 64 + 1.3, 64, 40, 1.2, 200, 10, 0);
@@ -417,9 +461,9 @@ static void test_enhance(void)
     PmImage *nz = pm_image_new(n, n, 1);
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.2 * grand());
     PgWaveletHint h1, h2;
-    pg_wavelet_hint(img, nz, NULL, &h1);
+    pg_wavelet_hint(img, nz, NULL, NULL, 0, &h1);
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(3 * grand());
-    pg_wavelet_hint(img, nz, NULL, &h2);
+    pg_wavelet_hint(img, nz, NULL, NULL, 0, &h2);
     CHECK(h1.gain[0] > 1 && h1.gain[5] == 0 && h1.gain[0] >= h1.gain[3], "pista con poco ruido: %.1f %.1f %.1f %.1f %.1f %.1f",
           h1.gain[0], h1.gain[1], h1.gain[2], h1.gain[3], h1.gain[4], h1.gain[5]);
     CHECK(h2.gain[0] < h1.gain[0], "con más ruido, menos realce en la capa 1 (%.1f contra %.1f)", h2.gain[0], h1.gain[0]);
@@ -435,7 +479,7 @@ static void test_enhance(void)
     PgOptics o = { 80, 1200, 1.45, 0.55 };
     PgWaveletHint h3;
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.05 * grand());
-    pg_wavelet_hint(img, nz, &o, &h3);
+    pg_wavelet_hint(img, nz, &o, NULL, 0, &h3);
     CHECK(fabs(h3.cutoff_px - 5.69) < 0.05 && fabs(h3.oversampling - 2.84) < 0.02, "corte %.2f px, sobremuestreo %.2f", h3.cutoff_px, h3.oversampling);
     CHECK(h3.beyond[0] > 0.9 && h3.gain[0] == 0 && h3.denoise[0] > 0, "capa 1 más allá del corte (%.2f): ganancia %.1f, ruido %.1f",
           h3.beyond[0], h3.gain[0], h3.denoise[0]);

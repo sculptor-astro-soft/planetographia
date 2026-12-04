@@ -153,6 +153,11 @@ static void read_params(App *a)
     p->ref = (PgRef)gtk_combo_box_get_active(GTK_COMBO_BOX(a->ref_combo));
     p->ref_n = (int)spin_get(a->refn_spin);
     p->weight = toggle_get(a->weight_check);
+    p->interp = gtk_combo_box_get_active(GTK_COMBO_BOX(a->interp_combo)) == 1 ? PG_INTERP_BILINEAR : PG_INTERP_LANCZOS;
+    static const double ZF[] = { 1, 1.5, 2, 3 };
+    int dzi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->drizzle_combo)), rsi = gtk_combo_box_get_active(GTK_COMBO_BOX(a->resample_combo));
+    p->drizzle = ZF[dzi < 0 || dzi > 3 ? 0 : dzi];
+    a->st.resample = ZF[rsi < 0 || rsi > 3 ? 0 : rsi];
     if (a->video) {
         p->first = (int)spin_get(a->first_spin) - 1;
         p->last = (int)spin_get(a->last_spin) - 1;
@@ -181,6 +186,10 @@ static void params_to_ui(App *a)
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->ref_combo), p->ref == PG_REF_FRAME ? PG_REF_BEST_N : p->ref);
     spin_set(a->refn_spin, p->ref_n);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->weight_check), p->weight);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->interp_combo), p->interp == PG_INTERP_BILINEAR ? 1 : 0);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->drizzle_combo), p->drizzle >= 2.5 ? 3 : p->drizzle >= 1.75 ? 2 : p->drizzle > 1.01 ? 1 : 0);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->resample_combo),
+                             a->st.resample >= 2.5 ? 3 : a->st.resample >= 1.75 ? 2 : a->st.resample > 1.01 ? 1 : 0);
     spin_set(a->aperture_spin, a->st.aperture_mm);
     spin_set(a->pixel_spin, a->st.pixel_um);
     spin_set(a->focal_spin, a->st.focal_mm);
@@ -1003,8 +1012,10 @@ static void on_cfa(GtkWidget *w, App *a)
 /* El telescopio de la pestaña Escala; la focal medida con el disco, si la hay. */
 static PgOptics app_optics(App *a)
 {
-    PgOptics o = { a->st.aperture_mm, a->st.focal_mm * a->st.barlow, a->st.pixel_um, 0.55 };
-    if (a->measured_scale > 0) o.focal_mm = 206.264806 * a->st.pixel_um / a->measured_scale;
+    /* Si el resultado está ampliado (drizzle, remuestreo), su píxel es más chico. */
+    double up = a->upscale > 0 ? a->upscale : 1;
+    PgOptics o = { a->st.aperture_mm, a->st.focal_mm * a->st.barlow, a->st.pixel_um / up, 0.55 };
+    if (a->measured_scale > 0) o.focal_mm = 206.264806 * o.pixel_um / a->measured_scale;
     return o;
 }
 
@@ -1025,6 +1036,9 @@ static void enh_from_ui(App *a)
         e->denoise[k] = spin_get(a->wl_dn[k]);
     }
     e->wl_lum = toggle_get(a->wl_lum_check);
+    e->wl.type = gtk_combo_box_get_active(GTK_COMBO_BOX(a->scheme_combo)) == 1 ? PG_WL_LINEAR : PG_WL_DYADIC;
+    e->wl.first = spin_get(a->wl_first_spin);
+    e->wl.step = spin_get(a->wl_step_spin);
     e->shift[0][0] = spin_get(a->sh_spin[0][0]);
     e->shift[0][1] = spin_get(a->sh_spin[0][1]);
     e->shift[2][0] = spin_get(a->sh_spin[1][0]);
@@ -1050,6 +1064,11 @@ static void enh_to_ui(App *a)
         spin_set(a->wl_dn[k], e->denoise[k]);
     }
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->wl_lum_check), e->wl_lum);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->scheme_combo), e->wl.type == PG_WL_LINEAR);
+    spin_set(a->wl_first_spin, e->wl.first);
+    spin_set(a->wl_step_spin, e->wl.step);
+    gtk_widget_set_sensitive(a->wl_first_spin, e->wl.type == PG_WL_LINEAR);
+    gtk_widget_set_sensitive(a->wl_step_spin, e->wl.type == PG_WL_LINEAR);
     spin_set(a->sh_spin[0][0], e->shift[0][0]);
     spin_set(a->sh_spin[0][1], e->shift[0][1]);
     spin_set(a->sh_spin[1][0], e->shift[2][0]);
@@ -1070,7 +1089,6 @@ static void enh_to_ui(App *a)
 /* La pista: qué sugiere y cómo viene la receta actual. */
 static void refresh_hint(App *a)
 {
-    static const char *SCALE[PG_WL_LAYERS] = { "1 px", "2 px", "4 px", "8 px", "16 px", "32 px" };
     if (!a->result) {
         gtk_label_set_text(GTK_LABEL(a->hint_label), _("Primero hace falta un apilado."));
         gtk_label_set_text(GTK_LABEL(a->check_label), "");
@@ -1080,7 +1098,7 @@ static void refresh_hint(App *a)
     const PgCheck *c = &a->check;
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         char t[80];
-        snprintf(t, sizeof t, " %d · %s", k + 1, SCALE[k]);
+        snprintf(t, sizeof t, " %d · %g px", k + 1, pg_wl_layer_size(&a->enh.wl, k));
         set_dot(a->wl_dot[k], c->level[k], t);
     }
     GString *g = g_string_new("");
@@ -1091,7 +1109,10 @@ static void refresh_hint(App *a)
                                    h->cutoff_px, h->cutoff_arcsec);
             int nb = 0;
             for (int k = 0; k < PG_WL_LAYERS; k++) if (h->beyond[k] > 0.7) nb = k + 1;
-            if (nb == 1) g_string_append(g, _("La capa 1 está más allá: es solo ruido, no se realza (se le quita ruido). "));
+            if (a->hint_bold && nb >= 1)
+                g_string_append(g, _("La capa 1 cae casi toda más allá: al límite se realza solo con quitar ruido fuerte (lo poco "
+                                     "que queda dentro es lo más atenuado). "));
+            else if (nb == 1) g_string_append(g, _("La capa 1 está más allá: es solo ruido, no se realza (se le quita ruido). "));
             else if (nb > 1) g_string_append_printf(g, _("Las capas 1 a %d están más allá: son solo ruido, no se realzan. "), nb);
             if (h->oversampling > 1.5)
                 g_string_append_printf(g, _("Muestreo %.1f veces el necesario: la capa 2 es el borde de lo real.\n"), h->oversampling);
@@ -1099,7 +1120,8 @@ static void refresh_hint(App *a)
             g_string_append_printf(g, _("Lo que la difracción atenuó, por capa: %.1f · %.1f · %.1f · %.1f · %.1f\n"), h->optics_gain[0],
                                    h->optics_gain[1], h->optics_gain[2], h->optics_gain[3], h->optics_gain[4]);
         }
-        g_string_append_printf(g, _("<b>Sugerencia</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"), h->gain[0], h->gain[1],
+        g_string_append_printf(g, a->hint_bold ? _("<b>Sugerencia al límite</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n")
+                                               : _("<b>Sugerencia</b> (H la aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"), h->gain[0], h->gain[1],
                                h->gain[2], h->gain[3], h->gain[4], h->gain[5]);
         if (a->habit_n)
             g_string_append_printf(g, _("<b>Tu promedio</b> con este equipo (%d fichas, U lo aplica): %.1f · %.1f · %.1f · %.1f · %.1f · %.1f\n"),
@@ -1123,7 +1145,7 @@ static void refresh_hint(App *a)
     if (c->grain > 0.6) g_string_append(w, _("\n<small>· El grano se nota: bajar las capas 1 y 2 o subir «quitar ruido».</small>"));
     if (a->have_hint && a->hint.have_optics) {
         for (int k = 0; k < PG_WL_LAYERS; k++)
-            if (a->hint.beyond[k] > 0.7 && a->enh.gain[k] > 0.2) {
+            if (a->hint.beyond[k] > 0.7 && a->enh.gain[k] > 0.2 && a->enh.gain[k] > 1.3 * a->hint.gain[k] + 0.2) {
                 g_string_append_printf(w, _("\n<small>· La capa %d está más allá de lo que resuelve el telescopio: realzarla inventa "
                                             "detalle que no existe.</small>"), k + 1);
                 break;
@@ -1217,8 +1239,14 @@ static void apply_habit(App *a)
 {
     update_habit(a);
     if (!a->habit_n) { status(a, _("Todavía no hay fichas con realce de este equipo.")); return; }
+    int other = a->enh.wl.type != a->habit.wl.type || a->enh.wl.first != a->habit.wl.first || a->enh.wl.step != a->habit.wl.step;
+    a->enh.wl = a->habit.wl;
     for (int k = 0; k < PG_WL_LAYERS; k++) { a->enh.gain[k] = a->habit.gain[k]; a->enh.denoise[k] = a->habit.denoise[k]; }
     for (int c = 0; c < 3; c++) a->enh.wb[c] = a->habit.wb[c];
+    if (other) {
+        PgOptics o = app_optics(a);
+        a->have_hint = a->result && !pg_wavelet_hint(a->result, a->noise, &o, &a->enh.wl, a->hint_bold, &a->hint);
+    }
     a->enh.saturation = a->habit.saturation;
     a->enh.gamma = a->habit.gamma;
     enh_to_ui(a);
@@ -1232,7 +1260,7 @@ static void new_result_hint(App *a)
 {
     update_habit(a);
     PgOptics o = app_optics(a);
-    a->have_hint = a->result && !pg_wavelet_hint(a->result, a->noise, &o, &a->hint);
+    a->have_hint = a->result && !pg_wavelet_hint(a->result, a->noise, &o, &a->enh.wl, a->hint_bold, &a->hint);
 }
 
 static void suggest_wavelets(App *a)
@@ -1245,6 +1273,28 @@ static void suggest_wavelets(App *a)
 }
 
 static void on_suggest(GtkWidget *w, App *a) { (void)w; suggest_wavelets(a); }
+
+/* Otro esquema de capas: son otras capas; la pista y los controles se rehacen. */
+static void on_scheme(GtkWidget *w, App *a)
+{
+    (void)w;
+    if (a->filling) return;
+    enh_from_ui(a);
+    gtk_widget_set_sensitive(a->wl_first_spin, a->enh.wl.type == PG_WL_LINEAR);
+    gtk_widget_set_sensitive(a->wl_step_spin, a->enh.wl.type == PG_WL_LINEAR);
+    new_result_hint(a);
+    final_changed(a, 1);
+}
+
+static void on_bold(GtkWidget *w, App *a)
+{
+    (void)w;
+    if (a->filling) return;
+    a->hint_bold = a->st.hint_bold = gtk_combo_box_get_active(GTK_COMBO_BOX(a->bold_combo)) == 1;
+    new_result_hint(a);
+    refresh_hint(a);
+    settings_save(&a->st);
+}
 
 static void on_wl_reset(GtkWidget *w, App *a)
 {
@@ -1364,20 +1414,25 @@ static GtkWidget *small_spin(double lo, double hi, double step, int digits)
 
 typedef struct {
     App *a;
-    GtkWidget *dlg, *btn[8], *rate;
+    GtkWidget *dlg, *btn[9], *lab[9], *rate;
     double cur[3], orig[3];
-    int busy;
 } ColorGrid;
 
-/* Variantes: 0 verde, 1 amarillo, 2 cian, 3 actual, 4 rojo, 5 original, 6 azul, 7 magenta. */
-static const char *CG_NAME[8] = { N_("Verde"), N_("Amarillo"), N_("Cian"), N_("Actual"), N_("Rojo"), N_("Original"), N_("Azul"), N_("Magenta") };
-static const int CG_MUL[8][3] = { { 0, 1, 0 }, { 1, 1, 0 }, { 0, 1, 1 }, { 0, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 1 }, { 1, 0, 1 } };
+/* La actual al centro (4) y ocho variantes alrededor, cada una corrida hacia un color en el plano
+ * oponente: a = rojo−verde (a la derecha), b = amarillo−azul (arriba). Cada casilla está en la dirección
+ * de su color, así el vecino de al lado es un color vecino: rojo, naranja, amarillo, lima, verde, cian,
+ * azul y magenta. */
+static const char *CG_NAME[9] = { N_("Lima"), N_("Amarillo"), N_("Naranja"), N_("Verde"), N_("Actual"), N_("Rojo"),
+                                  N_("Cian"), N_("Azul"), N_("Magenta") };
+static const int CG_DIR[9][2] = { { -1, 1 }, { 0, 1 }, { 1, 1 }, { -1, 0 }, { 0, 0 }, { 1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } };
 
 static void cg_variant(const ColorGrid *g, int v, double wb[3])
 {
     double r = spin_get(g->rate) / 100;
-    if (v == 5) { for (int c = 0; c < 3; c++) wb[c] = g->orig[c]; return; }
-    for (int c = 0; c < 3; c++) wb[c] = g->cur[c] * (CG_MUL[v][c] ? 1 + r : 1);
+    double da = CG_DIR[v][0], db = CG_DIR[v][1], n = hypot(da, db);
+    if (n > 0) { da /= n; db /= n; }
+    double d[3] = { da + db / 2, -da + db / 2, -db };
+    for (int c = 0; c < 3; c++) wb[c] = g->cur[c] * fmax(1 + r * d[c], 0.05);
     /* El mismo brillo: la suma pesada de las ganancias no cambia. */
     double before = 0.299 * g->cur[0] + 0.587 * g->cur[1] + 0.114 * g->cur[2];
     double after = 0.299 * wb[0] + 0.587 * wb[1] + 0.114 * wb[2];
@@ -1387,11 +1442,16 @@ static void cg_variant(const ColorGrid *g, int v, double wb[3])
 static void cg_refresh(ColorGrid *g)
 {
     App *a = g->a;
-    for (int v = 0; v < 8; v++) {
+    for (int v = 0; v < 9; v++) {
         PgEnhance e = a->enh;
         cg_variant(g, v, e.wb);
         e.rotate = 0;
         e.flip_h = e.flip_v = 0;
+        char txt[80];
+        if (v == 4) snprintf(txt, sizeof txt, "<b>%s</b>", _(CG_NAME[v]));
+        else snprintf(txt, sizeof txt, "%s  <small>R%+.0f G%+.0f B%+.0f</small>", _(CG_NAME[v]), 100 * (e.wb[0] / g->cur[0] - 1),
+                      100 * (e.wb[1] / g->cur[1] - 1), 100 * (e.wb[2] / g->cur[2] - 1));
+        gtk_label_set_markup(GTK_LABEL(g->lab[v]), txt);
         PmImage *img = pg_enhance_apply(a->result, &e);
         if (!img) continue;
         GdkPixbuf *pb = imgio_to_pixbuf(img, 0, 1, 1, 0);
@@ -1402,25 +1462,28 @@ static void cg_refresh(ColorGrid *g)
         GdkPixbuf *t = gdk_pixbuf_scale_simple(sub, s, s, GDK_INTERP_BILINEAR);
         g_object_unref(sub);
         g_object_unref(pb);
-        GtkWidget *im = gtk_bin_get_child(GTK_BIN(g->btn[v]));
-        GList *ch = gtk_container_get_children(GTK_CONTAINER(im));
-        gtk_image_set_from_pixbuf(GTK_IMAGE(ch->data), t);
-        g_list_free(ch);
+        GtkWidget *im = g_object_get_data(G_OBJECT(g->btn[v]), "img");
+        gtk_image_set_from_pixbuf(GTK_IMAGE(im), t);
         g_object_unref(t);
     }
+}
+
+static void cg_set(ColorGrid *g, const double wb[3])
+{
+    for (int c = 0; c < 3; c++) g->cur[c] = g->a->enh.wb[c] = wb[c];
+    cg_refresh(g);
 }
 
 static void cg_clicked(GtkWidget *w, ColorGrid *g)
 {
     int v = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), "v"));
-    if (v == 3) return;
+    if (v == 4) return;
     double wb[3];
     cg_variant(g, v, wb);
-    for (int c = 0; c < 3; c++) g->cur[c] = wb[c];
-    for (int c = 0; c < 3; c++) g->a->enh.wb[c] = wb[c];
-    cg_refresh(g);
+    cg_set(g, wb);
 }
 
+static void cg_original(GtkWidget *w, ColorGrid *g) { (void)w; cg_set(g, g->orig); }
 static void cg_rate(GtkWidget *w, ColorGrid *g) { (void)w; cg_refresh(g); }
 
 static void color_grid(App *a)
@@ -1442,28 +1505,35 @@ static void color_grid(App *a)
     g_signal_connect(g.rate, "value-changed", G_CALLBACK(cg_rate), &g);
     gtk_box_pack_start(GTK_BOX(left), g.rate, FALSE, FALSE, 0);
     GtkWidget *note = gtk_label_new(NULL);
-    gtk_label_set_markup(GTK_LABEL(note), _("<small>Clic en la variante que se vea\nmás natural: pasa a ser la\nactual y se arman las\nvariantes de nuevo. Bajar el\nritmo para afinar.</small>"));
+    gtk_label_set_markup(GTK_LABEL(note), _("<small>La actual va al centro; alrededor,\ncada variante corrida hacia su\ncolor. Clic en la más natural:\npasa al centro. Bajar el ritmo\npara afinar.</small>"));
     gtk_misc_set_alignment(GTK_MISC(note), 0, 0);
     gtk_box_pack_start(GTK_BOX(left), note, FALSE, FALSE, 6);
+    GtkWidget *orig = gtk_button_new_with_label(_("Volver al original"));
+    g_signal_connect(orig, "clicked", G_CALLBACK(cg_original), &g);
+    gtk_box_pack_start(GTK_BOX(left), orig, FALSE, FALSE, 0);
     GtkWidget *t = gtk_table_new(3, 3, TRUE);
     gtk_table_set_row_spacings(GTK_TABLE(t), 4);
     gtk_table_set_col_spacings(GTK_TABLE(t), 4);
     gtk_box_pack_start(GTK_BOX(box), t, TRUE, TRUE, 0);
-    /* La disposición de MaxIm: verde y amarillo arriba; cian, actual y rojo; original, azul y magenta. */
-    static const int POS[8][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { 0, 2 }, { 1, 2 }, { 2, 2 } };
-    for (int v = 0; v < 8; v++) {
+    GdkPixbuf *blank = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 150, 150);
+    gdk_pixbuf_fill(blank, 0);
+    for (int v = 0; v < 9; v++) {
         g.btn[v] = gtk_button_new();
-        GtkWidget *vb = gtk_vbox_new(FALSE, 2);
-        gtk_box_pack_start(GTK_BOX(vb), gtk_image_new(), FALSE, FALSE, 0);
-        gtk_box_pack_start(GTK_BOX(vb), gtk_label_new(_(CG_NAME[v])), FALSE, FALSE, 0);
+        if (v == 4) gtk_button_set_relief(GTK_BUTTON(g.btn[v]), GTK_RELIEF_NONE);
+        GtkWidget *vb = gtk_vbox_new(FALSE, 2), *im = gtk_image_new_from_pixbuf(blank);
+        g.lab[v] = gtk_label_new(NULL);
+        gtk_box_pack_start(GTK_BOX(vb), im, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(vb), g.lab[v], FALSE, FALSE, 0);
         gtk_container_add(GTK_CONTAINER(g.btn[v]), vb);
+        g_object_set_data(G_OBJECT(g.btn[v]), "img", im);
         g_object_set_data(G_OBJECT(g.btn[v]), "v", GINT_TO_POINTER(v));
         g_signal_connect(g.btn[v], "clicked", G_CALLBACK(cg_clicked), &g);
-        gtk_table_attach(GTK_TABLE(t), g.btn[v], POS[v][0], POS[v][0] + 1, POS[v][1], POS[v][1] + 1,
-                         GTK_FILL, GTK_FILL, 0, 0);
+        gtk_table_attach(GTK_TABLE(t), g.btn[v], v % 3, v % 3 + 1, v / 3, v / 3 + 1, GTK_EXPAND | GTK_FILL,
+                         GTK_EXPAND | GTK_FILL, 0, 0);
     }
-    gtk_widget_show_all(g.dlg);
+    g_object_unref(blank);
     cg_refresh(&g);
+    gtk_widget_show_all(g.dlg);
     if (gtk_dialog_run(GTK_DIALOG(g.dlg)) != GTK_RESPONSE_OK)
         for (int c = 0; c < 3; c++) a->enh.wb[c] = g.orig[c];
     gtk_widget_destroy(g.dlg);
@@ -1511,11 +1581,18 @@ static void stack(App *a)
     int r = pg_stack_noise(a->video, &a->st.p, a->roi, a->fi, &res, &noise, on_progress, a, msg, sizeof msg);
     set_busy(a, 0);
     if (r || !res) { status(a, _("Apilado: %s"), msg); return; }
+    a->upscale = a->st.p.drizzle > 1.01 ? a->st.p.drizzle : 1;
+    if (a->st.resample > 1.01) {
+        PmImage *r2 = pg_resample(res, a->st.resample), *n2 = noise ? pg_resample(noise, a->st.resample) : NULL;
+        if (r2) { pm_image_free(res); res = r2; a->upscale *= a->st.resample; }
+        if (n2) { pm_image_free(noise); noise = n2; }
+    }
     pm_image_free(a->result);
     pm_image_free(a->noise);
     a->result = res;
     a->noise = noise;
     a->show_raw = 0;
+    a->measured_scale = 0;
     new_result_hint(a);
     final_changed(a, 1);
     /* La ficha nueva, con lo que salió. */
@@ -1542,7 +1619,8 @@ static void stack(App *a)
     c->align = a->st.p.align;
     c->ref = a->st.p.ref;
     c->keep_pct = 100.0 * used / a->nframes;
-    c->scale = a->measured_scale > 0 ? a->measured_scale : pg_plate_scale(a->st.pixel_um, a->st.focal_mm * a->st.barlow);
+    c->upscale = a->upscale;
+    c->scale = pg_plate_scale(a->st.pixel_um, a->st.focal_mm * a->st.barlow) / a->upscale;
     card_to_ui(a);
     a->fit = 1;
     a->shown_dirty = 1;
@@ -1770,6 +1848,8 @@ static void open_card(App *a, const char *dir)
     if (g_file_test(p, G_FILE_TEST_EXISTS) && !pm_load(p, &a->noise, msg, sizeof msg) && a->noise) flip_rows(a->noise);
     pg_enhance_default(&a->enh);
     if (c.recipe[0]) pg_enhance_from_text(&a->enh, c.recipe);
+    a->upscale = c.upscale > 0 ? c.upscale : 1;
+    a->measured_scale = 0;
     enh_to_ui(a);
     refresh_dispersion(a);
     a->show_raw = 0;
@@ -2241,6 +2321,19 @@ static void build_right(App *a)
     a->ref_combo = trow(t, 1, _("Referencia:"), combo(RF, 2, 1));
     a->refn_spin = trow(t, 2, _("Cuántos promediar:"), spin(2, 200, 1, 0));
     gtk_box_pack_start(GTK_BOX(v), frame_box(_("Alineado"), t), FALSE, FALSE, 0);
+    t = gtk_table_new(3, 2, FALSE);
+    static const char *IP[] = { N_("Lanczos-3"), N_("bilineal") };
+    a->interp_combo = trow(t, 0, _("Corrimiento:"), combo(IP, 2, 1));
+    gtk_widget_set_tooltip_text(a->interp_combo, _("Cómo se corre cada cuadro una fracción de píxel. Lanczos-3 conserva el detalle "
+                                                   "fino; el bilineal lo suaviza un poco"));
+    static const char *DZ[] = { N_("no"), "1,5×", "2×", "3×" };
+    a->drizzle_combo = trow(t, 1, _("Drizzle:"), combo(DZ, 4, 1));
+    gtk_widget_set_tooltip_text(a->drizzle_combo, _("Sirve cuando el píxel es grande para el telescopio (submuestreado). Con "
+                                                    "f/15 y píxeles chicos no agrega detalle: solo agranda y suma ruido"));
+    a->resample_combo = trow(t, 2, _("Ampliar (Lanczos):"), combo(DZ, 4, 1));
+    gtk_widget_set_tooltip_text(a->resample_combo, _("Agranda el apilado antes del realce: no agrega detalle, pero las "
+                                                     "wavelets trabajan en pasos más finos y se ve más grande"));
+    gtk_box_pack_start(GTK_BOX(v), frame_box(_("Resultado"), t), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), action_button(a, "Stack"), FALSE, FALSE, 0);
     a->stack_label = wrap_label("");
     gtk_box_pack_start(GTK_BOX(v), a->stack_label, FALSE, FALSE, 0);
@@ -2269,17 +2362,42 @@ static void build_right(App *a)
         gtk_scale_set_digits(GTK_SCALE(a->wl_scale[k]), 1);
         gtk_scale_set_value_pos(GTK_SCALE(a->wl_scale[k]), GTK_POS_RIGHT);
         gtk_widget_set_can_focus(a->wl_scale[k], FALSE);
-        gtk_widget_set_size_request(a->wl_scale[k], 110, -1);
+        gtk_widget_set_size_request(a->wl_scale[k], 80, -1);
         gtk_table_attach(GTK_TABLE(t), a->wl_scale[k], 1, 2, k + 1, k + 2, GTK_EXPAND | GTK_FILL, GTK_FILL, 2, 0);
         a->wl_dn[k] = small_spin(0, 3, 0.1, 1);
         gtk_widget_set_tooltip_text(a->wl_dn[k], _("Quitar ruido de la capa: umbral en desviaciones del ruido (0 nada, 1 suave, 2 fuerte)"));
         gtk_table_attach(GTK_TABLE(t), a->wl_dn[k], 2, 3, k + 1, k + 2, GTK_FILL, GTK_FILL, 2, 0);
     }
-    gtk_box_pack_start(GTK_BOX(v), frame_box(_("Capas (1 la más fina)"), t), FALSE, FALSE, 0);
+    GtkWidget *lv = gtk_vbox_new(FALSE, 2);
+    gtk_box_pack_start(GTK_BOX(lv), t, FALSE, FALSE, 0);
+    GtkWidget *st = gtk_table_new(3, 2, FALSE);
+    static const char *SCH[] = { N_("diádico"), N_("lineal") };
+    a->scheme_combo = trow(st, 0, _("Esquema:"), combo(SCH, 2, 1));
+    gtk_widget_set_tooltip_text(a->scheme_combo, _("Diádico: capas de 1, 2, 4, 8, 16 y 32 px, cada una el doble de la anterior. "
+                                                   "Lineal: capas de σ = primera, primera + paso…, todas en el detalle fino, como "
+                                                   "el esquema lineal de RegiStax"));
+    a->wl_first_spin = trow(st, 1, _("Primera capa (σ, px):"), small_spin(0.5, 4, 0.1, 1));
+    a->wl_step_spin = trow(st, 2, _("Paso (px):"), small_spin(0.2, 4, 0.1, 1));
+    gtk_widget_set_tooltip_text(a->wl_first_spin, _("σ de la capa 1 en px (RegiStax: «initial layer»)"));
+    gtk_widget_set_tooltip_text(a->wl_step_spin, _("Cuánto crece σ de una capa a la siguiente (RegiStax: «step increment»)"));
+    gtk_box_pack_start(GTK_BOX(lv), st, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), frame_box(_("Capas (1 la más fina)"), lv), FALSE, FALSE, 0);
     a->wl_lum_check = gtk_check_button_new_with_label(_("Realzar solo el brillo"));
     gtk_widget_set_tooltip_text(a->wl_lum_check, _("Las wavelets van sobre la luminancia: no levantan el ruido de color"));
     gtk_widget_set_can_focus(a->wl_lum_check, FALSE);
     gtk_box_pack_start(GTK_BOX(v), a->wl_lum_check, FALSE, FALSE, 0);
+    hb = gtk_hbox_new(FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(hb), gtk_label_new(_("Pista:")), FALSE, FALSE, 0);
+    static const char *BD[] = { N_("prudente"), N_("al límite") };
+    a->bold_combo = combo(BD, 2, 1);
+    gtk_widget_set_tooltip_text(a->bold_combo, _("Prudente: sin grano visible. Al límite: como un final afilado a mano hasta "
+                                                 "antes de ver artefactos (algo de grano, controles en amarillo)"));
+    gtk_box_pack_start(GTK_BOX(hb), a->bold_combo, FALSE, FALSE, 0);
+    GtkWidget *zero = gtk_button_new_with_label(_("En cero"));
+    gtk_widget_set_can_focus(zero, FALSE);
+    CONNECT(zero, "clicked", on_wl_reset);
+    gtk_box_pack_end(GTK_BOX(hb), zero, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), hb, FALSE, FALSE, 0);
     hb = gtk_hbox_new(TRUE, 2);
     GtkWidget *bt = gtk_button_new_with_label(_("Sugerir (H)"));
     gtk_widget_set_can_focus(bt, FALSE);
@@ -2290,10 +2408,6 @@ static void build_right(App *a)
     gtk_widget_set_tooltip_text(a->habit_btn, _("El promedio de las recetas que guardaste con esta cámara y este telescopio"));
     CONNECT(a->habit_btn, "clicked", on_habit);
     gtk_box_pack_start(GTK_BOX(hb), a->habit_btn, TRUE, TRUE, 0);
-    bt = gtk_button_new_with_label(_("En cero"));
-    gtk_widget_set_can_focus(bt, FALSE);
-    CONNECT(bt, "clicked", on_wl_reset);
-    gtk_box_pack_start(GTK_BOX(hb), bt, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(v), hb, FALSE, FALSE, 0);
     a->check_label = wrap_label("");
     gtk_box_pack_start(GTK_BOX(v), frame_box(_("Cómo viene"), a->check_label), FALSE, FALSE, 0);
@@ -2452,12 +2566,22 @@ static void build_right(App *a)
     gtk_box_pack_start(GTK_BOX(v), a->card_label, FALSE, FALSE, 0);
 
     params_to_ui(a);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->bold_combo), a->hint_bold);
     g_signal_connect_swapped(a->camera_entry, "changed", G_CALLBACK(update_habit), a);
     g_signal_connect_swapped(a->instr_entry, "changed", G_CALLBACK(update_habit), a);
     pg_enhance_default(&a->enh);
     enh_to_ui(a);
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         CONNECT(a->wl_scale[k], "value-changed", on_enh_param);
+        if (k == 0) {
+            CONNECT(a->scheme_combo, "changed", on_scheme);
+            CONNECT(a->wl_first_spin, "value-changed", on_scheme);
+            CONNECT(a->wl_step_spin, "value-changed", on_scheme);
+            CONNECT(a->bold_combo, "changed", on_bold);
+            CONNECT(a->interp_combo, "changed", on_select_param);
+            CONNECT(a->drizzle_combo, "changed", on_select_param);
+            CONNECT(a->resample_combo, "changed", on_select_param);
+        }
         CONNECT(a->wl_dn[k], "value-changed", on_enh_param);
     }
     CONNECT(a->wl_lum_check, "toggled", on_enh_param);
@@ -2672,6 +2796,8 @@ int main(int argc, char **argv)
     a->fit = 1;
     a->zoom = 1;
     settings_load(&a->st);
+    a->hint_bold = a->st.hint_bold;
+    a->upscale = 1;
     gtk_init(&argc, &argv);
     app_icon_init();                 /* antes de la primera ventana, la presentación incluida */
     {

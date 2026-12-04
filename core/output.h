@@ -32,7 +32,8 @@ typedef struct {
     int    frames_total, frames_used, roi, width, height, channels;
     int    quality, align, ref;
     double keep_pct;
-    double scale;           /* ″/px, 0 si no se sabe */
+    double scale;           /* ″/px del apilado, 0 si no se sabe */
+    double upscale;         /* cuántas veces más grande que el cuadro (drizzle, remuestreo); 1 */
     double seeing;          /* nota de seeing (escala 1–10, 0 sin dato) */
     char   recipe[600];     /* la receta del realce (core/enhance), en texto; vacía sin realce */
 } PgCard;

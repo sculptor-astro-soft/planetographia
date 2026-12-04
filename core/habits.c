@@ -6,6 +6,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -112,12 +113,26 @@ int pg_habit_average(const char *key, PgEnhance *avg)
     int n = load_items(&v), m = 0;
     PgEnhance s;
     memset(&s, 0, sizeof s);
+    /* Las wavelets se promedian solo entre recetas con el mismo esquema de capas que la última (las capas
+     * de otro esquema son otras escalas); el color, entre todas. */
+    PgWlScheme last = avg->wl;
+    for (int i = 0; i < n; i++)
+        if (!strcmp(v[i].key, key)) {
+            PgEnhance e;
+            pg_enhance_default(&e);
+            pg_enhance_from_text(&e, v[i].recipe);
+            last = e.wl;
+        }
+    int mw = 0;
     for (int i = 0; i < n; i++) {
         if (strcmp(v[i].key, key)) continue;
         PgEnhance e;
         pg_enhance_default(&e);
         pg_enhance_from_text(&e, v[i].recipe);
-        for (int k = 0; k < PG_WL_LAYERS; k++) { s.gain[k] += e.gain[k]; s.denoise[k] += e.denoise[k]; }
+        if (e.wl.type == last.type && (last.type != PG_WL_LINEAR || (fabs(e.wl.first - last.first) < 0.05 && fabs(e.wl.step - last.step) < 0.05))) {
+            for (int k = 0; k < PG_WL_LAYERS; k++) { s.gain[k] += e.gain[k]; s.denoise[k] += e.denoise[k]; }
+            mw++;
+        }
         for (int c = 0; c < 3; c++) s.wb[c] += e.wb[c];
         s.saturation += e.saturation;
         s.gamma += e.gamma;
@@ -125,9 +140,10 @@ int pg_habit_average(const char *key, PgEnhance *avg)
     }
     free(v);
     if (!m) return 0;
-    for (int k = 0; k < PG_WL_LAYERS; k++) {
-        avg->gain[k] = (double)(long)(s.gain[k] / m * 10 + 0.5) / 10;
-        avg->denoise[k] = (double)(long)(s.denoise[k] / m * 10 + 0.5) / 10;
+    avg->wl = last;
+    for (int k = 0; k < PG_WL_LAYERS && mw; k++) {
+        avg->gain[k] = (double)(long)(s.gain[k] / mw * 10 + 0.5) / 10;
+        avg->denoise[k] = (double)(long)(s.denoise[k] / mw * 10 + 0.5) / 10;
     }
     for (int c = 0; c < 3; c++) avg->wb[c] = s.wb[c] / m;
     avg->saturation = s.saturation / m;

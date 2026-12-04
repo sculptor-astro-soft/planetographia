@@ -133,6 +133,68 @@ capa 3 de la pista queda alta (los anillos hacen anillado antes que el disco); a
 lineales (1, 2, 3… px, filtro gaussiano), no diádicas: la comparación se hace sobre la potencia, no sobre los números
 de los deslizadores.
 
+### Esquemas de capas (4-dic-2026)
+
+- **Diádico** (el de siempre): à trous B3-spline, capas de 1, 2, 4, 8, 16 y 32 px. Con 80 mm f/15 la capa 1 cae
+  casi toda más allá del corte (SV205: 99 %; NexImage 5: 89 %) y las 5 y 6 casi no tienen nada que realzar.
+- **Lineal** (como RegiStax): diferencias de gaussianas de σ = primera, primera + paso…, cada nivel suavizado
+  desde el original. Por omisión 1, 2, 3, 4, 5 y 6 px: los seis deslizadores caen donde está el detalle. La
+  primera puede bajar a 0,5 px; con «Ampliar ×2» la capa de 1 px es medio píxel de la cámara.
+- La receta lleva el esquema (`wls=1,primera,paso`); la pista, los controles y «Mi promedio» trabajan con el
+  esquema de la receta (los promedios de wavelets solo mezclan recetas del mismo esquema).
+
+### Pista «al límite»
+
+La pista prudente (sin grano visible) quedaba muy por debajo de los finales del usuario. «Al límite» (por
+omisión en la ventana; `--bold` en la línea de comandos):
+
+- quitar ruido 1,0 donde la S/R de la capa es < 4 (0,5 hasta 10) y subir hasta un grano de 1 % del brillo por capa
+  y 1,3 % en total;
+- tope de la difracción: 1/MTF hasta ×6 (×3 en la prudente);
+- la capa que cae más allá del corte se realza (con quitar ruido) en proporción a la raíz de lo que le queda
+  dentro: 1 + (1/MTF − 1)·3·√(1 − fracción afuera): ×9,8 con la NexImage, ×4,7 con la SV205;
+- después baja todo de a 15 % mientras el halo pase de 3,5 % o el borde brillante de 14 %: justo antes del rojo.
+
+Factor efectivo por capa (desviación de la capa en el planeta, final sobre apilado), contra los finales del
+usuario:
+
+| | al límite | RegiStax del usuario |
+|---|---|---|
+| Júpiter v3 | 4,1 · 2,3 · 1,75 · 1,28 | 9,3 · 2,9 · 1,9 · 1,3 |
+| Júpiter v8 | 5,7 · 2,2 · 1,67 · 1,22 | 7,1 · 2,4 · 1,6 · 1,1 |
+| Saturno | 2,1 · 1,8 · 1,5 · 1,3 | 2,8 · 2,1 · 1,5 · 1,2 |
+| Venus | 2,7 · 2,0 · 1,5 · 1,1 | 2,2 · 1,2 · 1,1 · 1,0 |
+
+Las capas 2 a 4 quedan cerca; la capa 1 de Júpiter, por debajo (el JPEG de RegiStax infla esa capa, y el usuario
+acepta más grano que el presupuesto). En Venus el usuario casi no afila (no hay detalle); la pista sí, porque el
+terminador da S/R alta: queda para la receta propia y «Mi promedio». Con la capa 1 muy alta aparece el patrón fijo
+del sensor (rayas verticales en Júpiter v8): el medio apilado no lo ve porque es igual en todos los cuadros.
+
+### Corrimiento, drizzle y remuestreo (4-dic-2026)
+
+Medido con el espectro de potencia (luminancia, ventana de Hann, en ciclos por píxel de la cámara), contra el
+apilado con corrimiento bilineal, y la S/R con el medio apilado:
+
+| Júpiter v3 (NexImage, corte 0,27) | 0,10–0,15 | 0,15–0,20 | 0,20–0,26 | S/R en esas bandas |
+|---|---|---|---|---|
+| Lanczos-3 | 1,08 | 1,19 | 1,36 | igual |
+| drizzle ×1,5 (gota 0,7) | 1,04 | 1,07 | 1,13 | igual |
+| drizzle ×2 | 1,06 | 1,10 | 1,18 | igual |
+| apilado Lanczos + ampliar ×2 | 1,11 | 1,21 | 1,41 | igual |
+
+Saturno (SV205) da lo mismo. Conclusiones:
+
+- **Corrimiento Lanczos-3** al apilar (ahora por omisión): el bilineal con medio píxel deja pasar solo el 71 % a un
+  período de 4 px; Lanczos devuelve un 4–17 % de amplitud en lo fino sin cambiar la S/R. Gratis.
+- **Drizzle**: no agrega información con estos equipos (sobremuestreados 1,9 y 2,8 veces): la S/R por banda es la
+  misma y la gota suaviza. Sirve con píxeles grandes para el telescopio (f/5 a f/7 sin barlow) o para no
+  interpolar el mosaico Bayer. Queda como opción (1,5×, 2×, 3×; gota `--drop`).
+- **Ampliar (Lanczos-3)**: tampoco agrega detalle, pero da capas de wavelets más finas que el píxel y una imagen
+  más grande; es lo que hacen el «resample» de AutoStakkert y RegiStax. La pista usa el píxel efectivo (el de la
+  cámara dividido por la ampliación, guardada en la ficha como `upscale`).
+- Las ondas por encima del corte en Saturno (S/R 4 a 0,2–0,26 c/px) no son detalle: patrón fijo del debayer y del
+  sensor, que el medio apilado no ve.
+
 ### Color: dispersión atmosférica y ajuste visual
 
 **Alinear R y B**: correlación cruzada simple de cada canal umbralizado sobre el planeta. La correlación de fase no
@@ -144,9 +206,11 @@ longitudes efectivas de los canales R 0,60, G 0,53 y B 0,47 µm. R–B ≈ 1,0�
 cuánto están separados R y B en ″, hacia dónde, a qué altura corresponde esa separación y, si se da la altura, cuánto
 se esperaba (`pg_dispersion`, `pg_dispersion_altitude`). Venus: 3,77 px = 0,94″ → ~32°.
 
-**Ajuste visual** (C): una grilla como «Color Adjust» de MaxIm DL, con la actual al centro y ocho variantes
-(verde, amarillo, cian, rojo, azul, magenta y la original) a un ritmo de cambio elegible (6 % por defecto), con
-ganancias que no cambian la luminancia. Un clic hace actual la variante; Aceptar la deja, Cancelar vuelve.
+**Ajuste visual** (C): una grilla 3 × 3 como «Color Adjust» de MaxIm DL, con la actual al centro y ocho variantes
+alrededor, cada una en la dirección de su color en el plano oponente (rojo–verde a lo ancho, amarillo–azul a lo
+alto): lima, amarillo, naranja / verde, actual, rojo / cian, azul, magenta. Cada una dice cuánto cambian R, G y B
+(%), a un ritmo de cambio elegible (6 % por defecto), con ganancias que no cambian la luminancia. Un clic la pasa al
+centro; «Volver al original»; Aceptar la deja, Cancelar vuelve.
 
 ### Promedios por equipo (`recetas.json`)
 

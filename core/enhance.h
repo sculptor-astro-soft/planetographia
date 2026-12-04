@@ -4,8 +4,10 @@
  * El apilado (stack.fits) no se toca: el realce es una receta (PgEnhance) que se aplica al
  * apilado cada vez, se guarda en la ficha y se puede rehacer. Orden de los pasos:
  *   1. alinear los canales R y B contra G (la dispersión de la atmósfera los separa);
- *   2. wavelets à trous (B3-spline, capas de 1, 2, 4, 8, 16 y 32 px): cada capa de detalle se
- *      multiplica por (1 + ganancia), después de quitarle el ruido (umbral suave en σ de la capa);
+ *   2. wavelets: 6 capas de detalle, cada una multiplicada por (1 + ganancia) después de quitarle el ruido
+ *      (umbral suave en σ de la capa). Dos esquemas: diádico (à trous B3-spline, capas de 1, 2, 4, 8, 16 y
+ *      32 px) o lineal como RegiStax (diferencias de gaussianas de σ = primera, primera + paso, …: por
+ *      omisión 1, 2, 3, 4, 5 y 6 px, todas donde está el detalle de un telescopio chico);
  *   3. balance de blancos (ganancias por canal) y saturación;
  *   4. niveles: negro, blanco, gamma, brillo y contraste;
  *   5. rotación y espejos.
@@ -18,8 +20,18 @@
 
 #define PG_WL_LAYERS 6
 
+enum { PG_WL_DYADIC = 0, PG_WL_LINEAR = 1 };
+typedef struct {
+    int    type;                   /* PG_WL_DYADIC o PG_WL_LINEAR */
+    double first, step;            /* lineal: σ de la primera capa y cuánto crece por capa (px) */
+} PgWlScheme;
+
+/* El tamaño (px) de la capa k, para mostrarlo: 1, 2, 4… en el diádico; el σ en el lineal. */
+double pg_wl_layer_size(const PgWlScheme *sc, int k);
+
 typedef struct {
     /* wavelets */
+    PgWlScheme wl;
     double gain[PG_WL_LAYERS];     /* 0: la capa queda igual; 5: el detalle se multiplica por 6 */
     double denoise[PG_WL_LAYERS];  /* umbral de ruido en σ de la capa (0 sin quitar ruido) */
     int    wl_lum;                 /* 1: realzar solo la luminancia (no levanta el ruido de color) */
@@ -49,7 +61,7 @@ PmImage *pg_enhance_apply(const PmImage *stack, const PgEnhance *e);
 PmImage *pg_enhance_pre(const PmImage *stack, const PgEnhance *e);
 
 /* Pasos sueltos (en el lugar). */
-void pg_wavelets(PmImage *img, const double *gain, const double *denoise, int lum_only);
+void pg_wavelets(PmImage *img, const PgWlScheme *sc, const double *gain, const double *denoise, int lum_only);
 void pg_shift_channel(PmImage *img, int c, double dx, double dy);
 /* Corrimiento de R y B respecto de G por correlación de fase (subpíxel) sobre el planeta. */
 int  pg_rgb_measure(const PmImage *img, double shift[3][2]);
@@ -106,7 +118,11 @@ typedef struct {
 /* optics puede ser NULL: entonces la sugerencia usa topes de uso común. Con el telescopio, la capa que
  * queda más allá del corte no se realza (se le quita ruido) y las demás se realzan hasta devolver lo que
  * la difracción atenuó, sin pasarse (pasarse hace anillos alrededor de los bordes). */
-int  pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, PgWaveletHint *h);
+/* sc: el esquema de las capas (NULL: diádico). bold: 0 prudente; 1 al límite (como los finales afilados a mano
+ * hasta antes de ver artefactos: más grano permitido y la capa más fina con quitar ruido). */
+enum { PG_HINT_SAFE = 0, PG_HINT_BOLD = 1 };
+int  pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgWlScheme *sc, int bold,
+                     PgWaveletHint *h);
 void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgEnhance *e, PgCheck *c);
 
 /* Dispersión atmosférica: la atmósfera separa los colores en la vertical, más cuanto más bajo está el

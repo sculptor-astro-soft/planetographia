@@ -26,6 +26,9 @@ void pg_params_default(PgParams *p)
     p->weight = 1;
     p->first = 0;
     p->last = -1;
+    p->interp = PG_INTERP_LANCZOS;
+    p->drizzle = 1;
+    p->drop = 0.7;
 }
 
 const char *pg_quality_name(PgQuality q)
@@ -217,6 +220,148 @@ void pg_crop(const float *frame, int w, int h, int nch, double cx, double cy, in
             }
         }
     }
+}
+
+static double sinc(double x) { return fabs(x) < 1e-9 ? 1 : sin(M_PI * x) / (M_PI * x); }
+static double lanczos3(double x) { return fabs(x) >= 3 ? 0 : sinc(x) * sinc(x / 3); }
+
+/* Los 6 pesos de Lanczos-3 para una fracción f (el punto está f después del vecino 0), normalizados. */
+static void lanczos_w(double f, double *wt)
+{
+    double s = 0;
+    for (int k = 0; k < 6; k++) { wt[k] = lanczos3(f - (k - 2)); s += wt[k]; }
+    for (int k = 0; k < 6; k++) wt[k] /= s;
+}
+
+void pg_crop_lanczos(const float *frame, int w, int h, int nch, double cx, double cy, int roi, float *out)
+{
+    size_t np = (size_t)w * h, no = (size_t)roi * roi;
+    double ox = cx - roi / 2.0, oy = cy - roi / 2.0;
+    int x0 = (int)floor(ox), y0 = (int)floor(oy);
+    double wx[6], wy[6];
+    lanczos_w(ox - x0, wx);
+    lanczos_w(oy - y0, wy);
+    /* El corrimiento es el mismo para toda la ventana: primero las filas, después las columnas. */
+    int rows = roi + 5;
+    float *tmp = malloc(sizeof(float) * (size_t)rows * roi);
+    if (!tmp) { pg_crop(frame, w, h, nch, cx, cy, roi, out); return; }
+    for (int c = 0; c < nch; c++) {
+        const float *f = frame + c * np;
+        for (int r = 0; r < rows; r++) {
+            int y = y0 - 2 + r;
+            for (int i = 0; i < roi; i++) {
+                double acc = 0;
+                int ok = y >= 0 && y < h;
+                for (int k = 0; k < 6 && ok; k++) {
+                    int x = x0 + i - 2 + k;
+                    if (x < 0 || x >= w) { ok = 0; break; }
+                    acc += wx[k] * f[(size_t)y * w + x];
+                }
+                tmp[(size_t)r * roi + i] = ok ? (float)acc : NAN;
+            }
+        }
+        for (int j = 0; j < roi; j++)
+            for (int i = 0; i < roi; i++) {
+                double acc = 0;
+                for (int k = 0; k < 6; k++) acc += wy[k] * tmp[(size_t)(j + k) * roi + i];
+                out[c * no + (size_t)j * roi + i] = (float)acc;
+            }
+    }
+    free(tmp);
+}
+
+PmImage *pg_resample(const PmImage *in, double factor)
+{
+    if (factor <= 0) return NULL;
+    int W = (int)floor(in->w * factor + 0.5), H = (int)floor(in->h * factor + 0.5);
+    if (W < 1 || H < 1) return NULL;
+    PmImage *out = pm_image_new(W, H, in->nchan);
+    float *tmp = malloc(sizeof(float) * (size_t)W * in->h);
+    if (!out || !tmp) { pm_image_free(out); free(tmp); return NULL; }
+    /* Al reducir, el núcleo se estira (si no, aparece aliasing). */
+    double sc = factor < 1 ? factor : 1;
+    int R = (int)ceil(3 / sc);
+    for (int c = 0; c < in->nchan; c++) {
+        const float *f = pm_plane((PmImage *)in, c);
+        float *o = pm_plane(out, c);
+        for (int X = 0; X < W; X++) {
+            double x = (X + 0.5) / factor - 0.5;
+            int xc = (int)floor(x);
+            double wt[64], s = 0;
+            int n = 0;
+            for (int k = xc - R + 1; k <= xc + R && n < 64; k++, n++) { wt[n] = lanczos3((x - k) * sc); s += wt[n]; }
+            for (int y = 0; y < in->h; y++) {
+                double acc = 0;
+                n = 0;
+                for (int k = xc - R + 1; k <= xc + R && n < 64; k++, n++) {
+                    int kk = k < 0 ? 0 : k >= in->w ? in->w - 1 : k;
+                    float v = f[(size_t)y * in->w + kk];
+                    acc += wt[n] * (v == v ? v : 0);
+                }
+                tmp[(size_t)y * W + X] = (float)(acc / s);
+            }
+        }
+        for (int Y = 0; Y < H; Y++) {
+            double y = (Y + 0.5) / factor - 0.5;
+            int yc = (int)floor(y);
+            double wt[64], s = 0;
+            int n = 0;
+            for (int k = yc - R + 1; k <= yc + R && n < 64; k++, n++) { wt[n] = lanczos3((y - k) * sc); s += wt[n]; }
+            for (int X = 0; X < W; X++) {
+                double acc = 0;
+                n = 0;
+                for (int k = yc - R + 1; k <= yc + R && n < 64; k++, n++) {
+                    int kk = k < 0 ? 0 : k >= in->h ? in->h - 1 : k;
+                    acc += wt[n] * tmp[(size_t)kk * W + X];
+                }
+                o[(size_t)Y * W + X] = (float)(acc / s);
+            }
+        }
+    }
+    free(tmp);
+    return out;
+}
+
+/* Drizzle: cada píxel del cuadro cae como una gota cuadrada (lado drop, en píxeles de entrada) sobre la
+ * grilla de salida, s veces más fina, en su lugar exacto según el alineado; cada píxel de salida recibe
+ * la parte de la gota que le cae encima. ox, oy: dónde empieza la ventana en el cuadro. */
+static void drizzle_add(const float *fr, const float *flum, int w, int h, int nch, double ox, double oy, int roi,
+                        double s, double drop, double wt, double *acc, double *wacc, double *hs)
+{
+    int R = (int)floor(roi * s + 0.5);
+    size_t np = (size_t)w * h, no = (size_t)R * R;
+    double half = drop * s / 2;
+    int xa = (int)floor(ox) - 1, xb = (int)ceil(ox + roi) + 1, ya = (int)floor(oy) - 1, yb = (int)ceil(oy + roi) + 1;
+    if (xa < 0) xa = 0;
+    if (ya < 0) ya = 0;
+    if (xb > w) xb = w;
+    if (yb > h) yb = h;
+    for (int y = ya; y < yb; y++)
+        for (int x = xa; x < xb; x++) {
+            size_t k = (size_t)y * w + x;
+            int ok = 1;
+            for (int c = 0; c < nch; c++) if (fr[c * np + k] != fr[c * np + k]) ok = 0;
+            if (!ok) continue;
+            /* El centro del píxel (x, y) es la posición (x − ox + 0,5) en bordes de la ventana. */
+            double ux = (x - ox + 0.5) * s, uy = (y - oy + 0.5) * s;
+            double x0 = ux - half, x1 = ux + half, y0 = uy - half, y1 = uy + half;
+            int I0 = (int)floor(x0), I1 = (int)ceil(x1), J0 = (int)floor(y0), J1 = (int)ceil(y1);
+            for (int J = J0; J < J1; J++) {
+                if (J < 0 || J >= R) continue;
+                double oyv = fmin(y1, J + 1) - fmax(y0, J);
+                if (oyv <= 0) continue;
+                for (int I = I0; I < I1; I++) {
+                    if (I < 0 || I >= R) continue;
+                    double oxv = fmin(x1, I + 1) - fmax(x0, I);
+                    if (oxv <= 0) continue;
+                    double a = wt * oxv * oyv;
+                    size_t q = (size_t)J * R + I;
+                    for (int c = 0; c < nch; c++) acc[c * no + q] += a * fr[c * np + k];
+                    wacc[q] += a;
+                    if (hs) { hs[q] += a * flum[k]; hs[no + q] += a; }
+                }
+            }
+        }
 }
 
 static int pow2_at_least(int v) { int p = 16; while (p < v) p <<= 1; return p; }
@@ -450,17 +595,21 @@ int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmIm
     int n = pg_video_frames(v), w = pg_video_width(v), h = pg_video_height(v), nch = pg_video_channels(v);
     roi = clamp_roi(roi, w, h);
     size_t no = (size_t)roi * roi;
+    double dz = p->drizzle > 1.01 ? p->drizzle : 1;
+    int R = dz > 1 ? (int)floor(roi * dz + 0.5) : roi;
+    size_t nout = (size_t)R * R;
     int nused = 0;
     for (int i = 0; i < n; i++)
         if (fi[i].flags & PG_F_USED) nused++;
     if (!nused) { snprintf(msg, msglen, _("no hay cuadros elegidos para apilar")); return -1; }
     float *fr = malloc(sizeof(float) * (size_t)w * h * nch), *win = malloc(sizeof(float) * no * nch);
     float *lum = malloc(sizeof(float) * no), *ref = calloc(no, sizeof(float));
-    double *acc = calloc(no * nch, sizeof(double)), *wacc = calloc(no, sizeof(double));
+    double *acc = calloc(nout * nch, sizeof(double)), *wacc = calloc(nout, sizeof(double));
     /* Dos medios apilados (cuadros alternados), en luminancia: su diferencia es el ruido del apilado. */
-    double *half = noise ? calloc(4 * no, sizeof(double)) : NULL;
-    if (!fr || !win || !lum || !ref || !acc || !wacc || (noise && !half)) {
-        free(half);
+    double *half = noise ? calloc(4 * nout, sizeof(double)) : NULL;
+    float *flum = dz > 1 && noise ? malloc(sizeof(float) * (size_t)w * h) : NULL;
+    if (!fr || !win || !lum || !ref || !acc || !wacc || (noise && !half) || (dz > 1 && noise && !flum)) {
+        free(half); free(flum);
         free(fr); free(win); free(lum); free(ref); free(acc); free(wacc);
         snprintf(msg, msglen, _("sin memoria"));
         return -1;
@@ -519,9 +668,16 @@ int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmIm
                 if (pk < 6) fi[i].flags |= PG_F_BADALIGN;
             }
         }
-        pg_crop(fr, w, h, nch, cx, cy, roi, win);
         double wt = p->weight ? fmax(fi[i].qn, 0.05) : 1.0;
         qsum += wt;
+        if (dz > 1) {
+            if (flum) pg_luminance(fr, w, h, nch, flum);
+            drizzle_add(fr, flum, w, h, nch, cx - roi / 2.0, cy - roi / 2.0, roi, dz, p->drop > 0 ? p->drop : 0.7, wt, acc,
+                        wacc, half ? half + (size_t)(k & 1) * 2 * nout : NULL);
+            continue;
+        }
+        if (p->interp == PG_INTERP_LANCZOS) pg_crop_lanczos(fr, w, h, nch, cx, cy, roi, win);
+        else pg_crop(fr, w, h, nch, cx, cy, roi, win);
         if (half) pg_luminance(win, roi, roi, nch, lum);
         double *hs = half ? half + (size_t)(k & 1) * 2 * no : NULL;
         for (size_t q = 0; q < no; q++) {
@@ -536,26 +692,29 @@ int pg_stack_noise(PgVideo *v, const PgParams *p, int roi, PgFrameInfo *fi, PmIm
     }
     if (cb && ret == 0) cb(total, total, _("Alineando y apilando"), cbd);
     if (ret == 0) {
-        PmImage *img = pm_image_new(roi, roi, nch);
+        PmImage *img = pm_image_new(R, R, nch);
         if (!img) { snprintf(msg, msglen, _("sin memoria")); ret = -1; }
         else {
+            /* Con drizzle, lo que recibió muy poco (menos de un 2 % del peso típico) queda vacío. */
+            double wmin = 0;
+            if (dz > 1) { double sw = 0; for (size_t q = 0; q < nout; q++) sw += wacc[q]; wmin = 0.02 * sw / nout; }
             for (int c = 0; c < nch; c++)
-                for (size_t q = 0; q < no; q++)
-                    pm_plane(img, c)[q] = wacc[q] > 0 ? (float)(acc[c * no + q] / wacc[q]) : NAN;
+                for (size_t q = 0; q < nout; q++)
+                    pm_plane(img, c)[q] = wacc[q] > wmin && wacc[q] > 0 ? (float)(acc[c * nout + q] / wacc[q]) : NAN;
             *out = img;
         }
         if (half && img) {
-            PmImage *nz = pm_image_new(roi, roi, 1);
+            PmImage *nz = pm_image_new(R, R, 1);
             if (nz) {
-                for (size_t q = 0; q < no; q++)
-                    nz->data[q] = half[no + q] > 0 && half[3 * no + q] > 0
-                                ? (float)(0.5 * (half[q] / half[no + q] - half[2 * no + q] / half[3 * no + q])) : 0;
+                for (size_t q = 0; q < nout; q++)
+                    nz->data[q] = half[nout + q] > 0 && half[3 * nout + q] > 0
+                                ? (float)(0.5 * (half[q] / half[nout + q] - half[2 * nout + q] / half[3 * nout + q])) : 0;
                 *noise = nz;
             }
         }
     }
     (void)qsum;
-    free(half);
+    free(half); free(flum);
     free(fr); free(win); free(lum); free(ref); free(acc); free(wacc);
     return ret;
 }

@@ -21,6 +21,8 @@ void settings_default(Settings *s)
     s->focal_mm = 1200;     /* refractor 80 mm f/15 */
     s->barlow = 1;
     s->aperture_mm = 80;
+    s->resample = 1;
+    s->hint_bold = 1;
     pg_params_default(&s->p);
     snprintf(s->observer, sizeof s->observer, "%s", g_get_real_name());
     if (!strcmp(s->observer, "Unknown")) s->observer[0] = 0;
@@ -86,6 +88,13 @@ void settings_load(Settings *s)
         q->keep_n = geti(k, "apilado", "keep_n", q->keep_n);
         q->min_q = getd(k, "apilado", "min_q", q->min_q);
         q->weight = geti(k, "apilado", "weight", q->weight);
+        q->interp = geti(k, "apilado", "interp", q->interp);
+        q->drizzle = getd(k, "apilado", "drizzle", q->drizzle);
+        q->drop = getd(k, "apilado", "drop", q->drop);
+        s->resample = getd(k, "apilado", "resample", s->resample);
+        s->hint_bold = geti(k, "realce", "hint_bold", s->hint_bold);
+        if (q->drizzle < 1 || q->drizzle > 3) q->drizzle = 1;
+        if (s->resample < 1 || s->resample > 3) s->resample = 1;
         if ((unsigned)q->quality >= PG_Q_COUNT) q->quality = PG_Q_LAPLACE;
         if ((unsigned)q->align >= PG_ALIGN_COUNT) q->align = PG_ALIGN_PHASE;
         if ((unsigned)q->ref >= PG_REF_COUNT) q->ref = PG_REF_BEST_N;
@@ -126,6 +135,11 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "apilado", "keep_n", q->keep_n);
     g_key_file_set_double(k, "apilado", "min_q", q->min_q);
     g_key_file_set_integer(k, "apilado", "weight", q->weight);
+    g_key_file_set_integer(k, "apilado", "interp", q->interp);
+    g_key_file_set_double(k, "apilado", "drizzle", q->drizzle);
+    g_key_file_set_double(k, "apilado", "drop", q->drop);
+    g_key_file_set_double(k, "apilado", "resample", s->resample);
+    g_key_file_set_integer(k, "realce", "hint_bold", s->hint_bold);
     gsize len;
     char *data = g_key_file_to_data(k, &len, NULL);
     g_file_set_contents(p, data, (gssize)len, NULL);

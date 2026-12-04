@@ -67,6 +67,10 @@ typedef struct {
     int    habit_n;
     char   habit_key[200];
     GtkWidget *habit_btn, *disp_label, *alt_spin;
+    int hint_bold;                 /* la pista «al límite» */
+    GtkWidget *bold_combo, *scheme_combo, *wl_first_spin, *wl_step_spin, *wl_size[PG_WL_LAYERS];
+    GtkWidget *interp_combo, *drizzle_combo, *resample_combo;
+    double upscale;                /* el resultado, cuántas veces más grande que el cuadro */
     int    show_raw;        /* D: ver el apilado sin realce */
     guint  final_id;
     PgCard card;            /* la ficha del resultado (dir vacío si todavía no se guardó) */
