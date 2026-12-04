@@ -270,6 +270,28 @@ void pg_crop_lanczos(const float *frame, int w, int h, int nch, double cx, doubl
     free(tmp);
 }
 
+double pg_stack_bits(const PmImage *stack, const PmImage *noise, int n, double *frame_bits)
+{
+    if (frame_bits) *frame_bits = -1;
+    if (!stack || !noise || noise->w != stack->w || noise->h != stack->h) return -1;
+    size_t np = (size_t)stack->w * stack->h;
+    float *L = malloc(sizeof(float) * np);
+    if (!L) return -1;
+    pg_luminance(stack->data, stack->w, stack->h, stack->nchan, L);
+    double mx = 0;
+    for (size_t i = 0; i < np; i++) if (L[i] == L[i] && L[i] > mx) mx = L[i];
+    double s = 0, ss = 0;
+    size_t k = 0;
+    for (size_t i = 0; i < np; i++)
+        if (L[i] == L[i] && L[i] > 0.25 * mx && noise->data[i] == noise->data[i]) { s += noise->data[i]; ss += (double)noise->data[i] * noise->data[i]; k++; }
+    free(L);
+    if (k < 20 || mx <= 0) return -1;
+    double sd = sqrt(fmax(ss / k - (s / k) * (s / k), 0));
+    if (sd <= 0) return -1;
+    if (frame_bits && n > 0) *frame_bits = log2(mx / (sd * sqrt((double)n)));
+    return log2(mx / sd);
+}
+
 PmImage *pg_resample(const PmImage *in, double factor)
 {
     if (factor <= 0) return NULL;

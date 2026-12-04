@@ -114,6 +114,13 @@ void pg_crop(const float *frame, int w, int h, int nch, double cx, double cy, in
 /* Lo mismo con Lanczos-3 (6×6 vecinos): el corrimiento de una fracción de píxel no suaviza el detalle fino
  * como el bilineal (que con medio píxel deja pasar solo el 71 % a un período de 4 px). */
 void pg_crop_lanczos(const float *frame, int w, int h, int nch, double cx, double cy, int roi, float *out);
+/* Rango dinámico útil del apilado, en bits: log2(lo más brillante del planeta / ruido del apilado), con el ruido
+ * del medio apilado (pg_stack_noise). El acumulador es de doble precisión y el FITS de 32 bits flotante: el
+ * promedio de N cuadros de 8 bits toma valores entre los niveles enteros (el ruido de cada cuadro hace de
+ * «dither») y el ruido baja √N. frame_bits (puede ser NULL): lo mismo para un cuadro solo (ruido × √n). −1 si no se
+ * puede medir. */
+double pg_stack_bits(const PmImage *stack, const PmImage *noise, int n, double *frame_bits);
+
 /* Una imagen ampliada (o reducida) factor veces con Lanczos-3; los NaN quedan como 0. */
 PmImage *pg_resample(const PmImage *in, double factor);
 

@@ -785,6 +785,37 @@ T += [
      'Para «Automático»: até onde vai o mais brilhante do planeta (linear). Muda com o planeta da ficha: Saturno 68 %, Júpiter 72 %, Vênus 95 %'),
 ]
 
+T += [
+    ('\nRango dinámico útil: %.1f bits (un cuadro solo, %.1f).',
+     '\nUseful dynamic range: %.1f bits (a single frame, %.1f).',
+     '\nPlage dynamique utile : %.1f bits (une image seule, %.1f).',
+     '\nFaixa dinâmica útil: %.1f bits (um quadro só, %.1f).'),
+    ('rango dinámico útil: %.1f bits (un cuadro solo, %.1f): guardar en FITS o TIFF de 16 bits para no perderlo\n',
+     'useful dynamic range: %.1f bits (a single frame, %.1f): save as FITS or 16-bit TIFF so as not to lose it\n',
+     'plage dynamique utile : %.1f bits (une image seule, %.1f) : enregistrer en FITS ou TIFF 16 bits pour ne pas la perdre\n',
+     'faixa dinâmica útil: %.1f bits (um quadro só, %.1f): salvar em FITS ou TIFF de 16 bits para não perdê-la\n'),
+    ('Radio (px):',
+     'Radius (px):',
+     'Rayon (px) :',
+     'Raio (px):'),
+    ('Cantidad:',
+     'Amount:',
+     'Quantité :',
+     'Quantidade:'),
+    ('Umbral (%):',
+     'Threshold (%):',
+     'Seuil (%) :',
+     'Limiar (%):'),
+    ('Máscara de desenfoque, como «Enfocar» de GIMP, después de las wavelets. 0 nada; 0,5 suave; 1 fuerte. El umbral deja quieto el ruido',
+     'Unsharp mask, like GIMP’s “Sharpen”, after the wavelets. 0 nothing; 0.5 gentle; 1 strong. The threshold leaves the noise alone',
+     'Masque flou, comme « Netteté » de GIMP, après les ondelettes. 0 rien ; 0,5 doux ; 1 fort. Le seuil laisse le bruit tranquille',
+     'Máscara de nitidez, como «Nitidez» do GIMP, depois das wavelets. 0 nada; 0,5 suave; 1 forte. O limiar deixa o ruído quieto'),
+    ('Enfocar al final',
+     'Final sharpening',
+     'Netteté finale',
+     'Nitidez final'),
+]
+
 
 def esc(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'

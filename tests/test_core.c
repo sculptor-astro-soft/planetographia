@@ -431,6 +431,32 @@ static void test_enhance(void)
     pg_enhance_from_text(&eb, tx);
     CHECK(eb.wl.type == PG_WL_LINEAR && fabs(eb.wl.first - 0.7) < 1e-9, "el esquema va en la receta («%.40s»)", tx);
     pm_image_free(a);
+    /* Enfocar al final: sube la nitidez y va en la receta. */
+    a = pm_image_copy(img);
+    pg_unsharp(a, 2, 1, 0, 1);
+    s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
+    CHECK(s1 > s0 * 1.3, "máscara de desenfoque sube la nitidez (%.1f → %.1f)", s0, s1);
+    pm_image_free(a);
+    et.usm_amount = 0.8;
+    pg_enhance_to_text(&et, tx, sizeof tx);
+    pg_enhance_default(&eb);
+    pg_enhance_from_text(&eb, tx);
+    CHECK(fabs(eb.usm_amount - 0.8) < 1e-9 && fabs(eb.usm_radius - 2) < 1e-9, "el enfoque va en la receta");
+    /* Bits útiles: planeta de 100 con ruido 0,1 → log2(1000) ≈ 10; un cuadro solo de 100 apilados, 3,3 bits menos. */
+    {
+        PmImage *pl = pm_image_new(64, 64, 1), *nzz = pm_image_new(64, 64, 1);
+        unsigned st = 7;
+        for (int i = 0; i < 64 * 64; i++) {
+            pl->data[i] = 100;
+            double u = 0;
+            for (int j = 0; j < 12; j++) { st = st * 1103515245u + 12345u; u += (st >> 8) / 16777216.0; }
+            nzz->data[i] = (float)(0.1 * (u - 6));
+        }
+        double fb, bb = pg_stack_bits(pl, nzz, 100, &fb);
+        CHECK(fabs(bb - log2(1000)) < 0.1 && fabs(bb - fb - log2(10)) < 0.01, "bits útiles %.2f (cuadro solo %.2f)", bb, fb);
+        pm_image_free(pl);
+        pm_image_free(nzz);
+    }
     /* Remuestreo Lanczos: una imagen pareja sigue pareja, y el tamaño se multiplica. */
     PmImage *r2 = pg_resample(img, 2);
     CHECK(r2 && r2->w == 2 * n && r2->h == 2 * n, "remuestrear ×2: %d px", r2 ? r2->w : 0);

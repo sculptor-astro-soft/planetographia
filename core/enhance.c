@@ -17,6 +17,7 @@ void pg_enhance_default(PgEnhance *e)
     e->wl.first = 1;
     e->wl.step = 1;
     e->wl_lum = 1;
+    e->usm_radius = 2;
     for (int c = 0; c < 3; c++) e->wb[c] = 1;
     e->saturation = 1;
     e->black = 0;
@@ -205,6 +206,43 @@ void pg_wavelets(PmImage *img, const PgWlScheme *sc, const double *gain, const d
     }
     free(L);
     free(L0);
+}
+
+/* Máscara de desenfoque (la de GIMP: radio, cantidad, umbral) sobre un plano. */
+static void usm_plane(float *c, int w, int h, double radius, double amount, double thr)
+{
+    size_t np = (size_t)w * h;
+    float *b = malloc(sizeof(float) * np), *tmp = malloc(sizeof(float) * np);
+    if (b && tmp) {
+        gauss_smooth(c, b, tmp, w, h, radius);
+        for (size_t i = 0; i < np; i++) {
+            double d = c[i] - b[i];
+            if (fabs(d) < thr) continue;
+            c[i] = (float)(c[i] + amount * d);
+        }
+    }
+    free(b); free(tmp);
+}
+
+void pg_unsharp(PmImage *img, double radius, double amount, double threshold, int lum_only)
+{
+    if (amount <= 0 || radius <= 0.1) return;
+    int w = img->w, h = img->h;
+    size_t np = (size_t)w * h;
+    if (img->nchan < 3 || !lum_only) {
+        for (int c = 0; c < img->nchan; c++) usm_plane(pm_plane(img, c), w, h, radius, amount, threshold);
+        return;
+    }
+    float *L = malloc(sizeof(float) * np), *L0 = malloc(sizeof(float) * np);
+    if (!L || !L0) { free(L); free(L0); return; }
+    pg_luminance(img->data, w, h, 3, L);
+    memcpy(L0, L, sizeof(float) * np);
+    usm_plane(L, w, h, radius, amount, threshold);
+    for (int c = 0; c < 3; c++) {
+        float *p = pm_plane(img, c);
+        for (size_t i = 0; i < np; i++) p[i] += L[i] - L0[i];
+    }
+    free(L); free(L0);
 }
 
 /* ------------------------------------------------------------------ color */
@@ -422,6 +460,7 @@ PmImage *pg_enhance_pre(const PmImage *stack, const PgEnhance *e)
     if (nc >= 3)
         for (int c = 0; c < 3; c++) pg_shift_channel(img, c, e->shift[c][0], e->shift[c][1]);
     pg_wavelets(img, &e->wl, e->gain, e->denoise, e->wl_lum);
+    pg_unsharp(img, e->usm_radius, e->usm_amount, e->usm_threshold, e->wl_lum);
     if (nc >= 3) {
         for (int c = 0; c < 3; c++) {
             float *p = pm_plane(img, c);
@@ -464,8 +503,12 @@ PmImage *pg_enhance_apply(const PmImage *stack, const PgEnhance *e)
 
 void pg_enhance_to_text(const PgEnhance *e, char *out, size_t n)
 {
-    char sch[48] = "";
+    char sch[96] = "";
     if (e->wl.type == PG_WL_LINEAR) snprintf(sch, sizeof sch, "wls=1,%g,%g;", e->wl.first, e->wl.step);
+    if (e->usm_amount > 0) {
+        size_t l = strlen(sch);
+        snprintf(sch + l, sizeof sch - l, "usm=%g,%g,%g;", e->usm_radius, e->usm_amount, e->usm_threshold);
+    }
     snprintf(out, n,
              "%swl=%g,%g,%g,%g,%g,%g;dn=%g,%g,%g,%g,%g,%g;lum=%d;shr=%.3f,%.3f;shb=%.3f,%.3f;wb=%.4f,%.4f,%.4f;sat=%g;"
              "black=%.4f;white=%.4f;gamma=%g;bright=%g;contrast=%g;rot=%g;fh=%d;fv=%d",
@@ -501,7 +544,8 @@ int pg_enhance_from_text(PgEnhance *e, const char *s)
         const char *v = eq + 1;
         double x[6];
         int n = nums(v, x, 6);
-        if (!strcmp(key, "wls") && n == 3) { e->wl.type = (int)x[0]; e->wl.first = x[1]; e->wl.step = x[2]; }
+        if (!strcmp(key, "usm") && n == 3) { e->usm_radius = x[0]; e->usm_amount = x[1]; e->usm_threshold = x[2]; }
+        else if (!strcmp(key, "wls") && n == 3) { e->wl.type = (int)x[0]; e->wl.first = x[1]; e->wl.step = x[2]; }
         else if (!strcmp(key, "wl")) for (int k = 0; k < n; k++) e->gain[k] = x[k];
         else if (!strcmp(key, "dn")) for (int k = 0; k < n; k++) e->denoise[k] = x[k];
         else if (!strcmp(key, "lum") && n) e->wl_lum = (int)x[0];

@@ -184,6 +184,23 @@ Ajustes, `--planet` o `--bright` en la línea de comandos): Saturno 68 % y Júpi
 usuario: su Saturno le quedó algo oscuro), Venus 95 %, Marte 80 %. El histograma marca con una línea punteada
 hasta dónde llega el planeta.
 
+### Enfocar al final
+
+Máscara de desenfoque como «Enfocar» de GIMP (radio σ, cantidad, umbral), después de las wavelets y sobre la
+luminancia si «Realzar solo el brillo» está marcado (`usm=radio,cantidad,umbral` en la receta). En Saturno, radio
+1,5–2 px y cantidad 0,6–1 sobre la pista al límite marca algo más la división y el borde de los anillos; el halo y
+el borde de «Cómo viene» la incluyen (el grano no).
+
+### Bits del apilado
+
+Ya se apila en un acumulador `double` y se guarda en FITS de 32 bits flotante (y TIFF de 16 bits): el promedio de
+cuadros de 8 bits toma valores entre los niveles enteros porque el ruido de cada cuadro hace de «dither», y el
+ruido baja con √N. Medido: Saturno (314 cuadros de 8 bits, máximo 124 ADU) da 9,2 bits útiles contra 5,1 de un
+cuadro solo; Júpiter v3, 9,5. El panel Apilado y la línea de comandos lo informan (`pg_stack_bits`: brillo máximo
+del planeta sobre el ruido del medio apilado). Lo que se pierde es al exportar en PNG de 8 bits; y en la captura,
+si la ganancia es tan baja que el ruido de un cuadro queda por debajo de ~0,5 ADU (sin dither, el promedio no
+recupera los niveles intermedios). Capturar en 12 o 16 bits (SER) ayuda cuando la cámara lo permite.
+
 ### Corrimiento, drizzle y remuestreo (4-dic-2026)
 
 Medido con el espectro de potencia (luminancia, ventana de Hann, en ciclos por píxel de la cámara), contra el

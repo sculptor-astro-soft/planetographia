@@ -289,7 +289,10 @@ static void refresh_labels(App *a)
         int n = snprintf(s, sizeof s, _("Entran %d cuadros (calidad ≥ %.2f)."), used, used ? qmin : 0);
         if (a->ref >= 0) n += snprintf(s + n, sizeof s - (size_t)n, _("\nReferencia: el cuadro %d."), a->ref + 1);
         if (a->result && a->have_card == 0 && used && pk > 0)
-            snprintf(s + n, sizeof s - (size_t)n, _("\nAlineado: pico/lóbulo medio %.0f (más de 8 es firme); %d dudosos."), pk / used, bad);
+            n += snprintf(s + n, sizeof s - (size_t)n, _("\nAlineado: pico/lóbulo medio %.0f (más de 8 es firme); %d dudosos."), pk / used, bad);
+        double fb, bits = a->result && a->noise ? pg_stack_bits(a->result, a->noise, used, &fb) : -1;
+        if (bits > 0 && fb > 0 && n < (int)sizeof s)
+            snprintf(s + n, sizeof s - (size_t)n, _("\nRango dinámico útil: %.1f bits (un cuadro solo, %.1f)."), bits, fb);
     } else s[0] = 0;
     gtk_label_set_text(GTK_LABEL(a->stack_label), s);
     /* Escala */
@@ -1040,6 +1043,9 @@ static void enh_from_ui(App *a)
     e->wl.type = gtk_combo_box_get_active(GTK_COMBO_BOX(a->scheme_combo)) == 1 ? PG_WL_LINEAR : PG_WL_DYADIC;
     e->wl.first = spin_get(a->wl_first_spin);
     e->wl.step = spin_get(a->wl_step_spin);
+    e->usm_radius = spin_get(a->usm_r_spin);
+    e->usm_amount = spin_get(a->usm_a_spin);
+    e->usm_threshold = spin_get(a->usm_t_spin) / 100;
     e->shift[0][0] = spin_get(a->sh_spin[0][0]);
     e->shift[0][1] = spin_get(a->sh_spin[0][1]);
     e->shift[2][0] = spin_get(a->sh_spin[1][0]);
@@ -1068,6 +1074,9 @@ static void enh_to_ui(App *a)
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->scheme_combo), e->wl.type == PG_WL_LINEAR);
     spin_set(a->wl_first_spin, e->wl.first);
     spin_set(a->wl_step_spin, e->wl.step);
+    spin_set(a->usm_r_spin, e->usm_radius);
+    spin_set(a->usm_a_spin, e->usm_amount);
+    spin_set(a->usm_t_spin, e->usm_threshold * 100);
     gtk_widget_set_sensitive(a->wl_first_spin, e->wl.type == PG_WL_LINEAR);
     gtk_widget_set_sensitive(a->wl_step_spin, e->wl.type == PG_WL_LINEAR);
     spin_set(a->sh_spin[0][0], e->shift[0][0]);
@@ -2519,6 +2528,13 @@ static void build_right(App *a)
     gtk_box_pack_start(GTK_BOX(hb), bt, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(cv), hb, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), frame_box(_("Niveles"), cv), FALSE, FALSE, 0);
+    t = gtk_table_new(3, 2, FALSE);
+    a->usm_r_spin = trow(t, 0, _("Radio (px):"), spin(0.3, 10, 0.1, 1));
+    a->usm_a_spin = trow(t, 1, _("Cantidad:"), spin(0, 5, 0.05, 2));
+    a->usm_t_spin = trow(t, 2, _("Umbral (%):"), spin(0, 10, 0.1, 1));
+    gtk_widget_set_tooltip_text(a->usm_a_spin, _("Máscara de desenfoque, como «Enfocar» de GIMP, después de las wavelets. "
+                                                 "0 nada; 0,5 suave; 1 fuerte. El umbral deja quieto el ruido"));
+    gtk_box_pack_start(GTK_BOX(v), frame_box(_("Enfocar al final"), t), FALSE, FALSE, 0);
     t = gtk_table_new(2, 2, FALSE);
     a->rot_spin = trow(t, 0, _("Girar (°):"), spin(-180, 180, 0.5, 1));
     hb = gtk_hbox_new(FALSE, 4);
@@ -2599,6 +2615,9 @@ static void build_right(App *a)
     for (int k = 0; k < PG_WL_LAYERS; k++) {
         CONNECT(a->wl_scale[k], "value-changed", on_enh_param);
         if (k == 0) {
+            CONNECT(a->usm_r_spin, "value-changed", on_enh_param);
+            CONNECT(a->usm_a_spin, "value-changed", on_enh_param);
+            CONNECT(a->usm_t_spin, "value-changed", on_enh_param);
             CONNECT(a->scheme_combo, "changed", on_scheme);
             CONNECT(a->wl_first_spin, "value-changed", on_scheme);
             CONNECT(a->wl_step_spin, "value-changed", on_scheme);

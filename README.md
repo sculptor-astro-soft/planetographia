@@ -66,6 +66,9 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
   cada color (rojo, naranja, amarillo, lima, verde, cian, azul, magenta), con cuánto cambia cada canal.
 - **Mi promedio** (U): cada ficha guardada con realce suma su receta al promedio de ese equipo (cámara + telescopio),
   que queda como segunda pista al lado de la física.
+- **Enfocar al final**: máscara de desenfoque como la de GIMP (radio, cantidad, umbral), después de las wavelets.
+- **Rango dinámico**: el apilado se guarda en 32 bits flotante; el panel dice cuántos bits útiles ganó (9 a 10 con
+  unos cientos de cuadros de 8 bits, contra 5 de un cuadro solo).
 - **Niveles automáticos por planeta**: lo más brillante del planeta llega al 68 % en Saturno, 72 % en Júpiter y
   95 % en Venus (lineal), como en un final hecho a mano; se cambia en Ajustes.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).

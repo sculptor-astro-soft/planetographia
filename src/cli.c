@@ -329,6 +329,10 @@ static int cmd_stack(int argc, char **argv, const char *path)
         free(fi);
         return 1;
     }
+    double fbits, bits = pg_stack_bits(res, noise, used, &fbits);
+    if (bits > 0)
+        fprintf(stderr, _("rango dinámico útil: %.1f bits (un cuadro solo, %.1f): guardar en FITS o TIFF de 16 bits para no perderlo\n"),
+                bits, fbits);
     double rs = resample_arg(argc, argv);
     if (rs > 0 && rs != 1) resample_pair(&res, &noise, rs);
     g_upscale = (p.drizzle > 1.01 ? p.drizzle : 1) * (rs > 0 ? rs : 1);

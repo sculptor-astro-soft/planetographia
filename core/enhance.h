@@ -35,6 +35,10 @@ typedef struct {
     double gain[PG_WL_LAYERS];     /* 0: la capa queda igual; 5: el detalle se multiplica por 6 */
     double denoise[PG_WL_LAYERS];  /* umbral de ruido en σ de la capa (0 sin quitar ruido) */
     int    wl_lum;                 /* 1: realzar solo la luminancia (no levanta el ruido de color) */
+    /* enfoque final: máscara de desenfoque como «Enfocar» de GIMP (después de las wavelets; respeta wl_lum) */
+    double usm_radius;             /* σ del desenfoque, px */
+    double usm_amount;             /* 0: nada; 0,5 suave; 1: el detalle de ese tamaño se duplica */
+    double usm_threshold;          /* diferencias menores que esto (fracción del blanco) no se tocan: no levanta ruido */
     /* color */
     double shift[3][2];            /* corrimiento de cada canal (x, y) en px; G suele quedar en 0 */
     double wb[3];                  /* ganancias de R, G y B */
@@ -63,6 +67,7 @@ PmImage *pg_enhance_pre(const PmImage *stack, const PgEnhance *e);
 /* Pasos sueltos (en el lugar). */
 void pg_wavelets(PmImage *img, const PgWlScheme *sc, const double *gain, const double *denoise, int lum_only);
 void pg_shift_channel(PmImage *img, int c, double dx, double dy);
+void pg_unsharp(PmImage *img, double radius, double amount, double threshold, int lum_only);
 /* Corrimiento de R y B respecto de G por correlación de fase (subpíxel) sobre el planeta. */
 int  pg_rgb_measure(const PmImage *img, double shift[3][2]);
 /* Balance de blancos automático: el planeta (lo que pasa la mitad del brillo) sale gris en promedio. */
