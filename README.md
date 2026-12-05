@@ -95,7 +95,7 @@ cd observatorium
 
 ```sh
 make            # el programa
-make test       # las pruebas del núcleo, sin GTK (lectores, debayer, calidad, correlación de fase, apilado, fichas)
+make test       # las pruebas del núcleo, sin GTK (lectores, debayer, calidad, alineado, apilado, superficie, realce, fichas)
 make asan       # las mismas con AddressSanitizer y UBSan
 make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
 ```
@@ -178,7 +178,13 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
 
 ## Créditos
 
-- Formato SER: especificación de Grischa Hahn y Heiko Wilkens (LUCAM-RECORDER, versión 3).
+- Formato SER: especificación de Grischa Hahn y Heiko Wilkens (LUCAM-RECORDER, versión 3). AVI: RIFF de Microsoft
+  con las extensiones OpenDML; YUV a RGB con los coeficientes de ITU-R BT.601.
+- Alineado por correlación de fase (Kuglin y Hines, 1975) y Lucas-Kanade (1981); interpolación Lanczos-3 (Duchon,
+  1979). El modo superficie sigue la idea de los puntos de alineado de AutoStakkert! (Emil Kraaikamp).
+- Wavelets *à trous* con B3-spline (Starck y Murtagh, *Astronomical Image and Data Analysis*); el esquema lineal,
+  como el de RegiStax (Cor Berrevoets). La pista usa la MTF de una abertura circular sin obstrucción.
+- Dispersión atmosférica con el índice del aire de Edlén (1966), corregido por presión y temperatura.
 - Núcleo FITS, estadística, estirado e imagen de Photometria (por Selenographia); FFT 2D de Photometria
   (`core/deconv.c`); lector JSON de Uranographia.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
@@ -186,7 +192,10 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   `tools/planeto_art.py` sobre las funciones de `uranographia/tools/splash_art.py` y compilado con
   `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`, `src/sculptor_icons.*` (la barra de 20 px), y
   `src/app_icon.*` con `src/app_icon_img.h` (el dibujo del medallón sin el anillo, `art/icon/`; se rehacen con
-  `make art`), que `make install` pone en el tema hicolor como `planetographia`.
+  `make art`), que `make install` pone en el tema hicolor como `planetographia`, y `src/about.*` (el «Acerca de» de
+  la suite).
+- El motor de apilado (`core/video`, `stack`, `surface`, `fft`, `enhance`) nace acá y lo copian tal cual las otras
+  apps de la suite que apilan videos.
 
 ## Autor
 
