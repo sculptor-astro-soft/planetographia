@@ -4,8 +4,10 @@
  * El apilado (stack.fits) no se toca: el realce es una receta (PgEnhance) que se aplica al
  * apilado cada vez, se guarda en la ficha y se puede rehacer. Orden de los pasos:
  *   1. alinear los canales R y B contra G (la dispersión de la atmósfera los separa);
- *   2. wavelets à trous (B3-spline, capas de 1, 2, 4, 8, 16 y 32 px): cada capa de detalle se
- *      multiplica por (1 + ganancia), después de quitarle el ruido (umbral suave en σ de la capa);
+ *   2. wavelets: 6 capas de detalle, cada una multiplicada por (1 + ganancia) después de quitarle el ruido
+ *      (umbral suave en σ de la capa). Dos esquemas: diádico (à trous B3-spline, capas de 1, 2, 4, 8, 16 y
+ *      32 px) o lineal como RegiStax (diferencias de gaussianas de σ = primera, primera + paso, …: por
+ *      omisión 1, 2, 3, 4, 5 y 6 px, todas donde está el detalle de un telescopio chico);
  *   3. balance de blancos (ganancias por canal) y saturación;
  *   4. niveles: negro, blanco, gamma, brillo y contraste;
  *   5. rotación y espejos.
@@ -18,11 +20,25 @@
 
 #define PG_WL_LAYERS 6
 
+enum { PG_WL_DYADIC = 0, PG_WL_LINEAR = 1 };
+typedef struct {
+    int    type;                   /* PG_WL_DYADIC o PG_WL_LINEAR */
+    double first, step;            /* lineal: σ de la primera capa y cuánto crece por capa (px) */
+} PgWlScheme;
+
+/* El tamaño (px) de la capa k, para mostrarlo: 1, 2, 4… en el diádico; el σ en el lineal. */
+double pg_wl_layer_size(const PgWlScheme *sc, int k);
+
 typedef struct {
     /* wavelets */
+    PgWlScheme wl;
     double gain[PG_WL_LAYERS];     /* 0: la capa queda igual; 5: el detalle se multiplica por 6 */
     double denoise[PG_WL_LAYERS];  /* umbral de ruido en σ de la capa (0 sin quitar ruido) */
     int    wl_lum;                 /* 1: realzar solo la luminancia (no levanta el ruido de color) */
+    /* enfoque final: máscara de desenfoque como «Enfocar» de GIMP (después de las wavelets; respeta wl_lum) */
+    double usm_radius;             /* σ del desenfoque, px */
+    double usm_amount;             /* 0: nada; 0,5 suave; 1: el detalle de ese tamaño se duplica */
+    double usm_threshold;          /* diferencias menores que esto (fracción del blanco) no se tocan: no levanta ruido */
     /* color */
     double shift[3][2];            /* corrimiento de cada canal (x, y) en px; G suele quedar en 0 */
     double wb[3];                  /* ganancias de R, G y B */
@@ -49,15 +65,20 @@ PmImage *pg_enhance_apply(const PmImage *stack, const PgEnhance *e);
 PmImage *pg_enhance_pre(const PmImage *stack, const PgEnhance *e);
 
 /* Pasos sueltos (en el lugar). */
-void pg_wavelets(PmImage *img, const double *gain, const double *denoise, int lum_only);
+void pg_wavelets(PmImage *img, const PgWlScheme *sc, const double *gain, const double *denoise, int lum_only);
 void pg_shift_channel(PmImage *img, int c, double dx, double dy);
+void pg_unsharp(PmImage *img, double radius, double amount, double threshold, int lum_only);
 /* Corrimiento de R y B respecto de G por correlación de fase (subpíxel) sobre el planeta. */
 int  pg_rgb_measure(const PmImage *img, double shift[3][2]);
 /* Balance de blancos automático: el planeta (lo que pasa la mitad del brillo) sale gris en promedio. */
 void pg_auto_wb(const PmImage *img, const double shift[3][2], double wb[3]);
-/* Negro y blanco automáticos: el fondo en 0 y el planeta (percentil 99.9) en 0,80, sin quemar los colores. Sobre la imagen
- * ya con wavelets y balance, normalizada. */
-void pg_auto_levels(const PmImage *norm, double *black, double *white);
+/* Negro y blanco automáticos: el fondo en 0 y lo más brillante del planeta (percentil 99.9) en target (0–1; 0: 0,80),
+ * lineal (gamma 1). Sobre la imagen ya con wavelets y balance, normalizada. */
+void pg_auto_levels(const PmImage *norm, double target, double *black, double *white);
+/* Hasta dónde llega lo más brillante del planeta en la imagen final, por planeta (clave en español). En los finales
+ * del usuario: Saturno 0,56, Júpiter 0,68, Venus 0,95; un Saturno a 0,80 se ve demasiado brillante y el del usuario,
+ * algo oscuro (según él): se usa el intermedio, Saturno 0,68, Júpiter 0,72. */
+double pg_planet_brightness(const char *planet);
 
 /* La pista para las wavelets.
  * Con el apilado y su ruido (la mitad de la diferencia entre los apilados de cuadros pares e impares,
@@ -90,6 +111,7 @@ typedef struct {
     double beyond[PG_WL_LAYERS];   /* fracción de la capa más allá del corte (solo ruido) */
     double mtf[PG_WL_LAYERS];      /* cuánto deja pasar el telescopio en esa escala (0–1) */
     double optics_gain[PG_WL_LAYERS]; /* el realce que devuelve lo que el telescopio atenuó, sin pasarse */
+    double usm_radius, usm_amount; /* enfocar al final sugerido (el usuario eligió 1,5 px y 1,2 al límite) */
 } PgWaveletHint;
 
 /* Cómo queda una receta: medidas para avisar antes de que la imagen se arruine. */
@@ -106,7 +128,11 @@ typedef struct {
 /* optics puede ser NULL: entonces la sugerencia usa topes de uso común. Con el telescopio, la capa que
  * queda más allá del corte no se realza (se le quita ruido) y las demás se realzan hasta devolver lo que
  * la difracción atenuó, sin pasarse (pasarse hace anillos alrededor de los bordes). */
-int  pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, PgWaveletHint *h);
+/* sc: el esquema de las capas (NULL: diádico). bold: 0 prudente; 1 al límite (como los finales afilados a mano
+ * hasta antes de ver artefactos: más grano permitido y la capa más fina con quitar ruido). */
+enum { PG_HINT_SAFE = 0, PG_HINT_BOLD = 1 };
+int  pg_wavelet_hint(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgWlScheme *sc, int bold,
+                     PgWaveletHint *h);
 void pg_enhance_check(const PmImage *stack, const PmImage *noise, const PgOptics *optics, const PgEnhance *e, PgCheck *c);
 
 /* Dispersión atmosférica: la atmósfera separa los colores en la vertical, más cuanto más bajo está el

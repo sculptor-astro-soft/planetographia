@@ -6,6 +6,7 @@
 #include <gtk/gtk.h>
 #include "../core/video.h"
 #include "../core/stack.h"
+#include "../core/surface.h"
 #include "../core/output.h"
 #include "../core/enhance.h"
 #include "settings.h"
@@ -50,6 +51,8 @@ typedef struct {
     Settings st;
     PgVideo *video;
     PgFrameInfo *fi;
+    PgSurface surf;                /* modo superficie: las celdas y los puntos de alineado */
+    GtkWidget *target_combo, *mode_combo, *ap_spin, *mono_check, *dust_check;
     int    nframes;
     int    analysed;        /* la primera pasada está hecha con los parámetros actuales */
     int    roi;             /* ventana usada en el análisis */
@@ -67,6 +70,12 @@ typedef struct {
     int    habit_n;
     char   habit_key[200];
     GtkWidget *habit_btn, *disp_label, *alt_spin;
+    int hint_bold;                 /* la pista «al límite» */
+    GtkWidget *bold_combo, *scheme_combo, *wl_first_spin, *wl_step_spin, *wl_size[PG_WL_LAYERS];
+    GtkWidget *interp_combo, *drizzle_combo, *resample_combo;
+    GtkWidget *target_spin;
+    GtkWidget *usm_r_spin, *usm_a_spin, *usm_t_spin;   /* enfocar al final (máscara de desenfoque) */        /* brillo del planeta para los niveles automáticos */
+    double upscale;                /* el resultado, cuántas veces más grande que el cuadro */
     int    show_raw;        /* D: ver el apilado sin realce */
     guint  final_id;
     PgCard card;            /* la ficha del resultado (dir vacío si todavía no se guardó) */

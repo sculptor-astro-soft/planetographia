@@ -21,6 +21,8 @@ void settings_default(Settings *s)
     s->focal_mm = 1200;     /* refractor 80 mm f/15 */
     s->barlow = 1;
     s->aperture_mm = 80;
+    s->resample = 1;
+    s->hint_bold = 1;
     pg_params_default(&s->p);
     snprintf(s->observer, sizeof s->observer, "%s", g_get_real_name());
     if (!strcmp(s->observer, "Unknown")) s->observer[0] = 0;
@@ -86,6 +88,15 @@ void settings_load(Settings *s)
         q->keep_n = geti(k, "apilado", "keep_n", q->keep_n);
         q->min_q = getd(k, "apilado", "min_q", q->min_q);
         q->weight = geti(k, "apilado", "weight", q->weight);
+        q->interp = geti(k, "apilado", "interp", q->interp);
+        q->drizzle = getd(k, "apilado", "drizzle", q->drizzle);
+        q->drop = getd(k, "apilado", "drop", q->drop);
+        s->resample = getd(k, "apilado", "resample", s->resample);
+        s->hint_bold = geti(k, "realce", "hint_bold", s->hint_bold);
+        char *tg = g_key_file_get_string(k, "apilado", "target", NULL);
+        if (tg) { snprintf(s->target, sizeof s->target, "%s", tg); g_free(tg); }
+        if (q->drizzle < 1 || q->drizzle > 3) q->drizzle = 1;
+        if (s->resample < 1 || s->resample > 3) s->resample = 1;
         if ((unsigned)q->quality >= PG_Q_COUNT) q->quality = PG_Q_LAPLACE;
         if ((unsigned)q->align >= PG_ALIGN_COUNT) q->align = PG_ALIGN_PHASE;
         if ((unsigned)q->ref >= PG_REF_COUNT) q->ref = PG_REF_BEST_N;
@@ -126,6 +137,12 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "apilado", "keep_n", q->keep_n);
     g_key_file_set_double(k, "apilado", "min_q", q->min_q);
     g_key_file_set_integer(k, "apilado", "weight", q->weight);
+    g_key_file_set_integer(k, "apilado", "interp", q->interp);
+    g_key_file_set_double(k, "apilado", "drizzle", q->drizzle);
+    g_key_file_set_double(k, "apilado", "drop", q->drop);
+    g_key_file_set_double(k, "apilado", "resample", s->resample);
+    g_key_file_set_integer(k, "realce", "hint_bold", s->hint_bold);
+    g_key_file_set_string(k, "apilado", "target", s->target);
     gsize len;
     char *data = g_key_file_to_data(k, &len, NULL);
     g_file_set_contents(p, data, (gssize)len, NULL);
@@ -173,4 +190,72 @@ const char *app_datadir(void)
     if (has_data("data")) { snprintf(dir, sizeof dir, "data"); return dir; }
     snprintf(dir, sizeof dir, "%s", DATADIR);
     return dir;
+}
+
+/* ---------- parámetros por objetivo ---------- */
+
+static GKeyFile *target_file(char *path, size_t n)
+{
+    char *dir = g_build_filename(g_get_user_config_dir(), "planetographia", NULL);
+    g_mkdir_with_parents(dir, 0755);
+    snprintf(path, n, "%s/objetivos.ini", dir);
+    g_free(dir);
+    GKeyFile *k = g_key_file_new();
+    g_key_file_load_from_file(k, path, G_KEY_FILE_NONE, NULL);
+    return k;
+}
+
+void settings_target_load(const char *target, PgParams *p)
+{
+    pg_params_for_target(target, p);
+    if (!target || !target[0]) return;
+    char path[1024], grp[80];
+    GKeyFile *k = target_file(path, sizeof path);
+    snprintf(grp, sizeof grp, "objetivo %s", target);
+    if (g_key_file_has_group(k, grp)) {
+        p->mode = geti(k, grp, "mode", p->mode);
+        p->ap_size = geti(k, grp, "ap", p->ap_size);
+        p->ap_min_bright = getd(k, grp, "min_bright", p->ap_min_bright);
+        p->mono = geti(k, grp, "mono", p->mono);
+        p->dust = geti(k, grp, "dust", p->dust);
+        p->by_count = geti(k, grp, "by_count", p->by_count);
+        p->keep_pct = getd(k, grp, "keep_pct", p->keep_pct);
+        p->keep_n = geti(k, grp, "keep_n", p->keep_n);
+        p->quality = (PgQuality)geti(k, grp, "quality", p->quality);
+        p->ref_n = geti(k, grp, "ref_n", p->ref_n);
+        p->interp = geti(k, grp, "interp", p->interp);
+        p->drizzle = getd(k, grp, "drizzle", p->drizzle);
+        p->weight = geti(k, grp, "weight", p->weight);
+        p->blur = getd(k, grp, "blur", p->blur);
+        if (p->drizzle < 1 || p->drizzle > 3) p->drizzle = 1;
+        if (p->quality < 0 || p->quality >= PG_Q_COUNT) p->quality = PG_Q_LAPLACE;
+    }
+    g_key_file_free(k);
+}
+
+void settings_target_save(const char *target, const PgParams *p)
+{
+    if (!target || !target[0]) return;
+    char path[1024], grp[80];
+    GKeyFile *k = target_file(path, sizeof path);
+    snprintf(grp, sizeof grp, "objetivo %s", target);
+    g_key_file_set_integer(k, grp, "mode", p->mode);
+    g_key_file_set_integer(k, grp, "ap", p->ap_size);
+    g_key_file_set_double(k, grp, "min_bright", p->ap_min_bright);
+    g_key_file_set_integer(k, grp, "mono", p->mono);
+    g_key_file_set_integer(k, grp, "dust", p->dust);
+    g_key_file_set_integer(k, grp, "by_count", p->by_count);
+    g_key_file_set_double(k, grp, "keep_pct", p->keep_pct);
+    g_key_file_set_integer(k, grp, "keep_n", p->keep_n);
+    g_key_file_set_integer(k, grp, "quality", p->quality);
+    g_key_file_set_integer(k, grp, "ref_n", p->ref_n);
+    g_key_file_set_integer(k, grp, "interp", p->interp);
+    g_key_file_set_double(k, grp, "drizzle", p->drizzle);
+    g_key_file_set_integer(k, grp, "weight", p->weight);
+    g_key_file_set_double(k, grp, "blur", p->blur);
+    gsize len;
+    char *data = g_key_file_to_data(k, &len, NULL);
+    if (data) g_file_set_contents(path, data, (gssize)len, NULL);
+    g_free(data);
+    g_key_file_free(k);
 }

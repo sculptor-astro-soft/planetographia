@@ -4,6 +4,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "../core/video.h"
 #include "../core/stack.h"
+#include "../core/surface.h"
 #include "../core/output.h"
 #include "../core/fits.h"
 #include "../core/load.h"
@@ -159,6 +160,40 @@ static void test_avi(const char *dir)
     pg_video_read(v, 2, fr, msg, sizeof msg);
     CHECK(fr[0] == 2 && fr[3 * w + 5] == 60 + 5 + 2, "AVI: fila de arriba primero (%.0f, %.0f)", fr[0], fr[3 * w + 5]);
     pg_video_close(v);
+
+    /* UYVY (YUV 4:2:2, como graba SharpCap por DirectShow), con el RIFF que declara solo 2 de 5 cuadros:
+     * los demás siguen pegados después, como en el video del Sol del usuario. */
+    snprintf(p, sizeof p, "%s/uyvy.avi", dir);
+    f = fopen(p, "wb");
+    w = 8; h = 4; n = 5;
+    frame = (unsigned)(w * 2 * h);
+    strf = 40;
+    strl = 4 + 8 + strh + 8 + strf; hdrl = 4 + 8 + avih + 8 + strl;
+    movi = 4 + 2 * (8 + frame);
+    fputs("RIFF", f); put32(f, 4 + 8 + hdrl + 8 + movi); fputs("AVI ", f);
+    fputs("LIST", f); put32(f, hdrl); fputs("hdrl", f);
+    fputs("avih", f); put32(f, avih); put32(f, 33333); for (int i = 0; i < 3; i++) put32(f, 0); put32(f, 0);
+    put32(f, 0); put32(f, 1); put32(f, 0); put32(f, (unsigned)w); put32(f, (unsigned)h); for (int i = 0; i < 4; i++) put32(f, 0);
+    fputs("LIST", f); put32(f, strl); fputs("strl", f);
+    fputs("strh", f); put32(f, strh); fputs("vids", f); fputs("UYVY", f); for (int i = 0; i < 12; i++) put32(f, 0);
+    fputs("strf", f); put32(f, strf); put32(f, 40); put32(f, (unsigned)w); put32(f, (unsigned)h); put16(f, 1); put16(f, 16);
+    fputs("UYVY", f); put32(f, frame); put32(f, 0); put32(f, 0); put32(f, 0); put32(f, 0);
+    fputs("LIST", f); put32(f, movi); fputs("movi", f);
+    for (int k = 0; k < n; k++) {
+        fputs("00dc", f); put32(f, frame);
+        for (int q = 0; q < w * h / 2; q++) { fputc(128, f); fputc(16 + 20 * k, f); fputc(128, f); fputc(16 + 20 * k, f); }
+    }
+    fclose(f);
+    v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir AVI UYVY: %s", msg);
+    if (!v) return;
+    CHECK(pg_video_frames(v) == 5 && pg_video_channels(v) == 3, "UYVY: %d cuadros (2 declarados + 3 pegados), %d canales",
+          pg_video_frames(v), pg_video_channels(v));
+    float rgb[3 * 32];
+    pg_video_read(v, 4, rgb, msg, sizeof msg);
+    CHECK(fabs(rgb[0] - 1.164 * 80) < 0.5 && fabs(rgb[32] - rgb[0]) < 0.01 && fabs(rgb[64] - rgb[0]) < 0.01,
+          "UYVY gris: Y=96 → %.1f %.1f %.1f", rgb[0], rgb[32], rgb[64]);
+    pg_video_close(v);
 }
 
 static void test_sequence(const char *dir)
@@ -310,6 +345,17 @@ static void test_pipeline(const char *dir)
         double e = rms_error(st, cx, cy, R);
         /* Un cuadro solo tiene ruido 6 y además está borroso; el apilado tiene que quedar bastante cerca del modelo nítido. */
         CHECK(e < 6.0, "error del apilado contra el modelo: %.2f", e);
+        PgParams pd = pr;
+        pd.drizzle = 2;
+        PmImage *sd = NULL;
+        pg_stack(v, &pd, roi, fi, &sd, NULL, NULL, msg, sizeof msg);
+        CHECK(sd && sd->w == 2 * roi, "drizzle ×2: %d px (ventana %d)", sd ? sd->w : 0, roi);
+        if (sd) {
+            double dcx, dcy, dma, dmi, dang;
+            pg_disc_measure(sd, &dcx, &dcy, &dma, &dmi, &dang);
+            CHECK(fabs(dma - 4 * R) < 5, "drizzle: el disco mide el doble (%.1f, 160)", dma);
+            pm_image_free(sd);
+        }
         PgParams pc = pr;
         pc.align = PG_ALIGN_CENTROID;
         PmImage *s2 = NULL;
@@ -387,16 +433,75 @@ static void test_enhance(void)
     CHECK(!pg_enhance_active(&e), "la receta por defecto no hace nada");
     PmImage *a = pm_image_copy(img);
     double g[6] = { 0 }, d[6] = { 0 };
-    pg_wavelets(a, g, d, 0);
+    pg_wavelets(a, NULL, g, d, 0);
     double md = 0;
     for (int i = 0; i < 3 * n * n; i++) md = fmax(md, fabs(a->data[i] - img->data[i]));
     CHECK(md < 1e-3, "wavelets en cero devuelven la imagen (%.2g)", md);
     /* Con ganancia, la capa 1 crece; la suma de las capas sigue reconstruyendo la imagen. */
     g[0] = 2;
-    pg_wavelets(a, g, d, 1);
+    pg_wavelets(a, NULL, g, d, 1);
     double s0 = pg_sharpness(img->data, n, PG_Q_LAPLACE, 0), s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
     CHECK(s1 > s0 * 2, "la capa 1 por 3 sube la nitidez (%.1f → %.1f)", s0, s1);
     pm_image_free(a);
+    /* Esquema lineal (como RegiStax): las capas reconstruyen la imagen y la primera realza. */
+    PgWlScheme lin = { PG_WL_LINEAR, 1, 1 };
+    a = pm_image_copy(img);
+    double gz[6] = { 1e-9, 0, 0, 0, 0, 0 };
+    pg_wavelets(a, &lin, gz, d, 0);
+    md = 0;
+    for (int i = 0; i < 3 * n * n; i++) md = fmax(md, fabs(a->data[i] - img->data[i]));
+    CHECK(md < 1e-3, "esquema lineal en cero devuelve la imagen (%.2g)", md);
+    pg_wavelets(a, &lin, g, d, 1);
+    s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
+    CHECK(s1 > s0 * 1.5, "lineal: la capa de σ 1 px sube la nitidez (%.1f → %.1f)", s0, s1);
+    CHECK(fabs(pg_wl_layer_size(&lin, 5) - 6) < 1e-9 && pg_wl_layer_size(NULL, 5) == 32, "tamaños de capa: lineal 6 px, diádico 32 px");
+    PgEnhance et;
+    pg_enhance_default(&et);
+    et.wl = lin;
+    et.wl.first = 0.7;
+    char tx[600];
+    pg_enhance_to_text(&et, tx, sizeof tx);
+    PgEnhance eb;
+    pg_enhance_default(&eb);
+    pg_enhance_from_text(&eb, tx);
+    CHECK(eb.wl.type == PG_WL_LINEAR && fabs(eb.wl.first - 0.7) < 1e-9, "el esquema va en la receta («%.40s»)", tx);
+    pm_image_free(a);
+    /* Enfocar al final: sube la nitidez y va en la receta. */
+    a = pm_image_copy(img);
+    pg_unsharp(a, 2, 1, 0, 1);
+    s1 = pg_sharpness(a->data, n, PG_Q_LAPLACE, 0);
+    CHECK(s1 > s0 * 1.3, "máscara de desenfoque sube la nitidez (%.1f → %.1f)", s0, s1);
+    pm_image_free(a);
+    et.usm_amount = 0.8;
+    pg_enhance_to_text(&et, tx, sizeof tx);
+    pg_enhance_default(&eb);
+    pg_enhance_from_text(&eb, tx);
+    CHECK(fabs(eb.usm_amount - 0.8) < 1e-9 && fabs(eb.usm_radius - 1.5) < 1e-9, "el enfoque va en la receta");
+    /* Bits útiles: planeta de 100 con ruido 0,1 → log2(1000) ≈ 10; un cuadro solo de 100 apilados, 3,3 bits menos. */
+    {
+        PmImage *pl = pm_image_new(64, 64, 1), *nzz = pm_image_new(64, 64, 1);
+        unsigned st = 7;
+        for (int i = 0; i < 64 * 64; i++) {
+            pl->data[i] = 100;
+            double u = 0;
+            for (int j = 0; j < 12; j++) { st = st * 1103515245u + 12345u; u += (st >> 8) / 16777216.0; }
+            nzz->data[i] = (float)(0.1 * (u - 6));
+        }
+        double fb, bb = pg_stack_bits(pl, nzz, 100, &fb);
+        CHECK(fabs(bb - log2(1000)) < 0.1 && fabs(bb - fb - log2(10)) < 0.01, "bits útiles %.2f (cuadro solo %.2f)", bb, fb);
+        pm_image_free(pl);
+        pm_image_free(nzz);
+    }
+    /* Remuestreo Lanczos: una imagen pareja sigue pareja, y el tamaño se multiplica. */
+    PmImage *r2 = pg_resample(img, 2);
+    CHECK(r2 && r2->w == 2 * n && r2->h == 2 * n, "remuestrear ×2: %d px", r2 ? r2->w : 0);
+    if (r2) {
+        double f0 = 0, f1 = 0;
+        for (int i = 0; i < n * n; i++) f0 += img->data[i];
+        for (int i = 0; i < 4 * n * n; i++) f1 += r2->data[i];
+        CHECK(fabs(f1 / 4 / f0 - 1) < 0.01, "remuestrear conserva el brillo (%.4f)", f1 / 4 / f0);
+        pm_image_free(r2);
+    }
     /* Canales corridos: R 1.3 px a la derecha, B 0.7 px arriba. */
     a = pm_image_copy(img);
     render(pm_plane(a, 0), n, n, 64 + 1.3, 64, 40, 1.2, 200, 10, 0);
@@ -417,9 +522,9 @@ static void test_enhance(void)
     PmImage *nz = pm_image_new(n, n, 1);
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.2 * grand());
     PgWaveletHint h1, h2;
-    pg_wavelet_hint(img, nz, NULL, &h1);
+    pg_wavelet_hint(img, nz, NULL, NULL, 0, &h1);
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(3 * grand());
-    pg_wavelet_hint(img, nz, NULL, &h2);
+    pg_wavelet_hint(img, nz, NULL, NULL, 0, &h2);
     CHECK(h1.gain[0] > 1 && h1.gain[5] == 0 && h1.gain[0] >= h1.gain[3], "pista con poco ruido: %.1f %.1f %.1f %.1f %.1f %.1f",
           h1.gain[0], h1.gain[1], h1.gain[2], h1.gain[3], h1.gain[4], h1.gain[5]);
     CHECK(h2.gain[0] < h1.gain[0], "con más ruido, menos realce en la capa 1 (%.1f contra %.1f)", h2.gain[0], h1.gain[0]);
@@ -435,7 +540,7 @@ static void test_enhance(void)
     PgOptics o = { 80, 1200, 1.45, 0.55 };
     PgWaveletHint h3;
     for (int i = 0; i < n * n; i++) nz->data[i] = (float)(0.05 * grand());
-    pg_wavelet_hint(img, nz, &o, &h3);
+    pg_wavelet_hint(img, nz, &o, NULL, 0, &h3);
     CHECK(fabs(h3.cutoff_px - 5.69) < 0.05 && fabs(h3.oversampling - 2.84) < 0.02, "corte %.2f px, sobremuestreo %.2f", h3.cutoff_px, h3.oversampling);
     CHECK(h3.beyond[0] > 0.9 && h3.gain[0] == 0 && h3.denoise[0] > 0, "capa 1 más allá del corte (%.2f): ganancia %.1f, ruido %.1f",
           h3.beyond[0], h3.gain[0], h3.denoise[0]);
@@ -479,6 +584,82 @@ static void test_habits(const char *dir)
     CHECK(n == 2 && fabs(avg.gain[0] - 4) < 1e-9, "ficha vuelta a guardar no cuenta dos veces (%d, %.1f)", n, avg.gain[0]);
 }
 
+
+/* Superficie: un campo con textura (granulación y una mancha) que el seeing deforma distinto en cada zona.
+ * Con puntos de alineado chicos el apilado sale más nítido que con uno solo para todo el campo. */
+static void test_surface(const char *dir)
+{
+    char p[512];
+    snprintf(p, sizeof p, "%s/sol.ser", dir);
+    int w = 384, h = 256, n = 60, W = 448, H = 320;
+    float *T = malloc(sizeof(float) * W * H), *fr = malloc(sizeof(float) * w * h);
+    for (int i = 0; i < W * H; i++) T[i] = 1000;
+    for (int b = 0; b < 900; b++) {
+        double bx = urand() * W, by = urand() * H, s2 = 2 + 3 * urand(), amp = 120 * (urand() - 0.5);
+        for (int y = (int)(by - 3 * s2); y <= by + 3 * s2; y++)
+            for (int x = (int)(bx - 3 * s2); x <= bx + 3 * s2; x++)
+                if (x >= 0 && y >= 0 && x < W && y < H) T[y * W + x] += (float)(amp * exp(-((x - bx) * (x - bx) + (y - by) * (y - by)) / (2 * s2 * s2)));
+    }
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            double r2 = (x - 260.0) * (x - 260.0) + (y - 150.0) * (y - 150.0);
+            T[y * W + x] *= (float)(1 - 0.7 * exp(-r2 / (2 * 12.0 * 12.0)));
+        }
+    PgSerWriter *s = pg_ser_create(p, w, h, PG_CFA_MONO, 16, "", "", "", NULL, 0);
+    for (int k = 0; k < n; k++) {
+        double gx = k ? 6 * (urand() - 0.5) * 2 : 0, gy = k ? 6 * (urand() - 0.5) * 2 : 0;
+        double ph = urand() * 6.283, amp = k ? 4.0 : 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double sx = 32 + x + gx + amp * sin(6.283 * x / 384.0 + ph), sy = 32 + y + gy + amp * cos(6.283 * y / 256.0 + ph);
+                int x0 = (int)floor(sx), y0 = (int)floor(sy);
+                double fx = sx - x0, fy = sy - y0;
+                const float *q = T + y0 * W + x0;
+                fr[y * w + x] = (float)((1 - fy) * ((1 - fx) * q[0] + fx * q[1]) + fy * ((1 - fx) * q[W] + fx * q[W + 1]) + 8 * grand());
+            }
+        pg_ser_add(s, fr, 2461000.5 + k / 30.0 / 86400.0);
+    }
+    pg_ser_finish(s);
+    char msg[256];
+    PgVideo *v = pg_video_open(p, msg, sizeof msg);
+    CHECK(v != NULL, "abrir el video de superficie: %s", msg);
+    if (!v) { free(T); free(fr); return; }
+    PgParams pr;
+    pg_params_default(&pr);
+    pg_params_for_target("Sol", &pr);
+    CHECK(pr.mode == PG_MODE_SURFACE && pr.mono && pr.ap_size == 200, "el Sol viene en superficie, solo brillo, puntos de 200 px");
+    pr.ap_size = 64;
+    PgFrameInfo *fi = calloc((size_t)n, sizeof *fi);
+    PgSurface sf;
+    int nt = pg_surface_analyze(v, &pr, fi, &sf, NULL, NULL, msg, sizeof msg);
+    CHECK(nt > 0 && sf.nc == 6 * 4, "superficie: %d celdas, %d puntos de alineado (%s)", nt, sf.nc, nt < 0 ? msg : "");
+    double emax = 0;
+    for (int k = 1; k < n; k++) emax = fmax(emax, fabs(fi[k].dx) + fabs(fi[k].dy));
+    CHECK(emax > 1 && emax < 22, "corrimiento global medido (hasta %.1f px)", emax);
+    PmImage *a = NULL, *nz = NULL, *b = NULL;
+    int r1 = pg_surface_stack(v, &pr, fi, &sf, &a, &nz, NULL, NULL, msg, sizeof msg);
+    pg_surface_free(&sf);
+    pr.ap_size = 248;   /* un solo punto: casi como alinear todo junto */
+    nt = pg_surface_analyze(v, &pr, fi, &sf, NULL, NULL, msg, sizeof msg);
+    int r2 = pg_surface_stack(v, &pr, fi, &sf, &b, NULL, NULL, NULL, msg, sizeof msg);
+    pg_surface_free(&sf);
+    CHECK(!r1 && !r2 && a && b && nz && a->nchan == 1, "apilado de superficie (%s)", msg);
+    if (a && b) {
+        int m = 120;
+        double sa = 0, sb = 0;
+        for (int y = 0; y < m; y++)
+            for (int x = 0; x < m; x++) {
+                const float *pa = a->data + (size_t)(y + 60) * a->w + x + 120, *pb = b->data + (size_t)(y + 60) * b->w + x + 120;
+                double la = 4 * pa[0] - pa[-1] - pa[1] - pa[-a->w] - pa[a->w], lb = 4 * pb[0] - pb[-1] - pb[1] - pb[-b->w] - pb[b->w];
+                sa += la * la; sb += lb * lb;
+            }
+        CHECK(sa > 0.95 * sb, "puntos de alineado chicos: no menos nítido que uno solo (%.3g contra %.3g)", sa, sb);
+    }
+    pm_image_free(a); pm_image_free(b); pm_image_free(nz);
+    free(fi); free(T); free(fr);
+    pg_video_close(v);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/pgtestXXXXXX";
@@ -492,6 +673,7 @@ int main(void)
     test_scale();
     test_enhance();
     test_pipeline(dir);
+    test_surface(dir);
     test_habits(dir);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     char cmd[600];
