@@ -2574,3 +2574,42 @@ msgstr "Iniciando…"
 #: src/splash.c:234
 msgid "Listo."
 msgstr "Pronto."
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr "Sobre %s"
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr "versão %s"
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr "Desenvolvimento"
+
+#: src/about.c
+msgid "Código fuente"
+msgstr "Código-fonte"
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr "Apoie o desenvolvimento"
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr "É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for útil para você, pode apoiar o desenvolvimento com uma contribuição voluntária."
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr "Contribuir com PayPal"
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr "Os programas de %s"
+
+#: src/about.c
+msgid "Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado, wavelets y fichas de los resultados.\n\nNúcleo FITS y FFT de Photometria."
+msgstr "Empilhamento de vídeos planetários: qualidade de cada quadro, descarte dos ruins, alinhamento, empilhamento, wavelets e fichas dos resultados.\n\nNúcleo FITS e FFT do Photometria."

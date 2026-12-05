@@ -2,29 +2,24 @@
 
 *Planetary video stacking, wavelet sharpening and colour processing*
 
-**Planetographia** (Sculptor Planetographia, de la suite Sculptor Observatorium) es la app de imagen planetaria de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft)
-para el escritorio Unix: lee un video de miles de cuadros, mide la nitidez de cada uno, descarta los malos, alinea
-y apila los mejores, y guarda cada resultado en una ficha por noche, planeta, instrumento y etiquetas.
+**Planetographia** es la app de imagen planetaria para el escritorio (Linux y otros Unix): lee un video de miles de
+cuadros, mide la nitidez de cada uno, descarta los malos, alinea y apila los mejores, y guarda cada resultado en una
+ficha por noche, planeta, instrumento y etiquetas. También apila el Sol y la Luna, con puntos de alineado.
 
-Es parte de la familia de escritorio, junto con
-[Uranographia](https://github.com/sculptor-astro-soft/uranographia) (mapas estelares),
-[Photometria](https://github.com/sculptor-astro-soft/photometria) (procesamiento y fotometría),
-[Astrographia](https://github.com/sculptor-astro-soft/astrographia) (astrometría),
-[Heliographia](https://github.com/sculptor-astro-soft/heliographia) (manchas solares),
-[Selenographia](https://github.com/sculptor-astro-soft/selenographia) (la Luna),
-[Ephemerides](https://github.com/sculptor-astro-soft/ephemerides) y
-[Mechanica](https://github.com/sculptor-astro-soft/mechanica). Es la hermana de escritorio de Planetary Stacker
-(Android). Está pensada para aficionados y para estudiantes de liceo y de los primeros años de facultad.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Es la hermana de escritorio de Planetary Stacker (Android). Está pensada
+para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con GTK2 y Cairo,
+sin otras dependencias. **El video nunca se carga entero en memoria**: anda en una PC con 4 GB.
 
-Está escrita en C con GTK2 y Cairo, sin otras dependencias. Compila en Slackware 15.0 (también de 32 bits) y en
-cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria**: anda en una PC con 4 GB.
+**Página oficial:** [sculptor-astro.net/escritorio/planetographia.html](https://sculptor-astro.net/escritorio/planetographia.html)
 
 ![Planetographia 0.1: un Júpiter sintético de 600 cuadros, apilado con el 25 % mejor](docs/captura.png)
 
 ## Qué hace (versión 0.1, en desarrollo)
 
 - **Entrada**: videos **SER** (mono, Bayer o RGB, 8 a 16 bits, también de más de 4 GB, con los tiempos de cada
-  cuadro), **AVI sin comprimir (RGB, gris o YUV: UYVY, YUY2, I420; también los que siguen grabando pasado el RIFF)** (8 bits gris, 16 bits gris, 24 o 32 bits color, también OpenDML de más de 1 GB)
+  cuadro), **AVI sin comprimir** (8 bits gris, 16 bits gris, 24 o 32 bits color, YUV UYVY, YUY2, I420 o YV12;
+  también OpenDML de más de 1 GB y los que siguen grabando cuadros pasado el final del RIFF)
   y **secuencias** de BMP, PNG, TIFF, JPG o FITS (una imagen numerada abre toda la secuencia; también una lista
   `.txt`). El orden de bytes de los SER de 16 bits se decide mirando los datos, porque muchos programas de
   captura graban mal ese campo.
@@ -66,8 +61,9 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
   están más allá del corte (solo hay ruido) y no pasa lo que la difracción atenuó (pasarse hace anillos). Un punto
   verde, amarillo o rojo por capa y avisos de grano, borde brillante, halo y quemado.
 - **Color**: alinear R y B contra G (automático), con la **dispersión atmosférica** medida en ″ y la altura del
-  planeta que le corresponde; **ajuste visual** (C) con una grilla 3 × 3 como la de MaxIm DL: la actual al centro y alrededor una variante hacia
-  cada color (rojo, naranja, amarillo, lima, verde, cian, azul, magenta), con cuánto cambia cada canal.
+  planeta que le corresponde; **ajuste visual** (C) con una grilla 3 × 3 como la de MaxIm DL: la actual al centro y
+  alrededor una variante hacia cada color (rojo, naranja, amarillo, lima, verde, cian, azul, magenta), con cuánto
+  cambia cada canal.
 - **Mi promedio** (U): cada ficha guardada con realce suma su receta al promedio de ese equipo (cámara + telescopio),
   que queda como segunda pista al lado de la física.
 - **Enfocar al final**: máscara de desenfoque como la de GIMP (radio, cantidad, umbral), después de las wavelets.
@@ -78,10 +74,69 @@ cualquier Linux o BSD con GTK 2.24. **El video nunca se carga entero en memoria*
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
-Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado (0.2), deconvolución y estabilidad de la toma,
-`ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium.
+Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado también en planetas grandes, deconvolución y
+estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium. El motor
+de apilado lo usan también Heliographia (manchas solares) y, más adelante, Selenographia.
 
-## Línea de comandos
+## Instalar
+
+### Con la suite
+
+Planetographia se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh planetographia          # solo Planetographia; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK (lectores, debayer, calidad, correlación de fase, apilado, fichas)
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
+No usa la red. Para abrir videos comprimidos (celular, MJPEG, H.264) hará falta `ffmpeg` (versión 0.4).
+
+`tests/mkvideo SALIDA.ser [cuadros]` (se compila con `make tests/mkvideo`) genera un video SER de prueba: un
+Júpiter sintético con bandas y la Gran Mancha Roja, movido y borroneado por el seeing, con ruido, grabado como
+Bayer RGGB de 8 bits.
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+git clone https://github.com/sculptor-astro-soft/planetographia.git
+cd planetographia
+make
+make test
+sudo make install          # o ./planetographia sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+## Uso
+
+### Línea de comandos
 
 Todo lo que se hace en lote también funciona sin ventana (y sin DISPLAY):
 
@@ -94,16 +149,18 @@ planetographia --cards                     # las fichas guardadas
 planetographia --stack Sat_*.bmp --keep 25 --auto --hint --tiff saturno.tif   # con la pista de las wavelets
 planetographia --stack Jup_*.bmp --keep 50 --pixel 2.2 --auto --bold --png jupiter.png   # pista al límite
 planetographia --stack sol/*.bmp --target Sol -o sol.fits --noise sol_ruido.fits      # Sol: superficie con puntos
+planetographia --stack sol.avi --target Sol --ap 160 --keep 40 -o sol.fits          # otro tamaño de punto
 planetographia --enhance jupiter.fits --resample 2 --recipe "wls=1,1,1;wl=3,2,1,0.5,0,0" --png j.png
 planetographia Jup_031500.ser              # abre la ventana con el video
 ```
 
 `--data DIR` usa otra carpeta de fichas. `planetographia --help` lista todo.
 
-## Datos
+## Datos y archivos
 
 ```
 ~/.config/planetographia/desktop.ini       preferencias, equipo y últimos parámetros de apilado
+~/.config/planetographia/objetivos.ini     los últimos parámetros con cada objetivo (Júpiter, Sol, Luna…)
 ~/.local/share/planetographia/stacks/
   20261215-031500-jupiter/
     card.json      la ficha: planeta, fecha, instrumento, cámara, filtro, etiquetas, notas, de dónde salió y cómo
@@ -117,50 +174,7 @@ planetographia Jup_031500.ser              # abre la ventana con el video
 Sin base de datos: la lista de fichas se arma recorriendo las carpetas. El video no se copia; la ficha guarda su
 ruta.
 
-## Compilar
-
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK (lectores, debayer, calidad, correlación de fase, apilado, fichas)
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
-```
-
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/` (paquete `sculptor-planetographia`).
-
-`tests/mkvideo SALIDA.ser [cuadros]` (se compila con `make tests/mkvideo`) genera un video SER de prueba: un
-Júpiter sintético con bandas y la Gran Mancha Roja, movido y borroneado por el seeing, con ruido, grabado como
-Bayer RGGB de 8 bits.
-
-### Debian y Ubuntu
-
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
-compila las traducciones:
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
-git clone https://github.com/sculptor-astro-soft/planetographia.git
-cd planetographia
-make
-make test
-sudo make install          # o ./planetographia sin instalar
-```
-
-No usa la red: no hace falta `curl`. Para abrir videos comprimidos (celular, MJPEG, H.264) hará falta `ffmpeg`
-(versión 0.4).
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Créditos
 
@@ -174,6 +188,12 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
   `src/app_icon.*` con `src/app_icon_img.h` (el dibujo del medallón sin el anillo, `art/icon/`; se rehacen con
   `make art`), que `make install` pone en el tema hicolor como `planetographia`.
 
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
 ## Licencia
 
-GNU General Public License, versión 3 o posterior. © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
