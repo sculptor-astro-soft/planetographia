@@ -75,8 +75,7 @@ sin otras dependencias. **El video nunca se carga entero en memoria**: anda en u
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado también en planetas grandes, deconvolución y
-estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium. El motor
-de apilado lo usan también Heliographia (manchas solares) y, más adelante, Selenographia.
+estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el star test van en Telescopium.
 
 ## Instalar
 
