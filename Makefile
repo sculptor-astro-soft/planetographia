@@ -102,11 +102,17 @@ install: $(APP) $(MO)
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/planetographia/
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
+# Borra lo que puso «make install» (no los datos del usuario: para eso, ./uninstall.sh).
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/planetographia.desktop
 	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/planetographia.mo; done
+	for s in 16 22 24 32 48 64 128 256; do rm -f $(SHARE)/icons/hicolor/$${s}x$${s}/apps/planetographia.png; done
+	rm -f $(SHARE)/icons/hicolor/scalable/apps/planetographia.svg
 	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/planetographia
+	if [ -z "$(DESTDIR)" ] && [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; then \
+	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 
 clean:
 	rm -rf locale

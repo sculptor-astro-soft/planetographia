@@ -7,7 +7,7 @@ cuadros, mide la nitidez de cada uno, descarta los malos, alinea y apila los mej
 ficha por noche, planeta, instrumento y etiquetas. También apila el Sol y la Luna, con puntos de alineado.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
-Soft, que reúne los programas de escritorio. Es la hermana de escritorio de Planetary Stacker (Android). Está pensada
+Soft, que reúne los programas de escritorio. Tiene versión para Android: Planetary Stacker. Está pensada
 para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con GTK2 y Cairo,
 sin otras dependencias. **El video nunca se carga entero en memoria**: anda en una PC con 4 GB.
 
@@ -132,6 +132,26 @@ msgfmt --version                      # viene con gettext
 ```
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+### Desinstalar
+
+```sh
+./uninstall.sh                                    # desde el código fuente
+sh /usr/local/share/planetographia/uninstall.sh   # sin el código: «make install» lo deja ahí
+```
+
+Borra el programa, sus traducciones, el ícono y la entrada del menú (busca solo dónde quedó instalado; si es una
+carpeta del sistema, pide la contraseña con `sudo` solo para esa parte). Después muestra los datos del usuario,
+con cuántas fichas hay y cuánto ocupan, y **pregunta si borrarlos también**; por omisión los deja.
+
+```sh
+./uninstall.sh --prefix /usr     # si se instaló con otro PREFIX
+./uninstall.sh --keep-data       # sin preguntar, deja los datos
+./uninstall.sh --purge           # sin preguntar, borra también los datos
+```
+
+Nunca toca los videos (las fichas no los copian) ni `~/.config/sculptor-astro-soft`, que comparten las otras apps
+de la suite. `make uninstall` borra solo el programa, como lo puso `make install` (también con `DESTDIR`).
 
 ## Uso
 
