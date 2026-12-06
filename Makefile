@@ -97,6 +97,7 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/planetographia-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/planetographia.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/planetographia.svg $(SHARE)/icons/hicolor/scalable/apps/
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 # si ya hay una caché de íconos en este PREFIX, se rehace: con una caché vieja el menú no ve el ícono nuevo
 	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
@@ -104,15 +105,10 @@ install: $(APP) $(MO)
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/planetographia/
 	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
-# Borra lo que puso «make install» (no los datos del usuario: para eso, ./uninstall.sh).
+# Lo instalado, sin preguntar y sin tocar los archivos del usuario (para eso, ./uninstall.sh).
+# Con un PREFIX en la carpeta personal, deja la carpeta de datos si también tiene archivos del usuario.
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/planetographia.desktop
-	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/planetographia.mo; done
-	for s in 16 22 24 32 48 64 128 256; do rm -f $(SHARE)/icons/hicolor/$${s}x$${s}/apps/planetographia.png; done
-	rm -f $(SHARE)/icons/hicolor/scalable/apps/planetographia.svg
-	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/planetographia
-	if [ -z "$(DESTDIR)" ] && [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; then \
-	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
 clean:
 	rm -rf locale

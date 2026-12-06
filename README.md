@@ -136,22 +136,21 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 ### Desinstalar
 
 ```sh
-./uninstall.sh                                    # desde el código fuente
-sh /usr/local/share/planetographia/uninstall.sh   # sin el código: «make install» lo deja ahí
+./uninstall.sh                                   # desde el código fuente
+/usr/local/share/planetographia/uninstall.sh # sin el código: make install deja una copia
 ```
 
-Borra el programa, sus traducciones, el ícono y la entrada del menú (busca solo dónde quedó instalado; si es una
-carpeta del sistema, pide la contraseña con `sudo` solo para esa parte). Después muestra los datos del usuario,
-con cuántas fichas hay y cuánto ocupan, y **pregunta si borrarlos también**; por omisión los deja.
+Borra **solo Planetographia**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos de Planetographia** (`~/.local/share/planetographia`, `~/.config/planetographia`,
+`~/.cache/planetographia`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
+usuario que lo llamó.
 
-```sh
-./uninstall.sh --prefix /usr     # si se instaló con otro PREFIX
-./uninstall.sh --keep-data       # sin preguntar, deja los datos
-./uninstall.sh --purge           # sin preguntar, borra también los datos
-```
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
 
-Nunca toca los videos (las fichas no los copian) ni `~/.config/sculptor-astro-soft`, que comparten las otras apps
-de la suite. `make uninstall` borra solo el programa, como lo puso `make install` (también con `DESTDIR`).
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 
