@@ -5,6 +5,7 @@
 #   make test       pruebas del núcleo (no necesitan GTK)
 #   make asan       pruebas con AddressSanitizer y UBSan
 #   make install    PREFIX=/usr/local, DESTDIR para paquetes
+#   make windows    el programa para Windows 7 en adelante, desde Linux (ver más abajo)
 
 PREFIX    ?= /usr/local
 DATADIR   ?= $(PREFIX)/share/planetographia
@@ -41,6 +42,8 @@ APP  = planetographia
 # fft de Photometria (core/deconv.c), json de Uranographia; video, stack y output son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o core/json.o \
        core/fft.o core/video.o core/stack.o core/surface.o core/enhance.o core/habits.o core/output.o
+CORE += core/sas_compat.o
+
 SRC  = src/imgio.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o \
        src/pg_icons.o src/i18n.o src/app.o
 
@@ -110,8 +113,58 @@ install: $(APP) $(MO)
 uninstall:
 	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
+# ---------------------------------------------------------------- Windows
+# Desde Linux, con MinGW-w64 y la pila de GTK2 para Windows 7 que arma observatorium/windows/build-deps.sh:
+#   make windows WINROOT=…/observatorium/windows/build/i686/root
+# Deja en build-win/ planetographia.exe, las pruebas (build-win/tests/) y las traducciones. El zip con todo lo
+# que hace falta para abrirlo (DLL, tema, fuentes) lo arma observatorium/windows/make-app.sh.
+# core/sas_compat.h entra en todos los archivos con -include: lo de Windows no ensucia el código común.
+# -Wno-format: GCC revisa los formatos con las reglas de msvcrt (sin %zu), pero GLib y libintl usan su propio
+# printf, que sí los entiende; los formatos ya los revisa la compilación de Linux.
+WINHOST ?= i686-w64-mingw32
+WINROOT ?=
+WB      := build-win
+WPKG     = PKG_CONFIG_LIBDIR=$(WINROOT)/lib/pkgconfig PKG_CONFIG_PATH= PKG_CONFIG_SYSROOT_DIR= pkg-config
+WCC      = $(WINHOST)-gcc
+WCFLAGS  = -O2 -g -fno-omit-frame-pointer -std=gnu99 -D_FILE_OFFSET_BITS=64 -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 \
+           -D__USE_MINGW_ANSI_STDIO=1 -mms-bitfields $(if $(filter i686%,$(WINHOST)),-march=i686 -msse2 -mfpmath=sse) \
+           -Wall -Wextra -Wno-unused-parameter -Wno-format -DGETTEXT_PACKAGE='"planetographia"' -DLOCALEDIR='"share/locale"' \
+           -Icore/winstub -I$(WINROOT)/include -include core/sas_compat.h
+WLIBS    = -L$(WINROOT)/lib -lintl -lz -lgdi32 -lshell32 -lm
+WCORE    = $(CORE:%.o=$(WB)/%.o)
+WSRC     = $(SRC:%.o=$(WB)/%.o) $(WB)/src/planetographia-rc.o
+
+windows:
+	@[ -n "$(WINROOT)" ] && [ -f "$(WINROOT)/lib/pkgconfig/gtk+-2.0.pc" ] || { echo "Falta WINROOT: la pila de \
+	observatorium/windows (sh windows/build-deps.sh), por ejemplo WINROOT=…/windows/build/i686/root"; exit 1; }
+	@command -v $(WCC) >/dev/null || { echo "Falta $(WCC) (Debian/Ubuntu: apt install gcc-mingw-w64-i686)"; exit 1; }
+	$(MAKE) $(WB)/$(APP).exe $(WB)/tests/test_core.exe $(LINGUAS:%=$(WB)/locale/%/LC_MESSAGES/planetographia.mo)
+
+$(WB)/$(APP).exe: $(WCORE) $(WSRC)
+	$(WCC) -mwindows -static-libgcc -o $@ $^ $$($(WPKG) --libs gtk+-2.0) $(WLIBS)
+
+$(WB)/tests/test_core.exe: tests/test_core.c $(WCORE)
+	@mkdir -p $(dir $@)
+	$(WCC) $(WCFLAGS) -static-libgcc -o $@ $^ $(WLIBS)
+
+$(WB)/core/%.o: core/%.c core/*.h
+	@mkdir -p $(dir $@)
+	$(WCC) $(WCFLAGS) -c -o $@ $<
+
+$(WB)/src/%.o: src/%.c src/*.h core/*.h
+	@mkdir -p $(dir $@)
+	$(WCC) $(WCFLAGS) -Wno-deprecated-declarations $$($(WPKG) --cflags gtk+-2.0) -c -o $@ $<
+
+$(WB)/src/planetographia-rc.o: src/planetographia.rc art/icon/planetographia.ico
+	@mkdir -p $(dir $@)
+	$(WINHOST)-windres -I. -o $@ $<
+
+$(WB)/locale/%/LC_MESSAGES/planetographia.mo: po/%.po
+	@mkdir -p $(dir $@)
+	msgfmt -c -o $@ $<
+
 clean:
-	rm -rf locale
+	rm -rf locale $(WB)
 	rm -f $(APP) core/*.o src/*.o tests/test_core tests/test_core_asan tests/mkvideo
 
 # Redibuja el medallón (tools/planeto_art.py), art/icon, src/app_icon_img.h y src/splash_img.h
@@ -122,4 +175,4 @@ art:
 	python3 tools/png2c.py art/splash/planetographia-168.png src/splash_img.h
 	python3 tools/app_icon.py art/splash/planetographia.svg planetographia art/icon && mv art/icon/app_icon_img.h src/
 
-.PHONY: art all test asan install uninstall clean pot update-po
+.PHONY: art all test asan install uninstall clean pot update-po windows

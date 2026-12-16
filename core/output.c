@@ -18,6 +18,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 const char *PG_PLANETS[] = { N_("Júpiter"), N_("Saturno"), N_("Marte"), N_("Venus"), N_("Mercurio"), N_("Urano"),
                              N_("Neptuno"), N_("Luna"), N_("Sol"), N_("Otro"), NULL };
@@ -32,9 +33,8 @@ const char *pg_data_dir(void)
     if (data_dir[0]) return data_dir;
     const char *e = getenv("PLANETOGRAPHIA_DATA");
     if (e && e[0]) { snprintf(data_dir, sizeof data_dir, "%s", e); return data_dir; }
-    const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
-    if (x && x[0]) snprintf(data_dir, sizeof data_dir, "%s/planetographia", x);
-    else snprintf(data_dir, sizeof data_dir, "%s/.local/share/planetographia", home ? home : "/tmp");
+    char base[700];
+    snprintf(data_dir, sizeof data_dir, "%s/planetographia", sas_user_data_dir(base, sizeof base));
     return data_dir;
 }
 
@@ -173,7 +173,7 @@ int pg_card_load(const char *dir, PgCard *c, char *msg, size_t msglen)
 {
     pg_card_init(c);
     snprintf(c->dir, sizeof c->dir, "%s", dir);
-    const char *b = strrchr(dir, '/');
+    const char *b = sas_last_sep(dir);
     snprintf(c->id, sizeof c->id, "%s", b ? b + 1 : dir);
     char p[1200];
     pg_card_path(c, "card.json", p, sizeof p);
@@ -345,7 +345,7 @@ int pg_write_fits(const char *path, const PmImage *img, const PgCard *c, char *m
         pm_header_set_int(cp->hdr, "NCOMBINE", c->frames_used, "frames stacked");
         if (c->scale > 0) pm_header_set_double(cp->hdr, "PIXSCALE", c->scale, "arcsec per pixel");
         pm_header_set_str(cp->hdr, "PROGRAM", "Planetographia", NULL);
-        const char *src = strrchr(c->source, '/');
+        const char *src = sas_last_sep(c->source);
         snprintf(s, sizeof s, "Planetographia: %.100s, %d of %d frames (%.1f%%)", src ? src + 1 : c->source, c->frames_used,
                  c->frames_total, c->frames_total ? 100.0 * c->frames_used / c->frames_total : 0);
         pm_header_add_history(cp->hdr, s);

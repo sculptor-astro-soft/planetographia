@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FALLA %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -676,8 +677,6 @@ int main(void)
     test_surface(dir);
     test_habits(dir);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
-    char cmd[600];
-    snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
-    if (system(cmd)) {}
+    sas_rmtree(dir);
     return fails ? 1 : 0;
 }
