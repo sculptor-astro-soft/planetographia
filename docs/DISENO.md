@@ -1,7 +1,7 @@
 # Planetographia — diseño (3-dic-2026)
 
 App de escritorio de Sculptor Astro Soft para imagen planetaria. De la familia de escritorio: Uranographia (mapas
-y SkyView), Photometria (procesamiento y fotometría), Astrographia (astrometría), Heliographia (manchas solares),
+y SkyView), Photometria (procesamiento y fotometría), Astrometria (astrometría), Heliographia (manchas solares),
 Selenographia (Luna), Ephemerides, Mechanica y Planetographia. Hermana de escritorio de Planetary Stacker (Android).
 
 ## 1. Decisiones
