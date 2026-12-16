@@ -28,6 +28,7 @@
 #include <string.h>
 #include <strings.h>
 #include <time.h>
+#include "../core/sas_compat.h"
 
 enum { CARD_PIX, CARD_TEXT, CARD_DIR, CARD_N };
 enum { FR_TEXT, FR_INDEX, FR_N };
@@ -65,7 +66,7 @@ static void pump(void)
 
 static const char *base_name(const char *p)
 {
-    const char *s = strrchr(p, '/');
+    const char *s = sas_last_sep(p);
     return s ? s + 1 : p;
 }
 
@@ -2938,10 +2939,12 @@ static void build(App *a)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("planetographia"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) pg_set_data_dir(argv[i + 1]);
-    if (pg_cli_wants(argc, argv)) return pg_cli_run(argc, argv);   /* sin pantalla: gdk-pixbuf no la necesita */
+    if (pg_cli_wants(argc, argv)) { sas_attach_console(); return pg_cli_run(argc, argv); }   /* sin pantalla: gdk-pixbuf no la necesita */
 
     App *a = g_new0(App, 1);
     a->cur = 0;
