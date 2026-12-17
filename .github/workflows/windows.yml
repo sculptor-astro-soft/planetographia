@@ -1,6 +1,7 @@
 # Planetographia para Windows: con cada cambio en main arma el instalador y el zip portable y los publica en el
 # release «windows» (siempre la misma dirección de descarga). Con una etiqueta v* los publica además en el
-# release de esa versión. También se puede correr a mano (Actions → Windows → Run workflow).
+# release de esa versión. En un PR solo lo arma (queda en la ejecución, como artefacto), sin publicar nada.
+# También se puede correr a mano (Actions → Windows → Run workflow).
 #
 # Lo mismo que windows/instalador.sh: la pila de GTK2 para Windows 7 de observatorium (se guarda en la caché de
 # Actions; se vuelve a compilar solo si cambia build-deps.sh o SHA256SUMS), make-app.sh y NSIS.
@@ -10,6 +11,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
