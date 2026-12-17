@@ -2,7 +2,7 @@
 
 *Planetary video stacking, wavelet sharpening and colour processing*
 
-**Planetographia** es la app de imagen planetaria para el escritorio (Linux y otros Unix): lee un video de miles de
+**Planetographia** es la app de imagen planetaria para el escritorio (Linux, FreeBSD y Windows): lee un video de miles de
 cuadros, mide la nitidez de cada uno, descarta los malos, alinea y apila los mejores, y guarda cada resultado en una
 ficha por noche, planeta, instrumento y etiquetas. También apila el Sol y la Luna, con puntos de alineado.
 
@@ -81,14 +81,31 @@ estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el s
 
 ### Con la suite
 
-Planetographia se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+En **Linux y FreeBSD**, Planetographia se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium), que baja el código, lo compila y lo
+instala (en FreeBSD usa `gmake` y `doas` o `sudo`):
 
 ```sh
 git clone https://github.com/sculptor-astro-soft/observatorium.git
 cd observatorium
 ./install.sh planetographia          # solo Planetographia; sin nombres, todas las apps
 ```
+
+### Windows
+
+Para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64) hay un instalador:
+
+- [**planetographia-win7-setup.exe**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-setup.exe):
+  instala en `Program Files\Sculptor Observatorium\Planetographia` y pone el acceso en el menú Inicio, en la
+  carpeta «Sculptor Observatorium» (y, si se deja marcado, en el escritorio). Pide permiso de administrador.
+- [**planetographia-win7-i686.zip**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-i686.zip):
+  la misma app sin instalar; se descomprime en cualquier carpeta (también un pendrive) y se abre
+  `bin\planetographia.exe`. `pruebas.cmd` corre las pruebas del núcleo.
+
+Los dos se rehacen solos con cada cambio en `main` (la acción [Windows](.github/workflows/windows.yml)), así que
+siempre son la última versión en desarrollo; están en el release [`windows`](https://github.com/sculptor-astro-soft/planetographia/releases/tag/windows).
+Instalar encima de una versión anterior la reemplaza y conserva tus fichas. Lo que hace falta (GTK, las fuentes,
+las traducciones) viene adentro: no hay que instalar nada más.
 
 ### Compilar desde el código
 
@@ -130,8 +147,19 @@ gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+**Otros Unix:** NetBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
 Makefile usa `$(shell …)`).
+
+**Windows**, desde Linux: con la pila de GTK2 para Windows 7 de observatorium, MinGW-w64 y NSIS
+(Debian/Ubuntu: `sudo apt install gcc-mingw-w64-i686 nsis zip` y lo que pide
+[`observatorium/windows`](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows)):
+
+```sh
+sh ../observatorium/windows/build-deps.sh     # la pila, una sola vez (unos 8 minutos)
+sh windows/instalador.sh ../observatorium     # dist/: el instalador y el zip portable
+```
+
+`make windows WINROOT=…` compila solo el programa y las pruebas, en `build-win/`.
 
 **Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
 
@@ -151,8 +179,8 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 Borra **solo Planetographia**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
 Después **pregunta si se borran también tus archivos de Planetographia** (`~/.local/share/planetographia`, `~/.config/planetographia`,
-`~/.cache/planetographia`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
-usuario que lo llamó.
+`~/.cache/planetographia`); por omisión se conservan. Si hace falta, pide `sudo` (o `doas`) solo; los archivos que borra
+son los del usuario que lo llamó.
 
 **Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
 observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
@@ -160,6 +188,10 @@ observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `obse
 Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
+
+**En Windows**, desde «Agregar o quitar programas» (*Planetographia*): borra el programa y los accesos, y
+pregunta si borra también tus archivos (`%LOCALAPPDATA%\planetographia`); por omisión se conservan. El idioma de la
+suite (`%LOCALAPPDATA%\sculptor-astro-soft`) no se toca. La versión portable se borra borrando su carpeta.
 
 ## Uso
 
@@ -197,6 +229,8 @@ planetographia Jup_031500.ser              # abre la ventana con el video
     thumb.png      la miniatura de la ficha
 ~/.local/share/planetographia/recetas.json  las recetas por equipo, para «Mi promedio»
 ```
+
+En Windows, todo eso va en `%LOCALAPPDATA%\planetographia` (las preferencias y las fichas, juntas).
 
 Sin base de datos: la lista de fichas se arma recorriendo las carpetas. El video no se copia; la ficha guarda su
 ruta.
