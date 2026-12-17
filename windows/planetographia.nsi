@@ -26,14 +26,14 @@ RequestExecutionLevel admin
   !define VERNUM "0.1.0.0"
 !endif
 !ifndef OUT
-  !define OUT "planetographia-windows-instalador.exe"
+  !define OUT "planetographia-win7-setup.exe"
 !endif
 
 !define APP      "planetographia"
 !define NAME     "Planetographia"
 !define SUITE    "Sculptor Observatorium"
 !define PUBLISHER "Sculptor Astro Soft"
-!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
+!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SUITE} ${NAME}"
 
 !include "MUI2.nsh"
 !include "WinVer.nsh"
@@ -69,8 +69,8 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Santiago Roland, ${PUBLISHER}.
 !insertmacro MUI_UNPAGE_INSTFILES
 
 ; El primero es el que se usa si Windows está en un idioma que no es ninguno de estos.
-!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "French"
 !insertmacro MUI_LANGUAGE "Portuguese"
 
@@ -121,7 +121,7 @@ Section "$(SecApp)" SEC_APP
   CreateShortcut "$SMPROGRAMS\${SUITE}\${NAME}.lnk" "$INSTDIR\bin\${APP}.exe" "" "$INSTDIR\bin\${APP}.exe" 0
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "Sculptor ${NAME}"
+  WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${NAME}"
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayVersion"  "${VERSION}"
   WriteRegStr   HKLM "${UNINSTKEY}" "Publisher"       "${PUBLISHER}"
   WriteRegStr   HKLM "${UNINSTKEY}" "URLInfoAbout"    "https://sculptor-astro.net/escritorio/planetographia.html"

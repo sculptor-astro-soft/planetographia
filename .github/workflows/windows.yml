@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
-            libtool gettext autopoint pkg-config zip nsis ca-certificates libgtk2.0-dev
+            libtool gettext autopoint pkg-config zip nsis ca-certificates libgtk2.0-dev libglib2.0-dev-bin
           python3 -m pip install --user --break-system-packages meson ninja
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
@@ -76,8 +76,8 @@ jobs:
           SHA=$(git rev-parse --short HEAD)
           NOTES="Última compilación de main ($SHA, $(date -u +%Y-%m-%d)) para Windows 7 en adelante, 32 bits.
 
-          - **planetographia-windows-instalador.exe**: instala en Program Files y pone el acceso en el menú Inicio, carpeta «Sculptor Observatorium». Se desinstala desde «Agregar o quitar programas».
-          - **planetographia-windows-portable.zip**: se descomprime en cualquier lugar y se abre bin\\planetographia.exe. No instala nada.
+          - **planetographia-win7-setup.exe**: instala en Program Files y pone el acceso en el menú Inicio, carpeta «Sculptor Observatorium». Se desinstala desde «Agregar o quitar programas».
+          - **planetographia-win7-i686.zip**: se descomprime en cualquier lugar y se abre bin\\planetographia.exe. No instala nada.
 
           Se rehace sola con cada cambio. Es una versión en desarrollo."
           if gh release view windows >/dev/null 2>&1; then

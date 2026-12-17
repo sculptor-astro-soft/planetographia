@@ -6,8 +6,8 @@
 #
 # Desde Linux: necesita la pila de GTK2 para Windows de observatorium (sh windows/build-deps.sh), MinGW-w64 y
 # NSIS (Debian/Ubuntu: apt install gcc-mingw-w64-i686 nsis zip). Deja en dist/:
-#   planetographia-windows-instalador.exe   instala en Program Files, menú Inicio «Sculptor Observatorium»
-#   planetographia-windows-portable.zip     se descomprime en cualquier lugar; no instala nada
+#   planetographia-win7-setup.exe   instala en Program Files, menú Inicio «Sculptor Observatorium»
+#   planetographia-win7-i686.zip    se descomprime en cualquier lugar; no instala nada
 # Lo mismo hace la acción de GitHub (.github/workflows/windows.yml) con cada cambio en main.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -28,7 +28,7 @@ ZIPDIR=$OBS/windows/build/$ARCH/planetographia-win7-$ARCH
 ARCH=$ARCH sh "$OBS/windows/check-dlls.sh" "$ZIPDIR"
 
 mkdir -p "$APPDIR/dist"
-cp "$ZIPDIR.zip" "$APPDIR/dist/planetographia-windows-portable.zip"
+cp "$ZIPDIR.zip" "$APPDIR/dist/planetographia-win7-$ARCH.zip"
 ( cd "$HERE" && makensis -V2 -DSRC="$ZIPDIR" -DVERSION="$VERSION" -DVERNUM="$VERNUM" \
-      -DOUT="$APPDIR/dist/planetographia-windows-instalador.exe" planetographia.nsi )
+      -DOUT="$APPDIR/dist/planetographia-win7-setup.exe" planetographia.nsi )
 ls -l "$APPDIR/dist"

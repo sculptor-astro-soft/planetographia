@@ -95,10 +95,10 @@ cd observatorium
 
 Para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64) hay un instalador:
 
-- [**planetographia-windows-instalador.exe**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-windows-instalador.exe):
+- [**planetographia-win7-setup.exe**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-setup.exe):
   instala en `Program Files\Sculptor Observatorium\Planetographia` y pone el acceso en el menú Inicio, en la
   carpeta «Sculptor Observatorium» (y, si se deja marcado, en el escritorio). Pide permiso de administrador.
-- [**planetographia-windows-portable.zip**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-windows-portable.zip):
+- [**planetographia-win7-i686.zip**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-i686.zip):
   la misma app sin instalar; se descomprime en cualquier carpeta (también un pendrive) y se abre
   `bin\planetographia.exe`. `pruebas.cmd` corre las pruebas del núcleo.
 
@@ -189,7 +189,7 @@ Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
 
-**En Windows**, desde «Agregar o quitar programas» (*Sculptor Planetographia*): borra el programa y los accesos, y
+**En Windows**, desde «Agregar o quitar programas» (*Planetographia*): borra el programa y los accesos, y
 pregunta si borra también tus archivos (`%LOCALAPPDATA%\planetographia`); por omisión se conservan. El idioma de la
 suite (`%LOCALAPPDATA%\sculptor-astro-soft`) no se toca. La versión portable se borra borrando su carpeta.
 
