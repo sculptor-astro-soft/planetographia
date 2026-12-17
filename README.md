@@ -1,10 +1,12 @@
 # Planetographia
 
+<img src="docs/banner.png" alt="Planetographia: la pantalla con la que arranca" width="600">
+
 *Planetary video stacking, wavelet sharpening and colour processing*
 
-**Planetographia** es la app de imagen planetaria para el escritorio (Linux, FreeBSD y Windows): lee un video de miles de
-cuadros, mide la nitidez de cada uno, descarta los malos, alinea y apila los mejores, y guarda cada resultado en una
-ficha por noche, planeta, instrumento y etiquetas. También apila el Sol y la Luna, con puntos de alineado.
+**Planetographia** es la app de imagen planetaria para el escritorio (GNU/Linux, BSD y Windows): lee un video de miles
+de cuadros, mide la nitidez de cada uno, descarta los malos, alinea y apila los mejores, y guarda cada resultado en
+una ficha por noche, planeta, instrumento y etiquetas. También apila el Sol y la Luna, con puntos de alineado.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Tiene versión para Android: Planetary Stacker. Está pensada
@@ -79,19 +81,13 @@ estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el s
 
 ## Instalar
 
-### Con la suite
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh planetographia`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
-En **Linux y FreeBSD**, Planetographia se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium), que baja el código, lo compila y lo
-instala (en FreeBSD usa `gmake` y `doas` o `sudo`):
-
-```sh
-git clone https://github.com/sculptor-astro-soft/observatorium.git
-cd observatorium
-./install.sh planetographia          # solo Planetographia; sin nombres, todas las apps
-```
-
-### Windows
+### Windows 7, 8, 8.1, 10 y 11
 
 Para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64) hay un instalador:
 
@@ -106,6 +102,32 @@ Los dos se rehacen solos con cada cambio en `main` (la acción [Windows](.github
 siempre son la última versión en desarrollo; están en el release [`windows`](https://github.com/sculptor-astro-soft/planetographia/releases/tag/windows).
 Instalar encima de una versión anterior la reemplaza y conserva tus fichas. Lo que hace falta (GTK, las fuentes,
 las traducciones) viene adentro: no hay que instalar nada más.
+
+**Para armarlo desde Linux**, con la pila de GTK2 para Windows 7 de observatorium, MinGW-w64 y NSIS
+(Debian/Ubuntu: `sudo apt install gcc-mingw-w64-i686 nsis zip` y lo que pide
+[`observatorium/windows`](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows)):
+
+```sh
+sh ../observatorium/windows/build-deps.sh     # la pila, una sola vez (unos 8 minutos)
+sh windows/instalador.sh ../observatorium     # dist/: el instalador y el zip portable
+```
+
+`make windows WINROOT=…` compila solo el programa y las pruebas, en `build-win/`.
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+
+### Con la suite
+
+En **Linux y FreeBSD**, Planetographia se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium), que baja el código, lo compila y lo
+instala (en FreeBSD usa `gmake` y `doas` o `sudo`):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh planetographia          # solo Planetographia; sin nombres, todas las apps
+```
 
 ### Compilar desde el código
 
@@ -123,6 +145,17 @@ No usa la red. Para abrir videos comprimidos (celular, MJPEG, H.264) hará falta
 Júpiter sintético con bandas y la Gran Mancha Roja, movido y borroneado por el seeing, con ruido, grabado como
 Bayer RGGB de 8 bits.
 
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+#### GNU/Linux
+
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
 **Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
@@ -138,37 +171,33 @@ sudo make install          # o ./planetographia sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
 
+#### BSD
+
 **FreeBSD** (y GhostBSD), con GNU make:
 
 ```sh
 pkg install gtk2 pkgconf gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/planetographia.git
+cd planetographia
 gmake
 gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros Unix:** NetBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
-Makefile usa `$(shell …)`).
-
-**Windows**, desde Linux: con la pila de GTK2 para Windows 7 de observatorium, MinGW-w64 y NSIS
-(Debian/Ubuntu: `sudo apt install gcc-mingw-w64-i686 nsis zip` y lo que pide
-[`observatorium/windows`](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows)):
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
 
 ```sh
-sh ../observatorium/windows/build-deps.sh     # la pila, una sola vez (unos 8 minutos)
-sh windows/instalador.sh ../observatorium     # dist/: el instalador y el zip portable
+pkgin install gtk2+ pkg-config gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/planetographia.git
+cd planetographia
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
 ```
 
-`make windows WINROOT=…` compila solo el programa y las pruebas, en `build-win/`.
-
-**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
 
 ### Desinstalar
 
