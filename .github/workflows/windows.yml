@@ -1,7 +1,8 @@
-# Planetographia para Windows: con cada cambio en main arma el instalador y el zip portable y los publica en el
-# release «windows» (siempre la misma dirección de descarga). Con una etiqueta v* los publica además en el
-# release de esa versión. En un PR solo lo arma (queda en la ejecución, como artefacto), sin publicar nada.
-# También se puede correr a mano (Actions → Windows → Run workflow).
+# Planetographia para Windows: con cada cambio en main y en cada PR compila el programa, las pruebas y el
+# instalador para Windows 7 en adelante, solo para comprobar que no se rompe. No publica nada: ni release ni
+# artefactos. Los instaladores se compilan y se guardan aparte (repo privado windows-builds) y se venden desde
+# sculptor-astro.net; el script del instalador (windows/planetographia.nsi, windows/instalador.sh) sigue acá
+# porque es parte del código fuente.
 #
 # Lo mismo que windows/instalador.sh: la pila de GTK2 para Windows 7 de observatorium (se guarda en la caché de
 # Actions; se vuelve a compilar solo si cambia build-deps.sh o SHA256SUMS), make-app.sh y NSIS.
@@ -10,12 +11,11 @@ name: Windows
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-${{ github.ref }}
@@ -58,45 +58,5 @@ jobs:
         if: steps.pila.outputs.cache-hit != 'true'
         run: sh observatorium/windows/build-deps.sh
 
-      - name: Instalador y zip
+      - name: Compilar el programa, el zip y el instalador (sin publicar)
         run: sh planetographia/windows/instalador.sh observatorium
-
-      - name: Guardar en la ejecución
-        uses: actions/upload-artifact@v4
-        with:
-          name: planetographia-windows
-          path: planetographia/dist/*
-
-      - name: Publicar en el release «windows»
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: planetographia
-        run: |
-          SHA=$(git rev-parse --short HEAD)
-          NOTES="Última compilación de main ($SHA, $(date -u +%Y-%m-%d)) para Windows 7 en adelante, 32 bits.
-
-          - **planetographia-win7-setup.exe**: instala en Program Files y pone el acceso en el menú Inicio, carpeta «Sculptor Observatorium». Se desinstala desde «Agregar o quitar programas».
-          - **planetographia-win7-i686.zip**: se descomprime en cualquier lugar y se abre bin\\planetographia.exe. No instala nada.
-
-          Se rehace sola con cada cambio. Es una versión en desarrollo."
-          if gh release view windows >/dev/null 2>&1; then
-            gh release edit windows --title "Planetographia para Windows (última de main)" --notes "$NOTES" --prerelease
-          else
-            gh release create windows --title "Planetographia para Windows (última de main)" --notes "$NOTES" \
-              --prerelease --target "$GITHUB_SHA"
-          fi
-          gh release upload windows dist/* --clobber
-          # la etiqueta sigue al commit compilado
-          git tag -f windows "$GITHUB_SHA"
-          git push -f origin refs/tags/windows
-
-      - name: Publicar en el release de la versión
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: planetographia
-        run: |
-          TAG=${GITHUB_REF#refs/tags/}
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Planetographia $TAG" --notes ""
-          gh release upload "$TAG" dist/* --clobber

@@ -8,7 +8,8 @@
 # NSIS (Debian/Ubuntu: apt install gcc-mingw-w64-i686 nsis zip). Deja en dist/:
 #   planetographia-win7-setup.exe   instala en Program Files, menú Inicio «Sculptor Observatorium»
 #   planetographia-win7-i686.zip    se descomprime en cualquier lugar; no instala nada
-# Lo mismo hace la acción de GitHub (.github/workflows/windows.yml) con cada cambio en main.
+# La acción de GitHub (.github/workflows/windows.yml) hace lo mismo con cada cambio, solo para comprobar que
+# compila: no publica nada. Los instaladores que se venden en sculptor-astro.net se arman aparte.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 APPDIR=$(cd "$HERE/.." && pwd)
