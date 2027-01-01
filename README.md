@@ -83,25 +83,17 @@ estabilidad de la toma, `ffmpeg` para videos comprimidos (0.4). El seeing y el s
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/planetographia.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh planetographia`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64) hay un instalador:
-
-- [**planetographia-win7-setup.exe**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-setup.exe):
-  instala en `Program Files\Sculptor Observatorium\Planetographia` y pone el acceso en el menú Inicio, en la
-  carpeta «Sculptor Observatorium» (y, si se deja marcado, en el escritorio). Pide permiso de administrador.
-- [**planetographia-win7-i686.zip**](https://github.com/sculptor-astro-soft/planetographia/releases/download/windows/planetographia-win7-i686.zip):
-  la misma app sin instalar; se descomprime en cualquier carpeta (también un pendrive) y se abre
-  `bin\planetographia.exe`. `pruebas.cmd` corre las pruebas del núcleo.
-
-Los dos se rehacen solos con cada cambio en `main` (la acción [Windows](.github/workflows/windows.yml)), así que
-siempre son la última versión en desarrollo; están en el release [`windows`](https://github.com/sculptor-astro-soft/planetographia/releases/tag/windows).
-Instalar encima de una versión anterior la reemplaza y conserva tus fichas. Lo que hace falta (GTK, las fuentes,
-las traducciones) viene adentro: no hay que instalar nada más.
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Planetographia](https://sculptor-astro.net/escritorio/planetographia.html),
+junto con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Planetographia`, con
+acceso en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**.
+Como no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 **Para armarlo desde Linux**, con la pila de GTK2 para Windows 7 de observatorium, MinGW-w64 y NSIS
 (Debian/Ubuntu: `sudo apt install gcc-mingw-w64-i686 nsis zip` y lo que pide
@@ -113,9 +105,6 @@ sh windows/instalador.sh ../observatorium     # dist/: el instalador y el zip po
 ```
 
 `make windows WINROOT=…` compila solo el programa y las pruebas, en `build-win/`.
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
