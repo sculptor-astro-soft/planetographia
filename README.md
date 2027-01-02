@@ -74,6 +74,7 @@ sin otras dependencias. **El video nunca se carga entero en memoria**: anda en u
 - **Niveles automáticos por planeta**: lo más brillante del planeta llega al 68 % en Saturno, 72 % en Júpiter y
   95 % en Venus (lineal), como en un final hecho a mano; se cambia en Ajustes.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Lo que viene, en [`docs/DISENO.md`](docs/DISENO.md): puntos de alineado también en planetas grandes, deconvolución y

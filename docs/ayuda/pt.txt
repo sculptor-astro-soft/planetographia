@@ -1,0 +1,59 @@
+# Guia de uso do Planetographia
+
+## Apresentação
+
+O Planetographia processa vídeos de planetas, da Lua ou do Sol para obter uma imagem mais nítida do que qualquer um dos quadros individuais. O procedimento tem quatro etapas: medir a qualidade de cada quadro, selecionar os melhores, alinhá-los e somá-los e, por fim, realçar o resultado.
+
+## Abertura do vídeo
+
+O comando **Arquivo → Abrir vídeo** (`Ctrl+O`) abre um vídeo SER, um AVI sem compressão ou uma sequência de imagens BMP, PNG, TIFF, JPG ou FITS; ao escolher uma imagem numerada, abre-se a sequência completa. O vídeo é lido por partes, de modo que o tamanho do arquivo não é uma limitação.
+
+A vista **Vídeo** (tecla `1`) permite percorrê-lo: `Espaço` reproduz ou pausa, `←` e `→` avançam quadro a quadro, `Page Up` e `Page Down` de cinquenta em cinquenta, e `Home` e `End` vão ao primeiro e ao último quadro.
+
+O programa enquadra automaticamente o planeta em uma janela que o acompanha em cada quadro. Com `Shift` e clique, a janela fica fixa no ponto indicado.
+
+## Medição da qualidade
+
+**Processar → Medir a qualidade** (tecla `A`) atribui uma nota de nitidez a cada quadro. Os quadros sem planeta, por nuvens ou perda de acompanhamento, e os que tocam a borda da imagem são descartados automaticamente. Qualquer quadro pode ser descartado ou recuperado manualmente com a tecla `X`.
+
+O gráfico da parte inferior mostra a qualidade quadro a quadro, a qualidade ordenada com o ponto de corte ou o deslocamento do planeta ao longo do vídeo; a tecla `G` alterna entre eles e um clique leva ao quadro correspondente. A tecla `B` vai ao melhor quadro.
+
+## Seleção, alinhamento e empilhamento
+
+No painel de parâmetros escolhe-se que proporção dos melhores quadros será usada e qual será o quadro de referência: o melhor, a média dos melhores ou um escolhido manualmente com a tecla `R`.
+
+**Processar → Empilhar** (tecla `Enter`) alinha os quadros selecionados com precisão inferior ao pixel e os combina, dando mais peso aos de melhor qualidade. Para a Lua e o Sol existe o modo de superfície, no qual cada zona do campo é alinhada e selecionada separadamente.
+
+## Realce do resultado
+
+A vista **Resultado** (tecla `2`) mostra a imagem empilhada e os controles de realce: wavelets por camadas com redução de ruído, alinhamento dos canais de cor para corrigir a dispersão atmosférica, balanço de branco, níveis, gama, brilho, contraste, rotação e espelhamento.
+
+- `H` aplica os valores de wavelets sugeridos.
+- `D` mostra a imagem antes e depois do realce.
+- `L` ajusta os níveis automaticamente.
+- `U` aplica a média dos ajustes usados anteriormente com o mesmo equipamento.
+- `C` apresenta variantes de cor lado a lado para escolher a mais natural.
+
+O realce não altera a imagem empilhada: é guardado como uma receita que pode ser mudada depois.
+
+## Fichas e exportação
+
+**Ficha → Salvar como ficha** (tecla `F`) guarda o resultado com sua miniatura, o planeta, a hora, o instrumento, os quadros usados e a receita de realce. As fichas aparecem à esquerda e podem ser agrupadas por noite, planeta, instrumento ou etiqueta.
+
+**Arquivo → Exportar o resultado** grava a imagem em FITS de 32 bits, TIFF de 16 bits ou PNG de 8 bits.
+
+## Visualização
+
+`V` ou `F12` ativam a visão noturna; `P` ou `F11` a tela cheia. `+`, `−` e a roda do mouse alteram a ampliação, e `0` mostra a imagem inteira. `Esc` cancela o cálculo em andamento ou sai da tela cheia.
+
+## Teclas
+
+A tecla `F1` mostra a lista completa de teclas.
+
+## Localização dos arquivos
+
+As fichas são guardadas na pasta do usuário: no GNU/Linux e no BSD, em `~/.local/share/planetographia`; no Windows, em `%LOCALAPPDATA%\planetographia`. Os vídeos originais não são copiados nem modificados.
+
+## Comunicação de problemas
+
+O programa está em versão alfa. Erros ou resultados anômalos podem ser comunicados a info@sculptor-astro.net ou no repositório do GitHub, com uma descrição do problema e, se possível, um trecho do vídeo que o causou.

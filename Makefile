@@ -51,7 +51,7 @@ CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.
        core/fft.o core/video.o core/stack.o core/surface.o core/enhance.o core/habits.o core/output.o
 CORE += core/sas_compat.o
 
-SRC  = src/imgio.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o \
+SRC  = src/imgio.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/help.o src/sculptor_icons.o \
        src/pg_icons.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
@@ -61,6 +61,12 @@ $(APP): $(CORE) $(SRC)
 
 core/%.o: core/%.c core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(I18N) -c -o $@ $<
+
+# La guía de uso (docs/ayuda/*.txt) va dentro del programa: ver src/help.h.
+src/help_text.h: docs/ayuda/*.txt tools/make_help.sh
+	sh tools/make_help.sh src/help_text.h
+
+src/dialogs.o: src/help_text.h
 
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
@@ -156,6 +162,8 @@ $(WB)/tests/test_core.exe: tests/test_core.c $(WCORE)
 $(WB)/core/%.o: core/%.c core/*.h
 	@mkdir -p $(dir $@)
 	$(WCC) $(WCFLAGS) -c -o $@ $<
+
+$(WB)/src/dialogs.o: src/help_text.h
 
 $(WB)/src/%.o: src/%.c src/*.h core/*.h
 	@mkdir -p $(dir $@)
