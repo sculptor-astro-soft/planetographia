@@ -1,0 +1,59 @@
+# Planetographia user guide
+
+## Overview
+
+Planetographia processes videos of the planets, the Moon or the Sun to obtain an image sharper than any of the individual frames. The procedure has four steps: measuring the quality of each frame, selecting the best ones, aligning and adding them, and finally sharpening the result.
+
+## Opening the video
+
+**File → Open video** (`Ctrl+O`) opens a SER video, an uncompressed AVI, or a sequence of BMP, PNG, TIFF, JPG or FITS images; choosing a numbered image opens the whole sequence. The video is read in parts, so the size of the file is not a limitation.
+
+The **Video** view (key `1`) lets you go through it: `Space` plays or pauses, `←` and `→` move frame by frame, `Page Up` and `Page Down` by fifty frames, and `Home` and `End` go to the first and last frames.
+
+The program automatically frames the planet in a window that follows it in every frame. With `Shift` and click, the window stays fixed at the chosen point.
+
+## Measuring the quality
+
+**Process → Measure the quality** (key `A`) gives each frame a sharpness score. Frames without the planet, because of clouds or lost tracking, and frames that touch the edge of the image are rejected automatically. Any frame can be rejected or recovered by hand with `X`.
+
+The graph at the bottom shows the quality frame by frame, the sorted quality with the cut-off point, or the drift of the planet along the video; `G` switches between them and a click goes to the corresponding frame. `B` goes to the best frame.
+
+## Selection, alignment and stacking
+
+In the parameters panel you choose what share of the best frames will be used and which frame will serve as reference: the best one, the average of the best ones, or one chosen by hand with `R`.
+
+**Process → Stack** (key `Enter`) aligns the selected frames with sub-pixel precision and combines them, giving more weight to the better ones. For the Moon and the Sun there is a surface mode, in which each area of the field is aligned and selected separately.
+
+## Sharpening the result
+
+The **Result** view (key `2`) shows the stacked image and the sharpening controls: layered wavelets with noise reduction, alignment of the colour channels to correct atmospheric dispersion, white balance, levels, gamma, brightness, contrast, rotation and mirroring.
+
+- `H` applies the suggested wavelet values.
+- `D` shows the image before and after sharpening.
+- `L` sets the levels automatically.
+- `U` applies the average of the settings used before with the same equipment.
+- `C` shows colour variants side by side to choose the most natural one.
+
+Sharpening does not alter the stacked image: it is kept as a recipe that can be changed later.
+
+## Cards and export
+
+**Card → Save as a card** (key `F`) keeps the result with its thumbnail, the planet, the time, the instrument, the frames used and the sharpening recipe. Cards are listed on the left and can be grouped by night, planet, instrument or tag.
+
+**File → Export the result** saves the image as 32-bit FITS, 16-bit TIFF or 8-bit PNG.
+
+## Display
+
+`V` or `F12` turn on night vision; `P` or `F11` full screen. `+`, `−` and the mouse wheel change the magnification, and `0` shows the whole image. `Esc` cancels the computation in progress or leaves full screen.
+
+## Keys
+
+`F1` shows the full list of keys.
+
+## Location of files
+
+Cards are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/planetographia`; on Windows, in `%LOCALAPPDATA%\planetographia`. The original videos are neither copied nor modified.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem and, if possible, a piece of the video that caused it.

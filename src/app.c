@@ -2109,6 +2109,7 @@ static void act_export(GtkAction *x, App *a)
 static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); }
 static void act_prefs(GtkAction *x, App *a) { (void)x; pg_prefs_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; pg_keys_dialog(a); }
+static void act_guide(GtkAction *x, App *a) { (void)x; pg_help_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; pg_about_dialog(a); }
 
 static void act_view(GtkRadioAction *x, GtkRadioAction *cur, App *a)
@@ -2187,6 +2188,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "ZoomFit", GTK_STOCK_ZOOM_FIT, N_("_Todo"), NULL, NULL, G_CALLBACK(act_zoom_fit) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Observador, tema, idioma"), G_CALLBACK(act_prefs) },
+    { "Guide", GTK_STOCK_HELP, N_("_Guía de uso"), NULL, NULL, G_CALLBACK(act_guide) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", NULL, N_("_Acerca de Sculptor Planetographia"), NULL, NULL, G_CALLBACK(act_about) },
 };
@@ -2210,7 +2212,7 @@ static const char *UI =
     "<menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomFit'/><separator/>"
     "<menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Guide'/><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='Open'/><separator/>"
     "<toolitem action='ViewVideo'/><toolitem action='ViewResult'/><separator/>"

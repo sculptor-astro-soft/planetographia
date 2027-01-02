@@ -101,6 +101,7 @@ void pg_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((f
 int  pg_confirm(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 void pg_prefs_dialog(App *a);
 void pg_keys_dialog(App *a);
+void pg_help_dialog(App *a);
 void pg_about_dialog(App *a);
 
 /* app.c */

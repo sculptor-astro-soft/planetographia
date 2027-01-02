@@ -1,0 +1,59 @@
+# Guía de uso de Planetographia
+
+## Descripción general
+
+Planetographia procesa videos de planetas, de la Luna o del Sol para obtener una imagen más nítida que cualquiera de los cuadros individuales. El procedimiento consta de cuatro pasos: medir la calidad de cada cuadro, seleccionar los mejores, alinearlos y sumarlos, y finalmente realzar el resultado.
+
+## Apertura del video
+
+La orden **Archivo → Abrir video** (`Ctrl+O`) abre un video SER o AVI sin comprimir, o una secuencia de imágenes BMP, PNG, TIFF, JPG o FITS; al elegir una imagen numerada se abre la secuencia completa. El video se lee por partes, de modo que el tamaño del archivo no es una limitación.
+
+La vista **Video** (tecla `1`) permite recorrerlo: `Espacio` reproduce o detiene, `←` y `→` avanzan cuadro a cuadro, `RePág` y `AvPág` de cincuenta en cincuenta, e `Inicio` y `Fin` van al primer y al último cuadro.
+
+El programa encuadra automáticamente el planeta en una ventana que lo sigue en cada cuadro. Con `Mayús` y clic, la ventana queda fija en el punto indicado.
+
+## Medición de la calidad
+
+**Procesar → Medir la calidad** (tecla `A`) asigna una nota de nitidez a cada cuadro. Los cuadros sin planeta, por nubes o por pérdida de seguimiento, y los que tocan el borde de la imagen se descartan automáticamente. Cualquier cuadro puede descartarse o recuperarse manualmente con la tecla `X`.
+
+El gráfico de la parte inferior muestra la calidad cuadro a cuadro, la calidad ordenada con el punto de corte o el desplazamiento del planeta a lo largo del video; la tecla `G` alterna entre ellos y un clic lleva al cuadro correspondiente. La tecla `B` va al mejor cuadro.
+
+## Selección, alineado y apilado
+
+En el panel de parámetros se elige qué proporción de los mejores cuadros se utilizará y cuál será el cuadro de referencia: el mejor, el promedio de los mejores o uno elegido manualmente con la tecla `R`.
+
+**Procesar → Apilar** (tecla `Intro`) alinea los cuadros seleccionados con precisión inferior al píxel y los combina, con mayor peso para los de mejor calidad. Para la Luna y el Sol existe el modo de superficie, en el que cada zona del campo se alinea y se selecciona por separado.
+
+## Realce del resultado
+
+La vista **Resultado** (tecla `2`) muestra la imagen apilada y los controles de realce: wavelets por capas con reducción de ruido, alineación de los canales de color para corregir la dispersión atmosférica, balance de blancos, niveles, gamma, brillo, contraste, giro y espejado.
+
+- `H` aplica los valores de wavelets sugeridos.
+- `D` muestra la imagen antes y después del realce.
+- `L` ajusta los niveles automáticamente.
+- `U` aplica el promedio de los ajustes usados anteriormente con el mismo equipo.
+- `C` presenta variantes de color lado a lado para elegir la más natural.
+
+El realce no modifica la imagen apilada: se guarda como una receta que puede cambiarse después.
+
+## Fichas y exportación
+
+**Ficha → Guardar como ficha** (tecla `F`) conserva el resultado con su miniatura, el planeta, la hora, el instrumento, los cuadros utilizados y la receta de realce. Las fichas figuran a la izquierda y pueden agruparse por noche, planeta, instrumento o etiqueta.
+
+**Archivo → Exportar el resultado** guarda la imagen en FITS de 32 bits, TIFF de 16 bits o PNG de 8 bits.
+
+## Visualización
+
+`V` o `F12` activan la visión nocturna; `P` o `F11` la pantalla completa. `+`, `−` y la rueda del mouse modifican la ampliación, y `0` muestra la imagen completa. `Esc` cancela el cálculo en curso o sale de la pantalla completa.
+
+## Teclas
+
+La tecla `F1` muestra la lista completa de teclas.
+
+## Ubicación de los archivos
+
+Las fichas se guardan en la carpeta del usuario: en GNU/Linux y BSD, en `~/.local/share/planetographia`; en Windows, en `%LOCALAPPDATA%\planetographia`. Los videos originales no se copian ni se modifican.
+
+## Comunicación de errores
+
+El programa se encuentra en versión alfa. Los errores o resultados anómalos pueden comunicarse a info@sculptor-astro.net o en el repositorio de GitHub, con una descripción del problema y, de ser posible, un fragmento del video que lo produjo.

@@ -2614,3 +2614,9 @@ msgstr "The programs of %s"
 #: src/about.c
 msgid "Apilado de videos planetarios: calidad de cada cuadro, descarte de los malos, alineado, apilado, wavelets y fichas de los resultados.\n\nNúcleo FITS y FFT de Photometria."
 msgstr "Planetary video stacking: the quality of each frame, rejection of the bad ones, alignment, stacking, wavelets and cards of the results.\n\nFITS and FFT core from Photometria."
+
+msgid "_Guía de uso"
+msgstr "_User guide"
+
+msgid "Guía de uso"
+msgstr "User guide"

@@ -1,0 +1,59 @@
+# Guide d’utilisation de Planetographia
+
+## Présentation
+
+Planetographia traite des vidéos des planètes, de la Lune ou du Soleil afin d’obtenir une image plus nette que chacune des images individuelles. La méthode comporte quatre étapes : mesurer la qualité de chaque image, retenir les meilleures, les aligner et les additionner, puis accentuer le résultat.
+
+## Ouverture de la vidéo
+
+La commande **Fichier → Ouvrir une vidéo** (`Ctrl+O`) ouvre une vidéo SER, un AVI non compressé ou une séquence d’images BMP, PNG, TIFF, JPG ou FITS ; choisir une image numérotée ouvre toute la séquence. La vidéo est lue par parties, si bien que la taille du fichier n’est pas une limite.
+
+La vue **Vidéo** (touche `1`) permet de la parcourir : `Espace` lance ou arrête la lecture, `←` et `→` avancent image par image, `Page préc.` et `Page suiv.` de cinquante en cinquante, `Début` et `Fin` vont à la première et à la dernière image.
+
+Le programme cadre automatiquement la planète dans une fenêtre qui la suit dans chaque image. Avec `Maj` et clic, la fenêtre reste fixe au point indiqué.
+
+## Mesure de la qualité
+
+**Traitement → Mesurer la qualité** (touche `A`) attribue une note de netteté à chaque image. Les images sans planète, à cause de nuages ou d’une perte de suivi, et celles qui touchent le bord sont écartées automatiquement. Toute image peut être écartée ou récupérée à la main avec la touche `X`.
+
+Le graphique du bas montre la qualité image par image, la qualité triée avec le seuil, ou la dérive de la planète au cours de la vidéo ; la touche `G` passe de l’un à l’autre et un clic mène à l’image correspondante. La touche `B` va à la meilleure image.
+
+## Sélection, alignement et empilement
+
+Dans le panneau des paramètres, on choisit la part des meilleures images à utiliser et l’image de référence : la meilleure, la moyenne des meilleures, ou une image choisie à la main avec la touche `R`.
+
+**Traitement → Empiler** (touche `Entrée`) aligne les images retenues avec une précision inférieure au pixel et les combine, en donnant plus de poids aux meilleures. Pour la Lune et le Soleil, le mode surface aligne et sélectionne séparément chaque zone du champ.
+
+## Accentuation du résultat
+
+La vue **Résultat** (touche `2`) montre l’image empilée et les réglages d’accentuation : ondelettes par couches avec réduction du bruit, alignement des canaux de couleur pour corriger la dispersion atmosphérique, balance des blancs, niveaux, gamma, luminosité, contraste, rotation et miroir.
+
+- `H` applique les valeurs d’ondelettes suggérées.
+- `D` montre l’image avant et après l’accentuation.
+- `L` règle les niveaux automatiquement.
+- `U` applique la moyenne des réglages utilisés auparavant avec le même matériel.
+- `C` présente des variantes de couleur côte à côte pour choisir la plus naturelle.
+
+L’accentuation ne modifie pas l’image empilée : elle est conservée comme une recette modifiable par la suite.
+
+## Fiches et exportation
+
+**Fiche → Enregistrer comme fiche** (touche `F`) conserve le résultat avec sa miniature, la planète, l’heure, l’instrument, les images utilisées et la recette d’accentuation. Les fiches figurent à gauche et peuvent être regroupées par nuit, planète, instrument ou étiquette.
+
+**Fichier → Exporter le résultat** enregistre l’image en FITS 32 bits, TIFF 16 bits ou PNG 8 bits.
+
+## Affichage
+
+`V` ou `F12` activent la vision nocturne ; `P` ou `F11` le plein écran. `+`, `−` et la molette de la souris modifient le grossissement, et `0` montre l’image entière. `Échap` annule le calcul en cours ou quitte le plein écran.
+
+## Touches
+
+La touche `F1` affiche la liste complète des touches.
+
+## Emplacement des fichiers
+
+Les fiches sont enregistrées dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/planetographia` ; sous Windows, dans `%LOCALAPPDATA%\planetographia`. Les vidéos d’origine ne sont ni copiées ni modifiées.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème et, si possible, un extrait de la vidéo en cause.
